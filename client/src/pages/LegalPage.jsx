@@ -31,6 +31,18 @@ export default function LegalPage({ docKey }) {
             <p className="text-sm font-medium text-[#5A566E] mt-2">{doc.subtitle}</p>
           </header>
 
+          {docKey === 'disclaimer' && (
+            <div className="mb-8 rounded-xl bg-[#F7F5FF] border border-[#D4CCE8] p-5 flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 text-[#673EE4] shrink-0 mt-0.5" />
+              <p className="text-sm text-[#171525] leading-relaxed">
+                <strong className="font-bold">Platform Facilitation Notice:</strong> InstaTax.ai is a
+                technology-enabled business facilitation platform connecting founders with independent
+                qualified Chartered Accountants, Company Secretaries, and legal professionals. Not
+                affiliated with any government authority.
+              </p>
+            </div>
+          )}
+
           <nav className="policy-nav" aria-label="On this page">
             {doc.sections.map((sec, index) => <a key={sec.heading} href={'#section-' + (index + 1)}>{sec.heading}</a>)}
           </nav>

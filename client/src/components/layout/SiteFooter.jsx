@@ -1,11 +1,10 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   MapPin,
   Phone,
   Mail,
   Clock,
-  ShieldCheck,
   CheckCircle2,
   Send,
   ArrowRight,
@@ -291,30 +290,9 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        {/* Disclaimer Box */}
-        <div className="py-6 border-b border-white/10">
-          <div className="rounded-xl bg-white/[0.025] border border-white/10 px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-start gap-2.5 text-xs text-slate-300/80 leading-relaxed">
-              <ShieldCheck className="w-4 h-4 text-[#9F85F7] shrink-0 mt-0.5" />
-              <p>
-                <span className="font-semibold text-slate-200">Disclaimer:</span> InstaTax.ai is a
-                technology-enabled business facilitation platform connecting founders with independent
-                qualified Chartered Accountants, Company Secretaries, and legal professionals. Not
-                affiliated with any government authority.
-              </p>
-            </div>
-            <Link
-              to="/disclaimer"
-              className="shrink-0 text-xs font-semibold text-[#B49DFF] hover:text-white underline underline-offset-4 transition-colors"
-            >
-              Full Disclaimer
-            </Link>
-          </div>
-        </div>
-
         {/* Bottom Copyright & Social Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-400">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs sm:text-sm text-slate-300 font-medium">
             © 2024 InstaTax.ai. All rights reserved.
           </p>
 
