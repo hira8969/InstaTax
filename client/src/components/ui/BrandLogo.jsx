@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 /**
- * Official InstaTax.ai logo fetched from https://instatax.ai/logo-purple.png.
- * Uses CSS invert on dark backgrounds so both light and dark themes stay crisp.
+ * Official InstaTax.ai logo with subtle animated sheen, gentle breath motion,
+ * and tactile hover spring. Uses CSS invert on dark backgrounds.
  */
 export default function BrandLogo({
   variant = 'purple-on-light',
@@ -24,12 +24,12 @@ export default function BrandLogo({
       to="/"
       onClick={handleClick}
       aria-label="InstaTax.ai Home"
-      className={`inline-flex items-center shrink-0 select-none rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#673EE4] hover:opacity-90 transition-opacity ${className}`}
+      className={`brand-logo-wrap inline-flex items-center shrink-0 select-none rounded-md px-1 py-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#673EE4] ${className}`}
     >
       <img
         src="/images/instatax-logo-purple.png"
         alt="InstaTax.ai"
-        className={`${heightClass} w-auto object-contain ${isDarkBg ? 'brightness-0 invert' : ''}`}
+        className={`${heightClass} w-auto object-contain transition-transform duration-300 ${isDarkBg ? 'brightness-0 invert' : ''}`}
       />
     </Link>
   );

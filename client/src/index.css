@@ -100,5 +100,71 @@ html {
   .masthead-main button[aria-label="Toggle mobile menu"] { width: 32px; }
 }
 
+/* BrandLogo subtle animated sheen + gentle float & hover spring */
+@keyframes instataxLogoSheen {
+  0%, 72% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.65;
+  }
+  92% {
+    transform: translateX(260%) skewX(-24deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateX(260%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes instataxLogoBreath {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+.brand-logo-wrap {
+  position: relative;
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+  animation: instataxLogoBreath 4.2s ease-in-out infinite;
+}
+
+.brand-logo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: instataxLogoSheen 5.5s ease-in-out infinite;
+}
+
+.brand-logo-wrap:hover {
+  transform: scale(1.045) translateY(-1px);
+  filter: drop-shadow(0 4px 14px rgba(103, 62, 228, 0.35));
+}
+
+.brand-logo-wrap:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo-wrap,
+  .brand-logo-wrap::after {
+    animation: none !important;
+  }
+}
+
 
 
