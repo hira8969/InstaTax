@@ -1,0 +1,87 @@
+package ai.instatax.mobile.data
+
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+
+object InstaTaxApi {
+    private const val BASE_URL = "https://instatax-api.onrender.com/api"
+
+    private val client = HttpClient {
+        install(ContentNegotiation) {
+            json(Json {
+                ignoreUnknownKeys = true
+                isLenient = true
+                coerceInputValues = true
+            })
+        }
+        install(HttpTimeout) {
+            requestTimeoutMillis = 45_000
+            connectTimeoutMillis = 20_000
+            socketTimeoutMillis = 45_000
+        }
+    }
+
+    suspend fun checkHealth(): Result<HealthResponse> = runCatching {
+        client.get("$BASE_URL/health").body<HealthResponse>()
+    }
+
+    suspend fun getServices(): Result<List<ServiceItem>> = runCatching {
+        val resp = client.get("$BASE_URL/services").body<ServicesResponse>()
+        resp.services
+    }
+
+    suspend fun submitQuote(req: QuoteSubmitRequest): Result<QuoteResult> = runCatching {
+        val resp = client.post("$BASE_URL/quotes") {
+            contentType(ContentType.Application.Json)
+            setBody(req)
+        }.body<QuoteSubmitResponse>()
+        resp.quote ?: throw IllegalStateException(resp.error ?: "Unable to submit quote")
+    }
+
+    suspend fun trackApplication(referenceId: String): Result<ApplicationItem> = runCatching {
+        val cleanRef = referenceId.trim().uppercase()
+        val resp = client.get("$BASE_URL/applications/track/$cleanRef").body<TrackResponse>()
+        resp.application ?: throw IllegalStateException(resp.error ?: "Application not found")
+    }
+
+    suspend fun login(email: String, password: String): Result<AuthResponse> = runCatching {
+        val resp = client.post("$BASE_URL/auth/login") {
+            contentType(ContentType.Application.Json)
+            setBody(LoginRequest(email.trim(), password))
+        }.body<AuthResponse>()
+        if (resp.token.isBlank() || resp.user == null) {
+            throw IllegalStateException(resp.error ?: "Invalid email or password")
+        }
+        resp
+    }
+
+    suspend fun register(name: String, email: String, phone: String, password: String): Result<AuthResponse> = runCatching {
+        val resp = client.post("$BASE_URL/auth/register") {
+            contentType(ContentType.Application.Json)
+            setBody(RegisterRequest(name.trim(), email.trim(), phone.trim(), password))
+        }.body<AuthResponse>()
+        if (resp.token.isBlank() || resp.user == null) {
+            throw IllegalStateException(resp.error ?: "Registration failed")
+        }
+        resp
+    }
+
+    suspend fun getMe(token: String): Result<UserProfile> = runCatching {
+        val resp = client.get("$BASE_URL/auth/me") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }.body<AuthResponse>()
+        resp.user ?: throw IllegalStateException(resp.error ?: "Session expired")
+    }
+}
+

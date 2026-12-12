@@ -9,6 +9,12 @@ node_modules/
 # Build outputs & temp database files
 client/dist/
 server/.mongo-mem-tmp/
+mobile/.gradle/
+mobile/.kotlin/
+mobile/**/build/
+mobile/local.properties
+*.apk
+.idea/
 
 # Logs & OS files
 *.log
