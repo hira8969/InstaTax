@@ -27,7 +27,7 @@ const QUOTE_STATUSES = ['New', 'Advisor Assigned', 'Quoted', 'Converted', 'Close
 const APP_STATUSES = ['In Progress', 'Action Needed', 'Queued', 'Completed'];
 
 export default function AdminPanelPage() {
-  const { user, login, logout } = useApp();
+  const { user, loginSuccess, logout } = useApp();
   const isAdmin = user?.role === 'admin';
 
   // Admin Login Form
@@ -99,7 +99,7 @@ export default function AdminPanelPage() {
         setAuthError('This account does not have Admin privileges.');
         return;
       }
-      login(res.token, res.user);
+      loginSuccess(res.token, res.user);
       setPassword('');
     } catch (err) {
       setAuthError(err.message || 'Invalid admin credentials');
@@ -685,3 +685,4 @@ export default function AdminPanelPage() {
     </div>
   );
 }
+
