@@ -1,0 +1,79 @@
+const API_BASE = '/api';
+
+async function request(path, options = {}) {
+  const token = localStorage.getItem('instatax_token');
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {}),
+  };
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export const api = {
+  health: () => request('/health'),
+
+  getServices: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.category) qs.set('category', params.category);
+    if (params.q) qs.set('q', params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request(`/services${suffix}`);
+  },
+
+  getServiceBySlug: (slug) => request(`/services/${encodeURIComponent(slug)}`),
+
+  submitQuote: (payload) =>
+    request('/quotes', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getApplications: () => request('/applications'),
+
+  trackApplication: (referenceId) =>
+    request(`/applications/track/${encodeURIComponent(referenceId)}`),
+
+  createApplication: (payload) =>
+    request('/applications', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  uploadApplicationDocument: (referenceId, docId, fileName) =>
+    request(`/applications/${encodeURIComponent(referenceId)}/documents/${encodeURIComponent(docId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ fileName }),
+    }),
+
+  subscribeNewsletter: (email) =>
+    request('/newsletter', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  login: (email, password) =>
+    request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+
+  register: (payload) =>
+    request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getMe: () => request('/auth/me'),
+};
+

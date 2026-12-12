@@ -1,0 +1,727 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowDown,
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Headphones,
+  Loader2,
+  Scale,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import { api } from '../lib/api';
+import ServiceIcon from '../components/ui/ServiceIcon';
+import { serviceGroups } from '../data/serviceDirectory';
+import { filingBriefs } from '../data/filingBriefs';
+import { useFilingChecklist } from '../lib/useFilingChecklist';
+
+const STATES = [
+  'Maharashtra',
+  'Karnataka',
+  'Delhi NCR',
+  'Tamil Nadu',
+  'Gujarat',
+  'Telangana',
+  'Uttar Pradesh',
+  'Other State / UT',
+];
+
+export default function ServiceDetailPage() {
+  const { slug = 'private-limited-company' } = useParams();
+  return <ServiceDetail key={slug} slug={slug} />;
+}
+
+function ServiceDetail({ slug }) {
+  const navigate = useNavigate();
+
+  const [service, setService] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Quick estimate form
+  const [estForm, setEstForm] = useState({
+    fullName: '',
+    phone: '',
+    state: 'Maharashtra',
+    directorsCount: '2 Directors',
+  });
+  const [estSubmitting, setEstSubmitting] = useState(false);
+  const [estResult, setEstResult] = useState(null);
+
+  // Interactive document checklist state
+  const { marked, toggle } = useFilingChecklist(slug);
+
+  // Start package application state
+  const [startingPkg, setStartingPkg] = useState('');
+  const [selectedPackage, setSelectedPackage] = useState(null);
+  const [formError, setFormError] = useState('');
+  const [openFaq, setOpenFaq] = useState(0);
+
+  useEffect(() => {
+    setLoading(true);
+    setError('');
+    setEstResult(null);
+    api
+      .getServiceBySlug(slug)
+      .then((res) => setService(res.service))
+      .catch((err) => setError(err.message || 'Service not found'))
+      .finally(() => setLoading(false));
+  }, [slug]);
+
+  const handleEstimateSubmit = async (e) => {
+    e.preventDefault();
+    if (!service) return;
+    setFormError('');
+    if (selectedPackage) {
+      await startApplication(selectedPackage);
+      return;
+    }
+    setEstSubmitting(true);
+    try {
+      const res = await api.submitQuote({
+        serviceSlug: service.slug,
+        serviceTitle: service.shortTitle,
+        estimatedFeeDisplay: service.startingFeeDisplay,
+        fullName: estForm.fullName,
+        phone: estForm.phone,
+        cityState: estForm.state,
+        directorsCount: estForm.directorsCount,
+        preferredChannel: 'whatsapp',
+        createTrackableApp: true,
+      });
+      setEstResult(res.quote);
+      setEstForm((f) => ({ ...f, fullName: '', phone: '' }));
+    } catch (err) {
+      setFormError(err.message);
+    } finally {
+      setEstSubmitting(false);
+    }
+  };
+
+  const startApplication = async (pkg) => {
+    if (!service) return;
+    setStartingPkg(pkg.id);
+    try {
+      const res = await api.createApplication({
+        serviceSlug: service.slug,
+        packageName: pkg.name,
+        applicantName: estForm.fullName.trim(),
+        applicantPhone: estForm.phone.trim(),
+        state: estForm.state,
+        directorsCount: estForm.directorsCount,
+      });
+      navigate(`/dashboard?ref=${encodeURIComponent(res.application.referenceId)}`);
+    } catch (err) {
+      setFormError(err.message || 'Unable to start your application. Please try again.');
+    } finally {
+      setStartingPkg('');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#673EE4]" />
+      </div>
+    );
+  }
+
+  if (error || !service) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold text-[#171525]">Service Not Found</h1>
+        <p className="text-sm text-[#5A566E] mt-2">{error || 'Unable to load service details.'}</p>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-lg bg-[#673EE4] text-white text-sm font-semibold"
+        >
+          Back to Homepage
+        </Link>
+      </div>
+    );
+  }
+
+  const allChecklistItems = (service.documentGroups || []).flatMap((g) => g.items || []);
+  const checkedCount = allChecklistItems.filter(item => marked.includes(item.label)).length;
+  const preparation = serviceGroups.find((group) => group.category === service.category)?.preparation;
+
+  return (
+    <div className="filing-detail">
+      {/* SERVICE HERO & QUICK QUOTE SIDEBAR */}
+      <section className="bg-white border-b border-[#EAE6F3] py-12 md:py-16">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-[#5A566E] mb-6">
+            <Link to="/" className="hover:text-[#171525]">
+              Home
+            </Link>
+            <ChevronRight className="w-4 h-4" />
+            <Link to={'/services?' + new URLSearchParams({ category: service.category })}>{service.category}</Link>
+            <ChevronRight className="w-4 h-4" />
+            <span className="font-semibold text-[#171525]">{service.shortTitle}</span>
+          </nav>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            {/* Left Copy */}
+            <div className="lg:col-span-7 flex flex-col gap-5">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EEE9FF] text-[#171525] text-xs font-semibold w-fit">
+                <BadgeCheck className="w-4 h-4 text-[#4F2BC0]" />
+                <span>{service.badge}</span>
+              </span>
+
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171525] leading-tight tracking-tight">
+                {service.title}
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#5A566E] max-w-prose leading-relaxed">
+                {service.fullDescription}
+              </p>
+
+              {/* Key Highlights */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
+                  <p className="text-xs font-semibold text-[#5A566E]">Starting Facilitation Fee</p>
+                  <p className="text-2xl font-bold text-[#4F2BC0] tabular-nums mt-1">
+                    {service.startingFeeDisplay}
+                  </p>
+                  <p className="text-xs text-[#5A566E] mt-1">{service.feeFootnote}</p>
+                </div>
+                <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
+                  <p className="text-xs font-semibold text-[#5A566E]">Estimated Timeline</p>
+                  <p className="text-2xl font-bold text-[#171525] tabular-nums mt-1">
+                    {service.timelineDisplay}
+                  </p>
+                  <p className="font-mono text-[11px] text-[#5A566E] mt-1">{service.timelineNote}</p>
+                </div>
+                <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
+                  <p className="text-xs font-semibold text-[#5A566E]">Process Type</p>
+                  <p className="text-2xl font-bold text-[#16A36A] mt-1">{service.processType}</p>
+                  <p className="font-mono text-[11px] text-[#5A566E] mt-1">Zero office visits</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <a
+                  href="#pricing"
+                  className="btn-tactile inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] font-semibold text-sm shadow-sm"
+                >
+                  <span>Compare Packages</span>
+                  <ArrowDown className="w-4 h-4" />
+                </a>
+                <Link
+                  to={'/quote?service=' + slug}
+                  className="btn-tactile inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#171525] text-white hover:bg-black font-semibold text-sm"
+                >
+                  <Headphones className="w-4 h-4" />
+                  <span>Talk to an Expert</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right: Instant Quote Card */}
+            <div className="lg:col-span-5 bg-[#F7F5FF] rounded-2xl border border-[#EAE6F3] p-6 md:p-8 shadow-sm">
+              <h2 className="text-2xl font-bold text-[#171525]">{selectedPackage ? 'Start your application' : 'Request a filing estimate'}</h2>
+              <p className="text-sm text-[#5A566E] mt-1 mb-5">
+                {selectedPackage ? selectedPackage.name + ' · ' + selectedPackage.feeDisplay : 'Share your details to request a quote and a checklist for this filing.'}
+              </p>
+
+              <form onSubmit={handleEstimateSubmit} className="flex flex-col gap-4">
+                <div>
+                  <label htmlFor="sd-name" className="block text-xs font-semibold text-[#171525] mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    id="sd-name"
+                    type="text"
+                    required
+                    value={estForm.fullName}
+                    onChange={(e) => setEstForm((f) => ({ ...f, fullName: e.target.value }))}
+                    placeholder="Enter your full name"
+                    className="w-full rounded-lg border border-[#D4CCE8] bg-white px-3.5 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sd-phone" className="block text-xs font-semibold text-[#171525] mb-1">
+                    Mobile / WhatsApp Number *
+                  </label>
+                  <input
+                    id="sd-phone"
+                    type="tel"
+                    required
+                    value={estForm.phone}
+                    onChange={(e) => setEstForm((f) => ({ ...f, phone: e.target.value }))}
+                    placeholder="+91 98XXX XXXXX"
+                    className="w-full rounded-lg border border-[#D4CCE8] bg-white px-3.5 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label htmlFor="sd-state" className="block text-xs font-semibold text-[#171525] mb-1">
+                      State of Registration
+                    </label>
+                    <select
+                      id="sd-state"
+                      value={estForm.state}
+                      onChange={(e) => setEstForm((f) => ({ ...f, state: e.target.value }))}
+                      className="w-full rounded-lg border border-[#D4CCE8] bg-white px-3 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                    >
+                      {STATES.map((st) => (
+                        <option key={st}>{st}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="sd-directors" className="block text-xs font-semibold text-[#171525] mb-1">
+                      Directors / Partners
+                    </label>
+                    <select
+                      id="sd-directors"
+                      value={estForm.directorsCount}
+                      onChange={(e) => setEstForm((f) => ({ ...f, directorsCount: e.target.value }))}
+                      className="w-full rounded-lg border border-[#D4CCE8] bg-white px-3 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                    >
+                      <option>2 Directors</option>
+                      <option>3 Directors</option>
+                      <option>4+ Directors</option>
+                    </select>
+                  </div>
+                </div>
+                {formError && <p role="alert" className="text-sm text-red-700">{formError}</p>}
+                {selectedPackage && <button type="button" className="desk-text-link" onClick={() => setSelectedPackage(null)}>Switch to quote request</button>}
+                <button
+                  type="submit"
+                  disabled={estSubmitting || !!startingPkg}
+                  className="btn-tactile w-full py-3 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] font-semibold text-sm shadow-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {estSubmitting || startingPkg ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Submitting…</span>
+                    </>
+                  ) : (
+                    <span>{selectedPackage ? 'Submit application' : 'Get Free Quote & Checklist'}</span>
+                  )}
+                </button>
+
+                {estResult && (
+                  <div className="p-3.5 rounded-lg bg-[#DCFCE7] border border-[#16A36A] text-xs font-semibold text-[#171525] flex flex-col gap-1">
+                    <span>Quote received! Reference ID: {estResult.referenceId}</span>
+                    {estResult.linkedApplicationRef && (
+                      <Link
+                        to={`/dashboard?ref=${encodeURIComponent(estResult.linkedApplicationRef)}`}
+                        className="text-[#4F2BC0] underline"
+                      >
+                        Track Application {estResult.linkedApplicationRef} →
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* STICKY SECTION-JUMP BAR + E-E-A-T REVIEWER TRUST BAR */}
+      <div className="sticky top-[68px] z-20 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+            {[
+              { label: 'Packages', href: '#packages' },
+              { label: 'Checklist', href: service.documentGroups?.length ? '#documents' : '#preparation' },
+              ...(service.processSteps?.length ? [{ label: 'Process', href: '#process' }] : []),
+              { label: 'Entity Matrix', href: '#entity-comparison' },
+              { label: 'FAQs', href: '#service-faqs' },
+            ].map((tab) => (
+              <a
+                key={tab.href}
+                href={tab.href}
+                className="px-3 py-1.5 rounded-md text-[#5A566E] hover:bg-[#EEE9FF] hover:text-[#673EE4] transition-colors"
+              >
+                {tab.label}
+              </a>
+            ))}
+          </nav>
+          <div className="hidden md:flex items-center gap-2 text-xs text-[#5A566E]">
+            <ShieldCheck className="w-4 h-4 text-[#16A36A]" />
+            <span>
+              Reviewed by <strong className="text-[#171525]">ICAI / ICSI Qualified Team</strong> · Updated Dec 2026
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* OVERVIEW & ELIGIBILITY */}
+      <section className="service-decision desk-wrap">
+        <div><h2>Before you apply</h2><p>{filingBriefs[slug] || service.shortDescription}</p></div>
+        <Link className="plan-button" to={'/planner?service=' + slug}>Plan this filing <ArrowRight size={16} /></Link>
+      </section>
+      {(service.benefits?.length > 0 || service.eligibility?.length > 0) && (
+        <section id="overview" className="py-16 md:py-20 bg-[#F7F5FF]">
+          <div className="max-w-[1440px] mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <h2 className="text-3xl font-bold text-[#171525]">
+                Key Benefits of {service.shortTitle}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {(service.benefits || []).map((b) => (
+                  <div
+                    key={b.title}
+                    className="bg-white p-5 rounded-xl border border-[#EAE6F3] flex items-start gap-3"
+                  >
+                    <CheckCircle2 className="w-5 h-5 text-[#16A36A] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-base font-semibold text-[#171525]">{b.title}</p>
+                      <p className="text-sm text-[#5A566E] mt-1">{b.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {service.eligibility?.length > 0 && (
+              <div className="lg:col-span-5 bg-white rounded-2xl border border-[#EAE6F3] p-6 md:p-8 shadow-sm">
+                <h3 className="text-xl font-bold text-[#171525] mb-5">Eligibility Requirements</h3>
+                <ul className="flex flex-col gap-4">
+                  {service.eligibility.map((el, idx) => (
+                    <li
+                      key={el.title}
+                      className={`flex items-start gap-3 ${
+                        idx < service.eligibility.length - 1 ? 'pb-4 border-b border-[#EAE6F3]' : ''
+                      }`}
+                    >
+                      <ServiceIcon
+                        name={el.icon || 'group'}
+                        className="w-5 h-5 text-[#673EE4] shrink-0 mt-0.5"
+                      />
+                      <div>
+                        <p className="text-base font-semibold text-[#171525]">{el.title}</p>
+                        <p className="text-sm text-[#5A566E] mt-0.5">{el.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* PRICING PACKAGES */}
+      {service.packages?.length > 0 && (
+        <section id="pricing" className="py-16 md:py-20 bg-white border-y border-[#EAE6F3]">
+          <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-[#171525]">
+                Transparent Packages
+              </h2>
+              <p className="text-base text-[#5A566E] mt-2">
+                Professional facilitation fees are listed separately from statutory government charges and state stamp duty.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              {service.packages.map((pkg) => (
+                <article
+                  key={pkg.id}
+                  className={`h-full rounded-2xl p-7 flex flex-col justify-between gap-6 ${
+                    pkg.popular
+                      ? 'bg-white border-2 border-[#673EE4] shadow-lg'
+                      : 'bg-[#F7F5FF] border border-[#EAE6F3]'
+                  }`}
+                >
+                  <div>
+                    <span
+                      className={`inline-flex px-3 py-1 rounded-full text-xs font-bold uppercase ${
+                        pkg.popular
+                          ? 'bg-[#EEE9FF] text-[#171525]'
+                          : 'text-[#673EE4] px-0'
+                      }`}
+                    >
+                      {pkg.tierLabel}
+                    </span>
+                    <h3 className="text-2xl font-bold text-[#171525] mt-2">{pkg.name}</h3>
+                    <div className="mt-4 flex items-baseline gap-1.5">
+                      <span className="text-4xl font-extrabold text-[#4F2BC0] tabular-nums">
+                        {pkg.feeDisplay}
+                      </span>
+                      <span className="text-sm text-[#5A566E]">+ Govt. Fees</span>
+                    </div>
+                    <p className="font-mono text-[11px] text-[#5A566E] mt-1">{pkg.disclaimer}</p>
+
+                    <ul className="mt-6 flex flex-col gap-2.5 border-t border-[#EAE6F3] pt-5">
+                      {pkg.features.map((feat) => (
+                        <li
+                          key={feat.label}
+                          className={`flex items-center gap-2 text-sm ${
+                            feat.included ? 'text-[#171525]' : 'text-[#5A566E]'
+                          }`}
+                        >
+                          {feat.included ? (
+                            <Check className="w-4 h-4 text-[#16A36A] shrink-0" />
+                          ) : (
+                            <X className="w-4 h-4 text-[#77738A] shrink-0" />
+                          )}
+                          <span>{feat.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={startingPkg === pkg.id}
+                    onClick={() => {
+                      setSelectedPackage(pkg);
+                      setEstResult(null);
+                      setFormError('');
+                      document.getElementById('sd-name')?.focus();
+                    }}
+                    className={`btn-tactile w-full py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 ${
+                      pkg.popular
+                        ? 'bg-[#673EE4] text-white hover:bg-[#4F2BC0] shadow-sm'
+                        : 'bg-[#171525] text-white hover:bg-black'
+                    }`}
+                  >
+                    {startingPkg === pkg.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <>
+                        <span>Start {pkg.name}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* INTERACTIVE DOCUMENT CHECKLIST */}
+      {service.documentGroups?.length > 0 && (
+        <section id="documents" className="py-16 md:py-20 bg-[#F7F5FF]">
+          <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+            <div className="max-w-3xl mx-auto">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-[#171525]">
+                  Required Documents Checklist
+                </h2>
+                <p className="text-base text-[#5A566E] mt-2">
+                  Check off the documents you have ready ({checkedCount} of {allChecklistItems.length} ready).
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {service.documentGroups.map((grp) => (
+                  <div
+                    key={grp.groupTitle}
+                    className="bg-white rounded-2xl border border-[#EAE6F3] p-6 shadow-sm"
+                  >
+                    <h3 className="text-lg font-bold text-[#171525] mb-4 flex items-center gap-2">
+                      <ServiceIcon name={grp.icon} className="w-5 h-5 text-[#673EE4]" />
+                      <span>{grp.groupTitle}</span>
+                    </h3>
+                    <div className="flex flex-col gap-3.5">
+                      {grp.items.map((item) => (
+                        <label key={item.id} className="flex items-start gap-2.5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                              checked={marked.includes(item.label)}
+                              onChange={() => toggle(item.label)}
+                            className="mt-1 rounded border-[#D4CCE8] text-[#673EE4] focus:ring-[#673EE4]"
+                          />
+                          <span className="text-sm text-[#171525]">{item.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {!allChecklistItems.length && preparation && (
+        <section id="preparation" className="bg-[#faf9f6] border-y border-[#dfdce4] py-12">
+          <div className="masthead-inner grid gap-6 md:grid-cols-2">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight">Prepare for your first consultation</h2>
+              <p className="text-sm text-[#605d68] leading-relaxed mt-2 max-w-md">
+                Use these notes to brief your advisor. Ask for a document checklist tailored to your application.
+              </p>
+              <Link to={`/quote?service=${service.slug}`} className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-[#5933cd]">
+                Request my checklist <ArrowRight size={16} />
+              </Link>
+            </div>
+            <ul className="grid gap-3 content-center">
+              {preparation.map((item) => <li key={item} className="flex items-start gap-3 text-sm leading-relaxed">
+                <Check size={17} className="mt-1 shrink-0 text-[#5933cd]" />{item}
+              </li>)}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* STEP-BY-STEP REGISTRATION PROCESS */}
+      {service.processSteps?.length > 0 && (
+        <section id="process" className="py-16 md:py-20 bg-white border-t border-[#EAE6F3]">
+          <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <h2 className="text-3xl font-bold text-[#171525]">Step-by-Step Process</h2>
+              <p className="text-base text-[#5A566E] mt-2">
+                Estimated timeline: {service.timelineDisplay} ({service.timelineNote}).
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {service.processSteps.map((step, i) => (
+                <div
+                  key={step.title}
+                  className="p-6 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3] flex flex-col gap-2"
+                >
+                  <span
+                    className={`text-xs font-bold ${
+                      i === service.processSteps.length - 1 ? 'text-[#16A36A]' : 'text-[#4F2BC0]'
+                    }`}
+                  >
+                    {step.stepLabel}
+                  </span>
+                  <h3 className="text-base font-bold text-[#171525]">{step.title}</h3>
+                  <p className="text-sm text-[#5A566E] leading-relaxed">{step.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5-ENTITY COMPARISON MATRIX */}
+      <section id="entity-comparison" className="py-14 md:py-16 bg-slate-50 border-t border-slate-200">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#673EE4] mb-1.5">
+                <Scale className="w-4 h-4" />
+                <span>Side-by-Side Entity Comparison</span>
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171525]">
+                Compare Business Structures in India
+              </h2>
+            </div>
+            <Link
+              to="/tools?tool=cost"
+              className="text-xs font-semibold text-[#673EE4] hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              <span>Calculate State Stamp Duty &amp; ROC Cost</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="bg-[#171525] text-white">
+                    <th className="py-3.5 px-4 font-bold">Parameter</th>
+                    <th className="py-3.5 px-4 font-bold">Private Limited</th>
+                    <th className="py-3.5 px-4 font-bold">OPC</th>
+                    <th className="py-3.5 px-4 font-bold">LLP</th>
+                    <th className="py-3.5 px-4 font-bold">Partnership</th>
+                    <th className="py-3.5 px-4 font-bold">Proprietorship</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-[#171525]">
+                  {[
+                    ['Governing Act', 'Companies Act, 2013', 'Companies Act, 2013', 'LLP Act, 2008', 'Partnership Act, 1932', 'No separate Act'],
+                    ['Min. Members', '2 Directors / 2 Owners', '1 Director + 1 Nominee', '2 Designated Partners', '2 Partners', '1 Proprietor'],
+                    ['Liability', 'Limited to Shares', 'Limited to Shares', 'Limited to Contribution', 'Unlimited', 'Unlimited'],
+                    ['VC / Angel Funding', 'Highly Preferred', 'Limited', 'Rare', 'Not Eligible', 'Not Eligible'],
+                    ['Annual ROC Filing', 'AOC-4 & MGT-7', 'AOC-4 & MGT-7A', 'Form 8 & Form 11', 'Not Required', 'Not Required'],
+                    ['Foreign Ownership', 'Allowed (FDI)', 'Resident Indian Only', 'Allowed (FDI)', 'Restricted', 'Not Allowed'],
+                  ].map((row) => (
+                    <tr key={row[0]} className="hover:bg-slate-50">
+                      <td className="py-3 px-4 font-bold text-[#171525] bg-slate-50/70">{row[0]}</td>
+                      <td className="py-3 px-4 text-[#5A566E]">{row[1]}</td>
+                      <td className="py-3 px-4 text-[#5A566E]">{row[2]}</td>
+                      <td className="py-3 px-4 text-[#5A566E]">{row[3]}</td>
+                      <td className="py-3 px-4 text-[#5A566E]">{row[4]}</td>
+                      <td className="py-3 px-4 text-[#5A566E]">{row[5]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* EXPANDABLE SERVICE FAQs */}
+      <section id="service-faqs" className="py-14 md:py-16 bg-white border-t border-slate-200">
+        <div className="max-w-4xl mx-auto px-4 md:px-8">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#171525]">
+              Frequently Asked Questions — {service.shortTitle}
+            </h2>
+            <p className="text-sm text-[#5A566E] mt-1">
+              Clear answers on timelines, government fees, and online filing steps.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {[
+              {
+                q: `Is physical presence required for ${service.shortTitle}?`,
+                a: 'No. InstaTax.ai executes the entire filing 100% online. You can upload KYC documents securely from anywhere in India and track every milestone on your client dashboard.',
+              },
+              {
+                q: `What is the typical timeline for ${service.shortTitle}?`,
+                a: `Most applications are processed within ${service.timelineDisplay || '5–10 working days'}, subject to MCA/GST/IP India portal verification timelines.`,
+              },
+              {
+                q: 'Are government fees and stamp duty included in the professional fee?',
+                a: 'Professional facilitation fees are listed separately from statutory government fees and state stamp duties so you always have 100% transparent itemized billing.',
+              },
+              {
+                q: 'Who handles my application after payment?',
+                a: 'A dedicated Chartered Accountant (CA), Company Secretary (CS), or IP Attorney is assigned to verify your documents, draft legal forms, and file directly on the government portal.',
+              },
+            ].map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-xl border border-slate-200 bg-slate-50/50 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <span className="text-sm font-bold text-[#171525]">{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#673EE4] shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-sm text-[#5A566E] leading-relaxed border-t border-slate-200/70 pt-3 bg-white">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+

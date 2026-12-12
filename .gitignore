@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables (never commit secrets or MongoDB credentials)
+.env
+.env.*
+!.env.example
+
+# Build outputs & temp database files
+client/dist/
+server/.mongo-mem-tmp/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

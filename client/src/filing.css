@@ -1,0 +1,71 @@
+/* Shared surfaces for service discovery and preparation. */
+.desk-hero { background: #211e2d; color: #fbfaf6; }
+.desk-hero-grid { padding-block: clamp(36px, 4.4vw, 72px); }
+.desk-hero .desk-kicker { color: #dfd1ff; }
+.desk-hero h1 em { color: #dfedab; }
+.desk-hero .desk-intro { color: #ddd9e3; }
+.desk-hero .desk-popular span { color: #cec7d7; }
+.desk-hero .desk-popular a:hover { color: #e3edb6; }
+.desk-hero .desk-search, .desk-hero .desk-photo-link { color: #211e2d; }
+.desk-hero-photo { border-radius: 8px 64px 8px 8px; }
+.desk-hero .desk-photo-link { right: 18px; left: 18px; bottom: 18px; background: #faf9f6; }
+.desk-photo-link > svg { margin-left: auto; }
+.desk-tools { background: #f0efeb; color: #262333; border-bottom: 1px solid #dfdcd6; }
+.desk-tools a { border-color: #d0cbd5; }
+.desk-tools small { color: #595361; }
+.desk-tools a > svg { color: #59487f; }
+.plan-mast { background: #262232; color: white; padding-block: clamp(36px, 5vw, 72px); }
+.plan-mast a { color: #e2d6ff; font-size: .86rem; text-decoration: underline; text-underline-offset: 4px; }
+.plan-mast h1 { color: #f5f3ed; margin: 16px 0 12px; }
+.plan-mast p { color: #dfdbe6; max-width: 58ch; line-height: 1.7; }
+.plan-section-title { display: flex; gap: 12px; align-items: center; }
+.plan-section-title svg { color: #6946ab; flex-shrink: 0; }
+.plan-section-title h2, .plan-brief h2, .service-decision h2 { font: 500 clamp(1.65rem, 3vw, 2.4rem)/1.16 "Source Serif 4", Georgia, serif; letter-spacing: -.035em; }
+.plan-pickers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 24px 0 18px; }
+.plan-pickers label { font-size: .82rem; font-weight: 650; }
+.plan-pickers select { display: block; width: 100%; margin-top: 6px; padding: 12px; background: white; border: 1px solid #c7c1ce; border-radius: 8px; color: #262232; }
+.plan-table-wrap { overflow-x: auto; border: 1px solid #d8d5dc; border-radius: 10px; }
+.plan-table-wrap table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: .9rem; }
+.plan-table-wrap th, .plan-table-wrap td { overflow-wrap: anywhere; vertical-align: top; padding: 14px 18px; line-height: 1.55; }
+.plan-table-wrap tr + tr, .plan-table-wrap tbody tr:first-child { border-top: 1px solid #e4e0e7; }
+.plan-table-wrap th:first-child { width: 18%; }
+.plan-table-wrap thead { background: #efeaf8; }
+.plan-table-wrap tbody th { color: #5a5265; font-weight: 600; }
+.plan-prep-grid, .service-decision { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(20px, 4vw, 56px); margin-top: 36px; }
+.plan-checklist, .plan-brief { padding: clamp(20px, 3vw, 38px); border-radius: 12px; }
+.plan-checklist { background: #f7f6f2; }
+.plan-checklist > p { margin: 12px 0 6px; color: #60596a; font-size: .85rem; }
+.plan-checklist progress { width: 100%; height: 6px; accent-color: #5933cd; margin-bottom: 14px; }
+.plan-checklist label { display: flex; align-items: baseline; gap: 12px; border-top: 1px solid #d9d5de; padding: 10px 0; font-size: .9rem; }
+.plan-checklist input { accent-color: #5933cd; }
+.plan-brief { background: #ece7f6; align-self: start; }
+.plan-brief h3 { margin-top: 16px; font-weight: 650; }
+.plan-brief p, .service-decision p { color: #514c5a; line-height: 1.7; margin: 8px 0 18px; }
+.plan-button, .plan-print { display: inline-flex; gap: 8px; align-items: center; font-weight: 650; font-size: .87rem; }
+.plan-button { background: #5933cd; color: white; border-radius: 7px; padding: 12px 18px; }
+.plan-button:hover { background: #452499; }
+.plan-print { display: flex; margin-top: 16px; color: #493670; }
+.service-decision { margin-block: 0; padding-block: 36px; grid-template-columns: 1fr auto; align-items: center; }
+.service-decision p { margin-bottom: 0; max-width: 85ch; }
+.filing-detail > section:first-child { background: #faf9f6; }
+.filing-detail > section:first-child h1 { font-family: "Source Serif 4",Georgia,serif; font-weight: 550; }
+.filing-detail > section[id], .policy-nav ~ div section[id] { scroll-margin-top: 90px; }
+.policy-nav { display: flex; gap: 8px 16px; flex-wrap: wrap; border-bottom: 1px solid #ddd7e5; padding-bottom: 20px; margin-bottom: 24px; }
+.policy-nav a { color: #5933cd; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width: 700px) {
+  .plan-prep-grid, .service-decision, .plan-pickers { grid-template-columns: 1fr; }
+  .service-decision .plan-button { justify-self: start; }
+  .plan-table-wrap th, .plan-table-wrap td { padding: 9px 7px; font-size: .78rem; }
+  .plan-table-wrap th:first-child { width: 21%; }
+  .plan-table-wrap a { font-size: .76rem; }
+}
+@media print {
+  body:has(.filing-planner) :is(.site-masthead, #footer, button, .plan-mast a, .plan-brief a, .fixed, .plan-pickers) { display:none !important; }
+  .plan-mast { background: white; padding: 12px 0; }
+  .plan-mast :is(h1,p) { color: black; }
+  .filing-planner .desk-wrap { width: 100%; }
+  .filing-planner .desk-section { padding: 12px 0; }
+  .plan-table-wrap { overflow: visible; }
+  .plan-prep-grid { display:block; }
+  .plan-brief, .plan-checklist { break-inside: avoid; padding: 12px; }
+}

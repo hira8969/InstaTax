@@ -1,0 +1,422 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, CalendarDays, Check,
+  ChevronRight, ClipboardList, FileCheck2, Headphones, MapPin, Plus, Search, ShieldCheck, Sparkles, Wallet, X,
+} from 'lucide-react';
+import ServiceIcon from '../components/ui/ServiceIcon';
+import CallbackForm from '../components/ui/CallbackForm';
+import { useApp } from '../context/AppContext';
+import { directoryUrl, matchesService, serviceGroups } from '../data/serviceDirectory';
+import '../discovery.css';
+
+const quickTools = [
+  { title: 'Fee schedule', detail: 'Compare starting fees', to: '/pricing', Icon: Wallet },
+  { title: 'Compliance calendar', detail: 'Plan your next filing', to: '/compliance-calendar', Icon: CalendarDays },
+  { title: 'Business calculators', detail: 'Estimate GST and tax', to: '/tools', Icon: Calculator },
+  { title: 'Application tracker', detail: 'Check your filing status', to: '/dashboard', Icon: FileCheck2 },
+];
+
+const prepGuides = [
+  {
+    name: 'Company formation', title: 'Before you register a company',
+    text: 'Write down who will own the business, who will manage it and whether you plan to bring in investors. These answers help your advisor compare a private limited company, an LLP and an OPC.',
+    items: ['Shortlist business names and describe your main activity.', 'List the proposed directors or partners.', 'Check which address and identity records are needed.'],
+    link: 'Explore company structures', to: directoryUrl({ category: 'Start Business' }),
+  },
+  {
+    name: 'GST filing', title: 'Prepare for a GST filing review',
+    text: 'Start with the period you want to review. Keeping sales, purchases and earlier filing records together makes it easier to spot missing invoices and discuss corrections with your advisor.',
+    items: ['Group sales and purchase invoices by filing period.', 'Set aside credit notes, debit notes and adjustments.', 'Keep your GSTIN and previous acknowledgements handy.'],
+    link: 'View GST return filing', to: '/services/gst-return-filing',
+  },
+  {
+    name: 'Brand protection', title: 'Prepare a trademark brief',
+    text: 'Describe what your brand identifies and how customers encounter it. A clear brief gives your advisor a starting point for a search and a discussion about the scope of your application.',
+    items: ['Note the exact spelling of the brand and prepare the logo if applicable.', 'Describe the goods or services sold under the name.', 'Identify the person or business that will own the mark.'],
+    link: 'View trademark registration', to: '/services/trademark-registration',
+  },
+];
+
+const questions = [
+  ['How do I choose between a private limited company and an LLP?', 'Start with your ownership plans. Tell your advisor how many people will run the business, how you intend to fund it and what ongoing filings you can manage. The service directory lists the documents and process for each structure.'],
+  ['What will my quote include?', 'Your quote identifies the requested service and its professional fee. Ask for government fees, stamp duty and any optional work to be itemised before you proceed.'],
+  ['Which documents should I prepare?', 'Open the relevant service page for its checklist or preparation notes. Your advisor can confirm the exact records needed for your entity, address and filing.'],
+  ['How do I follow up after submitting a request?', 'Keep the reference ID shown in your confirmation. Open the application tracker and enter the ID to see the recorded milestones and any pending document requests.'],
+];
+
+const clientStories = [
+  { name: 'Aarav Mehta', business: 'FinLedger Technologies, Bengaluru', photo: '/images/avatar_1.jpg', quote: 'InstaTax.ai handled our Private Limited incorporation and GST setup smoothly with clear document checklists and timely updates at every stage.' },
+  { name: 'Ananya Kulkarni', business: 'CraftRoot Retail, Mumbai', photo: '/images/avatar_2.jpg', quote: 'Their trademark search and filing team explained every class clearly and kept our monthly GST returns completely stress-free.' },
+  { name: 'Vikram Nair', business: 'CloudScale Systems, New Delhi', photo: '/images/avatar_3.jpg', quote: 'Having accounting, payroll, and ROC annual compliance under one dedicated team saved us hours every month.' },
+];
+
+function ServiceSearch() {
+  const { services } = useApp();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  const results = query.trim() ? services.filter((service) => matchesService(service, query)).slice(0, 4) : [];
+
+  return (
+    <form className="desk-search" role="search" onSubmit={(event) => {
+      event.preventDefault();
+      navigate(directoryUrl({ query }));
+    }} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+    }} onKeyDown={(event) => { if (event.key === 'Escape') setFocused(false); }}>
+      <div className="desk-search-field">
+        <Search size={20} aria-hidden="true" />
+        <input aria-label="Find a business service" type="search" name="q"
+          placeholder="Search GST, company registration…" value={query}
+          onFocus={() => setFocused(true)} onChange={(event) => { setQuery(event.target.value); setFocused(true); }} />
+        <button type="submit">Find service <ArrowRight size={16} /></button>
+      </div>
+      {focused && results.length > 0 && (
+        <ul className="desk-suggestions" aria-label="Matching services">
+          {results.map((service) => (
+            <li key={service.slug}><Link to={`/services/${service.slug}`}>{service.shortTitle}<ArrowUpRight size={15} /></Link></li>
+          ))}
+        </ul>
+      )}
+    </form>
+  );
+}
+
+function ServiceGroup({ group }) {
+  return (
+    <article className="desk-folder">
+      <div className="desk-folder-top">
+        <span className="desk-icon"><ServiceIcon name={group.icon} /></span>
+        <Link className="desk-round-link" aria-label={`Browse all ${group.title} services`} to={directoryUrl({ category: group.category })}><ArrowUpRight size={18} /></Link>
+      </div>
+      <h3><Link to={directoryUrl({ category: group.category })}>{group.title}</Link></h3>
+      <p>{group.description}</p>
+      <ul>{group.links.map(([label, slug]) => (
+        <li key={slug}><Link to={`/services/${slug}`}>{label}<ChevronRight size={15} /></Link></li>
+      ))}</ul>
+    </article>
+  );
+}
+
+export default function HomePage() {
+  const [allGroups, setAllGroups] = useState(false);
+  const [guideIndex, setGuideIndex] = useState(0);
+  const guide = prepGuides[guideIndex];
+
+  // Interactive Business Structure Recommender
+  const [recFounders, setRecFounders] = useState('team'); // 'solo' | 'team'
+  const [recFunding, setRecFunding] = useState('vc'); // 'bootstrapped' | 'vc'
+  const [recLiability, setRecLiability] = useState('limited'); // 'limited' | 'simple'
+
+  const recommendation = (() => {
+    if (recFunding === 'vc') {
+      return {
+        name: 'Private Limited Company',
+        slug: 'private-limited-company',
+        reason: 'Best for raising equity funding, issuing ESOPs, and scaling with limited liability.',
+        filings: 'MCA SPICe+ · AOC-4 & MGT-7 · Statutory Audit',
+      };
+    }
+    if (recFounders === 'solo') {
+      return recLiability === 'limited'
+        ? {
+            name: 'One Person Company (OPC)',
+            slug: 'one-person-company',
+            reason: '100% single-owner control with separate legal identity and limited liability.',
+            filings: 'MCA SPICe+ · 1 Director + 1 Nominee · AOC-4 & MGT-7A',
+          }
+        : {
+            name: 'Sole Proprietorship',
+            slug: 'sole-proprietorship',
+            reason: 'Fastest, lowest-cost setup for solo freelancers, traders, and local businesses.',
+            filings: 'Udyam MSME / Shop Act / GST · Income Tax Return (ITR-3/4)',
+          };
+    }
+    return recLiability === 'limited'
+      ? {
+          name: 'Limited Liability Partnership (LLP)',
+          slug: 'llp-registration',
+          reason: 'Ideal for co-founders, agencies, and consultants wanting limited liability with fewer ROC rules.',
+          filings: 'FiLLiP Incorporation · LLP Form 8 & Form 11',
+        }
+      : {
+          name: 'Partnership Firm',
+          slug: 'partnership-firm',
+          reason: 'Simple deed-based structure for family businesses and traditional co-owned ventures.',
+          filings: 'Partnership Deed · Firm PAN · ITR-5',
+        };
+  })();
+
+  return (
+    <div className="service-desk">
+      <section className="desk-hero" aria-labelledby="home-heading">
+        <div className="desk-wrap desk-hero-grid">
+          <div className="desk-hero-copy">
+            <p className="desk-kicker"><span /> Business registration &amp; compliance</p>
+            <h1 id="home-heading">Find your next<br /><em>business filing.</em></h1>
+            <p className="desk-intro">From your first company registration to your next return, compare the work involved, check the fees and get your documents ready.</p>
+            <ServiceSearch />
+            <div className="desk-popular"><span>Popular</span>
+              <Link to="/services/private-limited-company">Private limited</Link>
+              <Link to="/services/gst-registration">GST registration</Link>
+              <Link to="/services/trademark-registration">Trademark</Link>
+            </div>
+          </div>
+          <div className="desk-hero-photo">
+            <img src="/images/about_office.jpg" width="1344" height="756" fetchPriority="high" alt="Advisors reviewing paperwork together at the InstaTax office" />
+            <Link className="desk-photo-link" to="/planner">
+              <span className="desk-photo-icon"><ClipboardList size={22} /></span>
+              <span><small>Compare fees and checklists</small><strong>Open the filing planner</strong></span>
+              <ArrowUpRight size={19} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <nav className="desk-tools" aria-label="Business tools">
+        <div className="desk-wrap desk-tools-grid">
+          {quickTools.map(({ Icon, title, detail, to }) => (
+            <Link to={to} key={to}><Icon size={24} strokeWidth={1.6} /><span><strong>{title}</strong><small>{detail}</small></span><ArrowUpRight size={15} /></Link>
+          ))}
+        </div>
+      </nav>
+
+      <section id="services" className="desk-wrap desk-section">
+        <div className="desk-section-head">
+          <div><h2>Explore our services</h2><p>Start with the task you have in mind.</p></div>
+          <Link className="desk-text-link" to="/services">Full service directory <ArrowRight size={16} /></Link>
+        </div>
+        <div className="desk-folder-grid" id="service-groups">
+          {(allGroups ? serviceGroups : serviceGroups.slice(0, 3)).map((group) => <ServiceGroup key={group.category} group={group} />)}
+        </div>
+        <button type="button" className="desk-expand" aria-controls="service-groups" aria-expanded={allGroups} onClick={() => setAllGroups(!allGroups)}>
+          {allGroups ? 'Show fewer categories' : 'Show all service categories'} <ArrowDown size={15} className={allGroups ? 'rotate-180' : ''} />
+        </button>
+      </section>
+
+      {/* INTERACTIVE BUSINESS STRUCTURE RECOMMENDER */}
+      <section className="bg-slate-50 border-y border-slate-200 py-14">
+        <div className="desk-wrap grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <div>
+              <p className="desk-kicker"><Sparkles size={15} /> Smart Entity Finder</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171525] tracking-tight mt-1">
+                Not sure which structure fits?
+              </h2>
+              <p className="text-sm text-[#5A566E] mt-1">
+                Answer 3 quick questions to match your business goals with the right Indian legal entity.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <p className="text-xs font-bold text-[#171525] mb-2">1. How many founders?</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'solo', label: 'Solo Founder (1)' },
+                    { id: 'team', label: 'Co-Founders (2+)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setRecFounders(opt.id)}
+                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                        recFounders === opt.id
+                          ? 'bg-[#673EE4] text-white border-[#673EE4]'
+                          : 'bg-white text-[#171525] border-slate-200 hover:border-[#673EE4]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-[#171525] mb-2">2. Funding plans?</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'vc', label: 'Raising Angel / VC Equity' },
+                    { id: 'bootstrapped', label: 'Bootstrapped / Revenue-Funded' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setRecFunding(opt.id)}
+                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                        recFunding === opt.id
+                          ? 'bg-[#673EE4] text-white border-[#673EE4]'
+                          : 'bg-white text-[#171525] border-slate-200 hover:border-[#673EE4]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-[#171525] mb-2">3. Priority?</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'limited', label: 'Limited Liability Protection' },
+                    { id: 'simple', label: 'Minimal Compliance & Cost' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setRecLiability(opt.id)}
+                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+                        recLiability === opt.id
+                          ? 'bg-[#673EE4] text-white border-[#673EE4]'
+                          : 'bg-white text-[#171525] border-slate-200 hover:border-[#673EE4]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 bg-[#171525] text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B49DFF]">
+                <ShieldCheck size={14} /> Recommended Structure
+              </span>
+              <h3 className="text-2xl font-extrabold text-white mt-2">{recommendation.name}</h3>
+              <p className="text-sm text-slate-300 mt-2 leading-relaxed">{recommendation.reason}</p>
+              <div className="mt-4 rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-xs text-slate-200">
+                <span className="text-slate-400 block mb-0.5">Key Filings &amp; Governance</span>
+                <strong>{recommendation.filings}</strong>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to={`/services/${recommendation.slug}`}
+                className="px-5 py-2.5 rounded-lg bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <span>Explore {recommendation.name}</span>
+                <ArrowRight size={15} />
+              </Link>
+              <Link
+                to="/tools?tool=cost"
+                className="px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+              >
+                Estimate Stamp Duty
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="desk-prep" id="blog">
+        <div className="desk-wrap desk-section">
+          <div className="desk-section-head"><div><p className="desk-kicker"><BookOpen size={16} /> Filing guides</p><h2>Get ready for your filing</h2></div></div>
+          <div className="desk-guide-layout">
+            <div className="desk-guide-menu" aria-label="Choose a filing guide">
+              {prepGuides.map((item, index) => <button type="button" key={item.name} aria-pressed={guideIndex === index} aria-controls="filing-guide" onClick={() => setGuideIndex(index)}>{item.name}<ChevronRight size={16} /></button>)}
+            </div>
+            <article id="filing-guide" className="desk-guide" aria-live="polite">
+              <h3>{guide.title}</h3><p>{guide.text}</p>
+              <ul>{guide.items.map((item) => <li key={item}><Check size={17} />{item}</li>)}</ul>
+              <Link className="desk-text-link" to={guide.to}>{guide.link}<ArrowRight size={16} /></Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="desk-wrap desk-section desk-process" id="how-it-works">
+        <div className="desk-section-head"><div><h2>How a filing moves forward</h2><p>From your first question to the next update on your application.</p></div></div>
+        <ol>{[
+          ['Choose a service', 'Review the scope, starting fee and checklist for your filing.'],
+          ['Request a quote', 'Share your contact details and discuss any extra work or government charges.'],
+          ['Prepare your records', 'Use the checklist for your service to gather the documents your advisor requests.'],
+          ['Follow your application', 'Use your reference ID to check milestones and see what needs your attention.'],
+        ].map(([title, body], index) => <li key={title}><span>{String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
+
+        {/* InstaTax.ai vs Traditional + Live Tracker Preview */}
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6">
+            <h3 className="text-lg font-bold text-[#171525] mb-1">Why Founders Switch to InstaTax.ai</h3>
+            <p className="text-xs text-[#5A566E] mb-4">Structured digital execution vs offline fragmented agencies</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-[#F7F5FF] border border-[#673EE4]/25 p-4 space-y-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#673EE4]">InstaTax.ai Platform</p>
+                {['Transparent itemized govt & expert fees', 'Dedicated CA / CS point of contact', 'Live SRN & milestone tracking', 'DPDP-compliant encrypted vault'].map((pt) => (
+                  <div key={pt} className="flex items-start gap-2 text-xs text-[#171525]">
+                    <Check size={14} className="text-[#16A36A] shrink-0 mt-0.5" />
+                    <span>{pt}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Offline Consultants</p>
+                {['Surprise add-on fees mid-filing', 'No single point of accountability', 'Manual email & paper follow-ups', 'No self-serve compliance calendar'].map((pt) => (
+                  <div key={pt} className="flex items-start gap-2 text-xs text-[#5A566E]">
+                    <X size={14} className="text-rose-500 shrink-0 mt-0.5" />
+                    <span>{pt}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-[#171525] text-white rounded-2xl p-6 flex flex-col justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#B49DFF]">Live Portal Preview</p>
+              <h3 className="text-lg font-bold text-white mt-1">Track Every Filing Milestone</h3>
+              <div className="mt-4 space-y-2.5 text-xs">
+                {[
+                  ['1. DSC & KYC Verified', 'Done', 'text-emerald-300'],
+                  ['2. SPICe+ Name Reserved', 'Done', 'text-emerald-300'],
+                  ['3. COI, PAN & TAN Allotment', 'In Review', 'text-[#B49DFF]'],
+                ].map(([stage, status, color]) => (
+                  <div key={stage} className="flex items-center justify-between rounded-lg bg-white/[0.06] px-3 py-2 border border-white/10">
+                    <span>{stage}</span>
+                    <span className={`font-bold ${color}`}>{status}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <Link
+              to="/dashboard?ref=ITX-2026-8492"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs font-semibold"
+            >
+              <span>Open Live Tracker Demo</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="consult" className="desk-contact">
+        <div className="desk-wrap desk-section desk-contact-grid">
+          <div><p className="desk-kicker"><Headphones size={16} /> Expert consultation</p><h2>Talk through your<br />next filing.</h2>
+            <p>Tell us what you’re working on. An advisor can help you identify the service, documents and fees for your situation.</p>
+            <div className="desk-contact-meta"><MapPin size={17} /> Bhubaneswar, India <span>·</span> Mon–Sat, 10 am–6 pm IST</div>
+          </div>
+          <div className="desk-callback"><h3>Request a callback</h3><CallbackForm /></div>
+        </div>
+      </section>
+
+      <section id="faqs" className="desk-wrap desk-section desk-faq">
+        <div><p className="desk-kicker"><ClipboardList size={16} /> Filing help</p><h2>Common questions</h2></div>
+        <div>{questions.map(([q, a]) => <details key={q}><summary>{q}<Plus size={18} /></summary><p>{a}</p></details>)}</div>
+      </section>
+      <section className="desk-stories">
+        <div className="desk-wrap desk-section">
+          <div className="desk-section-head"><h2>Client experiences</h2></div>
+          <div className="desk-stories-grid">{clientStories.map((story) => <figure key={story.name}>
+            <blockquote>“{story.quote}”</blockquote>
+            <figcaption><img src={story.photo} alt="" width="40" height="40" loading="lazy" />
+              <span><strong>{story.name}</strong><small>{story.business}</small></span>
+            </figcaption>
+          </figure>)}</div>
+        </div>
+      </section>
+    </div>
+  );
+}
