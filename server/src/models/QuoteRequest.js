@@ -18,7 +18,7 @@ const QuoteRequestSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['New', 'Advisor Assigned', 'Quoted'],
+      enum: ['New', 'Advisor Assigned', 'Quoted', 'Converted', 'Closed'],
       default: 'New',
     },
     linkedApplicationRef: { type: String, default: '' },

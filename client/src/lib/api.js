@@ -76,5 +76,27 @@ export const api = {
     }),
 
   getMe: () => request('/auth/me'),
+
+  // Admin APIs (JWT + admin role required)
+  adminOverview: () => request('/admin/overview'),
+  adminQuotes: () => request('/admin/quotes'),
+  adminUpdateQuote: (id, status) =>
+    request(`/admin/quotes/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  adminApplications: () => request('/admin/applications'),
+  adminUpdateApplication: (referenceId, payload) =>
+    request(`/admin/applications/${encodeURIComponent(referenceId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  adminServices: () => request('/admin/services'),
+  adminUpdateService: (slug, payload) =>
+    request(`/admin/services/${encodeURIComponent(slug)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  adminUsers: () => request('/admin/users'),
 };
 

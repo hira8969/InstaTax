@@ -8,6 +8,7 @@ import servicesRouter from './routes/services.js';
 import quotesRouter from './routes/quotes.js';
 import applicationsRouter from './routes/applications.js';
 import authAndNewsletterRouter from './routes/authAndNewsletter.js';
+import adminRouter from './routes/admin.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -48,6 +49,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/services', servicesRouter);
 app.use('/api/quotes', quotesRouter);
 app.use('/api/applications', applicationsRouter);
+app.use('/api/admin', adminRouter);
 app.use('/api', authAndNewsletterRouter);
 
 app.use((err, _req, res, _next) => {

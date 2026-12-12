@@ -862,5 +862,21 @@ export async function ensureSeedData() {
     });
     console.log('[SEED] Inserted demo client user (founder@technova.in).');
   }
+
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@instatax.ai').toLowerCase().trim();
+  const adminUser = await User.findOne({ email: adminEmail });
+  if (!adminUser) {
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@2026';
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
+    await User.create({
+      name: 'InstaTax Admin',
+      email: adminEmail,
+      phone: '+91 90906 07089',
+      passwordHash,
+      clientId: 'ITX-ADMIN-0001',
+      role: 'admin',
+    });
+    console.log(`[SEED] Inserted admin user (${adminEmail}).`);
+  }
 }
 

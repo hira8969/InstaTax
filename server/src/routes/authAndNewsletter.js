@@ -9,7 +9,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'instatax-dev-secret-change-in-prod
 
 function signToken(user) {
   return jwt.sign(
-    { id: user._id, email: user.email, name: user.name, clientId: user.clientId },
+    { id: user._id, email: user.email, name: user.name, clientId: user.clientId, role: user.role || 'client' },
     JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -50,7 +50,7 @@ router.post('/auth/register', async (req, res, next) => {
     const token = signToken(user);
     res.status(201).json({
       token,
-      user: { name: user.name, email: user.email, clientId: user.clientId, phone: user.phone },
+      user: { name: user.name, email: user.email, clientId: user.clientId, phone: user.phone, role: user.role },
     });
   } catch (err) {
     next(err);
@@ -75,7 +75,7 @@ router.post('/auth/login', async (req, res, next) => {
     const token = signToken(user);
     res.json({
       token,
-      user: { name: user.name, email: user.email, clientId: user.clientId, phone: user.phone },
+      user: { name: user.name, email: user.email, clientId: user.clientId, phone: user.phone, role: user.role },
     });
   } catch (err) {
     next(err);

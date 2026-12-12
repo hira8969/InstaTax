@@ -18,6 +18,7 @@ const PricingPage = lazy(() => import('./pages/PricingPage'));
 const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const FilingPlannerPage = lazy(() => import('./pages/FilingPlannerPage'));
 const ComplianceCalendarPage = lazy(() => import('./pages/ComplianceCalendarPage'));
+const AdminPanelPage = lazy(() => import('./pages/AdminPanelPage'));
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -45,7 +46,8 @@ function AppShell() {
   const isStandaloneFlow =
     location.pathname === '/quote' ||
     location.pathname === '/login' ||
-    location.pathname === '/register';
+    location.pathname === '/register' ||
+    location.pathname === '/admin';
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -63,6 +65,7 @@ function AppShell() {
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/quote" element={<QuotePage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/admin" element={<AdminPanelPage />} />
             <Route path="/login" element={<AuthPage defaultMode="login" />} />
             <Route path="/register" element={<AuthPage defaultMode="register" />} />
             <Route path="/about" element={<AboutPage />} />
