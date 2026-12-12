@@ -163,8 +163,7 @@ export default function HomePage() {
               <Link to="/services/trademark-registration">Trademark</Link>
             </div>
           </div>
-          <div className="desk-hero-photo">
-            <img src="/images/hero_tax_hologram.jpg" width="612" height="406" fetchPriority="high" alt="InstaTax.ai online tax filing and compliance workspace" />
+          <div className="desk-hero-side">
             <Link className="desk-photo-link" to="/planner">
               <span className="desk-photo-icon"><ClipboardList size={22} /></span>
               <span><small>Compare fees and checklists</small><strong>Open the filing planner</strong></span>
