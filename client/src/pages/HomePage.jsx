@@ -164,7 +164,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="desk-hero-photo">
-            <img src="/images/about_office.jpg" width="1344" height="756" fetchPriority="high" alt="Advisors reviewing paperwork together at the InstaTax office" />
+            <img src="/images/support_consultant.jpg" width="1200" height="896" fetchPriority="high" alt="InstaTax.ai dedicated compliance advisor at office desk" />
             <Link className="desk-photo-link" to="/planner">
               <span className="desk-photo-icon"><ClipboardList size={22} /></span>
               <span><small>Compare fees and checklists</small><strong>Open the filing planner</strong></span>
