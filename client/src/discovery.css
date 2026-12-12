@@ -39,9 +39,10 @@
 .desk-popular span { color: var(--muted); font-weight: 600; }
 .desk-popular a { font-weight: 600; text-underline-offset: 3px; text-decoration: underline; text-decoration-color: #c8c3ce; }
 .desk-popular a:hover { color: var(--purple); }
-.desk-hero-photo { position: relative; border-radius: 16px 68px 16px 16px; overflow: hidden; isolation: isolate; aspect-ratio: 1.47; background: #EEE9FF; border: 1px solid #E0D7F7; box-shadow: 0 20px 50px rgba(89, 51, 205, 0.12); }
-.desk-hero-photo > img { width: 100%; height: 100%; object-fit: cover; object-position: center center; }
-.desk-photo-link { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; background: var(--paper); border-radius: 9px; box-shadow: 0 3px 16px #1a19241c; }
+.desk-hero-photo { position: relative; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; isolation: isolate; background: #ffffff; border: 1px solid #E0D7F7; box-shadow: 0 20px 50px rgba(89, 51, 205, 0.14); }
+.desk-hero-photo > img { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; object-position: center center; display: block; }
+.desk-photo-link { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #ffffff; border-top: 1px solid #EAE6F3; transition: background-color 150ms ease; }
+.desk-photo-link:hover { background: #F7F5FF; }
 .desk-photo-link small, .desk-photo-link strong, .desk-tools small, .desk-tools strong { display: block; }
 .desk-photo-link small { font-size: .72rem; color: var(--muted); }
 .desk-photo-link strong { font-size: .95rem; }
@@ -160,7 +161,6 @@
 
 @media (max-width: 959px) {
   .desk-hero-grid { gap: 24px; }
-  .desk-hero-photo { aspect-ratio: 1.1; }
   .desk-tools strong { font-size: .8rem; }
   .desk-tools a { gap: 8px; padding-inline: 12px; }
   .desk-tools a > svg:last-child { display: none; }
@@ -174,8 +174,8 @@
   .desk-hero-grid, .desk-contact-grid, .desk-guide-layout, .desk-faq { grid-template-columns: 1fr; }
   .desk-hero-grid { gap: 24px; padding-block: 32px; }
   .desk-hero h1 { font-size: clamp(3.4rem, 9vw, 4rem); }
-  .desk-hero-photo { aspect-ratio: 1.98; border-top-right-radius: 42px; }
-  .desk-photo-link { left: 12px; bottom: 12px; padding: 8px 12px 8px 8px; }
+  .desk-hero-photo { border-radius: 16px; }
+  .desk-photo-link { padding: 12px 14px; }
   .desk-photo-icon { width: 36px; height: 36px; }
   .desk-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; padding-block: 16px; }
   .desk-tools a:nth-child(odd) { padding-left: 0; border-left: 0; }
