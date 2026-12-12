@@ -1,7 +1,7 @@
 import React from 'react';
 import { useFilingChecklist } from '../lib/useFilingChecklist';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCheck, Printer, Scale } from 'lucide-react';
+import { CheckCheck, Printer, Scale } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { filingBriefs } from '../data/filingBriefs';
 import { serviceGroups } from '../data/serviceDirectory';
@@ -50,13 +50,13 @@ export default function FilingPlannerPage() {
         <div className="plan-table-wrap" tabIndex={0} role="region" aria-label="Service comparison">
           <table><thead><tr><th scope="col">Filing details</th>{selections.map(s => <th scope="col" key={s.slug}>{s.shortTitle}</th>)}</tr></thead>
             <tbody>{[['Starting fee', 'startingFeeDisplay'], ['Fee notes', 'feeFootnote'], ['Estimated timing', 'timelineDisplay'], ['Scope', 'shortDescription']].map(([label, key]) => <tr key={key}><th scope="row">{label}</th>{selections.map(s => <td key={s.slug}>{s[key] || 'Confirm with your advisor'}</td>)}</tr>)}
-            <tr><th scope="row">Explore</th>{selections.map(s => <td key={s.slug}><Link className="desk-text-link" to={'/services/' + s.slug}>Service details <ArrowRight size={14} /></Link></td>)}</tr></tbody>
+            <tr><th scope="row">Explore</th>{selections.map(s => <td key={s.slug}><Link className="desk-text-link" to={'/services/' + s.slug}>Service details</Link></td>)}</tr></tbody>
           </table>
         </div>
         <div className="plan-prep-grid"><Checklist key={first.slug} service={first} />
           <aside className="plan-brief"><h2>Your advisor brief</h2><h3>{first.shortTitle}</h3>
             <p>{filingBriefs[first.slug] || first.shortDescription}</p>
-            <Link className="plan-button" to={'/quote?service=' + first.slug}>Request a quote <ArrowRight size={16} /></Link>
+            <Link className="plan-button" to={'/quote?service=' + first.slug}>Request a quote</Link>
             <button className="plan-print" onClick={() => window.print()}><Printer size={16} /> Print filing plan</button>
           </aside></div>
       </>}

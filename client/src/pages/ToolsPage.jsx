@@ -7,7 +7,6 @@ import {
   Search,
   CheckCircle2,
   AlertCircle,
-  ArrowRight,
   Building2,
   Clock,
   Landmark,
@@ -192,7 +191,6 @@ export default function ToolsPage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#EEE9FF] text-[#673EE4] hover:bg-[#673EE4] hover:text-white text-sm font-semibold transition-colors shrink-0"
           >
             <span>View Compliance Calendar</span>
-            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
@@ -532,7 +530,6 @@ export default function ToolsPage() {
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#673EE4] text-white text-xs font-semibold hover:bg-[#5730CE] cursor-pointer"
               >
                 <span>Request Official MCA + TM Name Search</span>
-                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 

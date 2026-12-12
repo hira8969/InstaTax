@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight,
   ChevronDown,
   LogOut,
   Menu,
@@ -358,7 +357,6 @@ export default function SiteHeader() {
             className="btn-tactile inline-flex items-center justify-center gap-1.5 px-4 md:px-5 py-2.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] text-sm font-semibold shadow-sm"
           >
             <span>Get a Quote</span>
-            <ArrowRight className="w-4 h-4 hidden sm:inline" />
           </button>
 
           <button
@@ -394,7 +392,6 @@ export default function SiteHeader() {
                         className="group/item flex items-center justify-between px-2.5 py-1.5 -mx-2.5 rounded-lg text-sm text-[#171525] hover:bg-[#F7F5FF] hover:text-[#673EE4] transition-colors"
                       >
                         <span>{item.label}</span>
-                        <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover/item:opacity-100 transition-opacity text-[#673EE4]" />
                       </Link>
                     ))}
                   </div>
@@ -444,7 +441,6 @@ export default function SiteHeader() {
                       <p className="text-sm font-semibold text-[#171525]">{svc.shortTitle}</p>
                       <p className="text-xs text-[#5A566E]">{svc.category}</p>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#673EE4] shrink-0" />
                   </button>
                 ))}
               </div>

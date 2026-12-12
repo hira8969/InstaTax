@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
+import { X, CheckCircle2, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../lib/api';
@@ -119,7 +119,6 @@ export default function QuoteModal() {
                     className="btn-tactile w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#171525] text-white text-sm font-semibold hover:bg-black"
                   >
                     <span>Track in Client Portal</span>
-                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 )}
               </div>
@@ -203,7 +202,6 @@ export default function QuoteModal() {
                   ) : (
                     <>
                       <span>Request Free Consultation</span>
-                      <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ServiceIcon from '../components/ui/ServiceIcon';
 import { matchesService, serviceGroups } from '../data/serviceDirectory';
@@ -33,7 +33,7 @@ export default function ServicesCatalogPage() {
           <h1>Business service directory</h1>
           <p>Compare registration, tax and compliance services. Open a service to check its scope, documents and filing process.</p>
           <label className="directory-search"><Search size={19} /><input type="search" value={query} aria-label="Search services in the directory" placeholder="Search by service or keyword" onChange={(event) => updateParam('q', event.target.value)} /></label>
-          <Link to="/planner" className="desk-text-link mt-4">Compare two services <ArrowRight size={16} /></Link>
+          <Link to="/planner" className="desk-text-link mt-4">Compare two services</Link>
         </div>
       </section>
       <div className="desk-wrap directory-layout">
@@ -64,12 +64,12 @@ export default function ServicesCatalogPage() {
                 {service.timelineDisplay && <span>Timeline <strong>{service.timelineDisplay}</strong></span>}
               </div>
               <div className="directory-card-actions">
-                <Link className="desk-text-link" to={`/services/${service.slug}`}>View details <ArrowRight size={14} /></Link>
-                <button onClick={() => openQuoteModal(service.slug)} type="button" aria-label={`Get a quote for ${service.shortTitle}`}>Get a quote <ArrowUpRight size={14} /></button>
+                <Link className="desk-text-link" to={`/services/${service.slug}`}>View details</Link>
+                <button onClick={() => openQuoteModal(service.slug)} type="button" aria-label={`Get a quote for ${service.shortTitle}`}>Get a quote</button>
               </div>
             </article>
           ))}</div>
-          {servicesStatus === 'ready' && !filtered.length && <div className="directory-empty"><h3>No matching services</h3><p>Try a different keyword or clear the filters to see all services.</p><button type="button" className="desk-text-link" onClick={() => setParams({})}>Clear filters <ArrowRight size={14} /></button></div>}
+          {servicesStatus === 'ready' && !filtered.length && <div className="directory-empty"><h3>No matching services</h3><p>Try a different keyword or clear the filters to see all services.</p><button type="button" className="desk-text-link" onClick={() => setParams({})}>Clear filters</button></div>}
           {filtered.length > 0 && <p className="mt-4 text-xs text-[#605d68]">* See the service details for fee inclusions, additional charges and timing.</p>}
         </section>
       </div>

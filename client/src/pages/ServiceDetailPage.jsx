@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowDown,
-  ArrowRight,
   BadgeCheck,
   Check,
   CheckCircle2,
@@ -316,7 +315,7 @@ function ServiceDetail({ slug }) {
                         to={`/dashboard?ref=${encodeURIComponent(estResult.linkedApplicationRef)}`}
                         className="text-[#4F2BC0] underline"
                       >
-                        Track Application {estResult.linkedApplicationRef} →
+                        Track Application {estResult.linkedApplicationRef}
                       </Link>
                     )}
                   </div>
@@ -359,7 +358,7 @@ function ServiceDetail({ slug }) {
       {/* OVERVIEW & ELIGIBILITY */}
       <section className="service-decision desk-wrap">
         <div><h2>Before you apply</h2><p>{filingBriefs[slug] || service.shortDescription}</p></div>
-        <Link className="plan-button" to={'/planner?service=' + slug}>Plan this filing <ArrowRight size={16} /></Link>
+        <Link className="plan-button" to={'/planner?service=' + slug}>Plan this filing</Link>
       </section>
       {(service.benefits?.length > 0 || service.eligibility?.length > 0) && (
         <section id="overview" className="py-16 md:py-20 bg-[#F7F5FF]">
@@ -493,7 +492,6 @@ function ServiceDetail({ slug }) {
                     ) : (
                       <>
                         <span>Start {pkg.name}</span>
-                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
@@ -558,7 +556,7 @@ function ServiceDetail({ slug }) {
                 Use these notes to brief your advisor. Ask for a document checklist tailored to your application.
               </p>
               <Link to={`/quote?service=${service.slug}`} className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-[#5933cd]">
-                Request my checklist <ArrowRight size={16} />
+                Request my checklist
               </Link>
             </div>
             <ul className="grid gap-3 content-center">
@@ -620,7 +618,6 @@ function ServiceDetail({ slug }) {
               className="text-xs font-semibold text-[#673EE4] hover:underline inline-flex items-center gap-1 shrink-0"
             >
               <span>Calculate State Stamp Duty &amp; ROC Cost</span>
-              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 

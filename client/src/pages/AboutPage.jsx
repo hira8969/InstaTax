@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
   Award,
   CheckCircle2,
   Clock,
@@ -63,7 +62,6 @@ export default function AboutPage() {
                 className="btn-tactile inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] text-sm font-semibold"
               >
                 <span>Get Started</span>
-                <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/services/private-limited-company"

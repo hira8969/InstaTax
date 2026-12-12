@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Calendar, CheckCircle2, ArrowRight, Download, AlertTriangle } from 'lucide-react';
+import { Calendar, CheckCircle2, Download, AlertTriangle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 const CALENDAR_ITEMS = [
@@ -195,7 +195,6 @@ export default function ComplianceCalendarPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#5730CE] text-sm font-semibold transition-colors shrink-0 cursor-pointer"
           >
             <span>Automate My Compliance</span>
-            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </section>

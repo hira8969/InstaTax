@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -326,7 +325,6 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 ) : (
                   <>
                     <span>{mode === 'login' ? 'Sign In to Portal' : 'Create Founder Account'}</span>
-                    <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>

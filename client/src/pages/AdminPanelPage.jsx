@@ -124,7 +124,7 @@ export default function AdminPanelPage() {
       setApplications((prev) =>
         prev.map((a) => (a.referenceId === referenceId ? res.application : a))
       );
-      showToast(`Application ${referenceId} → ${status}`);
+      showToast(`Application ${referenceId}: ${status}`);
     } catch (err) {
       setError(err.message);
     }

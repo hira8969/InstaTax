@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { serviceGroups } from '../data/serviceDirectory';
 
@@ -35,7 +35,7 @@ export default function PricingPage() {
           <p className="text-sm sm:text-base text-[#EEE9FF]/80 mt-3">
             Review professional fees, package inclusions and additional charges before you request a quote.
           </p>
-          <Link className="plan-button mt-5" to="/planner">Compare filing costs <ArrowRight size={16} /></Link>
+          <Link className="plan-button mt-5" to="/planner">Compare filing costs</Link>
         </div>
       </section>
 
@@ -87,7 +87,6 @@ export default function PricingPage() {
                   }`}
                 >
                   <span>View Package Details</span>
-                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </article>
             ))}

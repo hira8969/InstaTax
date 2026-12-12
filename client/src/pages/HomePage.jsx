@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, CalendarDays, Check,
+  ArrowDown, BookOpen, Calculator, CalendarDays, Check,
   ChevronRight, ClipboardList, FileCheck2, Headphones, MapPin, Plus, Search, ShieldCheck, Sparkles, Wallet, X,
 } from 'lucide-react';
 import ServiceIcon from '../components/ui/ServiceIcon';
@@ -70,12 +70,12 @@ function ServiceSearch() {
         <input aria-label="Find a business service" type="search" name="q"
           placeholder="Search GST, company registration…" value={query}
           onFocus={() => setFocused(true)} onChange={(event) => { setQuery(event.target.value); setFocused(true); }} />
-        <button type="submit">Find service <ArrowRight size={16} /></button>
+        <button type="submit">Find service</button>
       </div>
       {focused && results.length > 0 && (
         <ul className="desk-suggestions" aria-label="Matching services">
           {results.map((service) => (
-            <li key={service.slug}><Link to={`/services/${service.slug}`}>{service.shortTitle}<ArrowUpRight size={15} /></Link></li>
+            <li key={service.slug}><Link to={`/services/${service.slug}`}>{service.shortTitle}</Link></li>
           ))}
         </ul>
       )}
@@ -88,7 +88,7 @@ function ServiceGroup({ group }) {
     <article className="desk-folder">
       <div className="desk-folder-top">
         <span className="desk-icon"><ServiceIcon name={group.icon} /></span>
-        <Link className="desk-round-link" aria-label={`Browse all ${group.title} services`} to={directoryUrl({ category: group.category })}><ArrowUpRight size={18} /></Link>
+        <Link className="desk-text-link" to={directoryUrl({ category: group.category })}>Browse</Link>
       </div>
       <h3><Link to={directoryUrl({ category: group.category })}>{group.title}</Link></h3>
       <p>{group.description}</p>
@@ -167,7 +167,6 @@ export default function HomePage() {
             <Link className="desk-photo-link" to="/planner">
               <span className="desk-photo-icon"><ClipboardList size={22} /></span>
               <span><small>Compare fees and checklists</small><strong>Open the filing planner</strong></span>
-              <ArrowUpRight size={19} />
             </Link>
           </div>
         </div>
@@ -176,7 +175,7 @@ export default function HomePage() {
       <nav className="desk-tools" aria-label="Business tools">
         <div className="desk-wrap desk-tools-grid">
           {quickTools.map(({ Icon, title, detail, to }) => (
-            <Link to={to} key={to}><Icon size={24} strokeWidth={1.6} /><span><strong>{title}</strong><small>{detail}</small></span><ArrowUpRight size={15} /></Link>
+            <Link to={to} key={to}><Icon size={24} strokeWidth={1.6} /><span><strong>{title}</strong><small>{detail}</small></span></Link>
           ))}
         </div>
       </nav>
@@ -184,7 +183,7 @@ export default function HomePage() {
       <section id="services" className="desk-wrap desk-section">
         <div className="desk-section-head">
           <div><h2>Explore our services</h2><p>Start with the task you have in mind.</p></div>
-          <Link className="desk-text-link" to="/services">Full service directory <ArrowRight size={16} /></Link>
+          <Link className="desk-text-link" to="/services">Full service directory</Link>
         </div>
         <div className="desk-folder-grid" id="service-groups">
           {(allGroups ? serviceGroups : serviceGroups.slice(0, 3)).map((group) => <ServiceGroup key={group.category} group={group} />)}
@@ -298,7 +297,6 @@ export default function HomePage() {
                 className="px-5 py-2.5 rounded-lg bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <span>Explore {recommendation.name}</span>
-                <ArrowRight size={15} />
               </Link>
               <Link
                 to="/tools?tool=cost"
@@ -321,7 +319,7 @@ export default function HomePage() {
             <article id="filing-guide" className="desk-guide" aria-live="polite">
               <h3>{guide.title}</h3><p>{guide.text}</p>
               <ul>{guide.items.map((item) => <li key={item}><Check size={17} />{item}</li>)}</ul>
-              <Link className="desk-text-link" to={guide.to}>{guide.link}<ArrowRight size={16} /></Link>
+              <Link className="desk-text-link" to={guide.to}>{guide.link}</Link>
             </article>
           </div>
         </div>
@@ -385,7 +383,6 @@ export default function HomePage() {
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs font-semibold"
             >
               <span>Open Live Tracker Demo</span>
-              <ArrowRight size={15} />
             </Link>
           </div>
         </div>

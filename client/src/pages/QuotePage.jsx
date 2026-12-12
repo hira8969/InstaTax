@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Lock } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Loader2, Lock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 import BrandLogo from '../components/ui/BrandLogo';
@@ -267,7 +267,6 @@ export default function QuotePage() {
                   ) : (
                     <>
                       <span>Get Instant Quote &amp; Book Call</span>
-                      <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
@@ -293,7 +292,6 @@ export default function QuotePage() {
                         className="inline-flex items-center gap-1 text-xs font-bold text-[#4F2BC0] hover:underline ml-7"
                       >
                         <span>Track Status in Client Portal</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     )}
                   </div>

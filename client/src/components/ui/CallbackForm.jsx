@@ -131,7 +131,7 @@ export default function CallbackForm() {
             to={`/dashboard?ref=${encodeURIComponent(consultStatus.ref)}`}
             className="text-[#4F2BC0] underline"
           >
-            Open Tracker →
+            Open Tracker
           </Link>
         </div>
       )}
