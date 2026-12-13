@@ -479,7 +479,7 @@ export default function SiteHeader() {
               to="/login"
               className="btn-tactile hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-white text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
             >
-              Client OTP Login
+              Login
             </Link>
           )}
 
@@ -728,7 +728,7 @@ export default function SiteHeader() {
                 onClick={() => setMobileOpen(false)}
                 className="w-full py-2.5 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] text-sm font-semibold text-center"
               >
-                Enter via Mobile OTP
+                Login
               </Link>
             )}
           </div>

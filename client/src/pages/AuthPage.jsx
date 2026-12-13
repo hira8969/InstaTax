@@ -141,7 +141,7 @@ export default function AuthPage() {
           </div>
           <div className="flex items-center gap-2 text-xs font-semibold text-[#5A566E]">
             <ShieldCheck className="w-4 h-4 text-[#16A36A]" />
-            <span>Mobile OTP Verified Portal</span>
+            <span>Client Compliance Portal</span>
           </div>
         </div>
       </header>
@@ -155,14 +155,11 @@ export default function AuthPage() {
               <BrandLogo variant="white-on-dark" size="sm" />
 
               <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-black text-[#C4B5FD] text-xs font-semibold border border-[#673EE4]/40">
-                  Client Access · Passwordless OTP
-                </span>
-                <h1 className="text-2xl md:text-3xl font-bold text-white leading-snug mt-3">
-                  Enter Instantly with Your Mobile Number
+                <h1 className="text-2xl md:text-3xl font-bold text-white leading-snug">
+                  Sign In with Your Mobile Number
                 </h1>
                 <p className="text-sm text-[#EEE9FF]/80 mt-2 leading-relaxed">
-                  No password to remember. Sign in securely via 6-digit OTP to manage incorporations, GST returns, and purchased services.
+                  Enter your mobile number to access your filings, GST returns, and compliance dashboard in seconds.
                 </p>
               </div>
 
@@ -212,25 +209,6 @@ export default function AuthPage() {
 
           {/* Right Panel: Mobile OTP + Conditional 1st-Time Profile Form */}
           <div className="lg:col-span-7 p-8 md:p-12 flex flex-col justify-center">
-            {/* Step Progress Dots */}
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#673EE4] mb-4">
-              <span className={`px-2.5 py-1 rounded-full ${step === 'phone' ? 'bg-[#673EE4] text-white' : 'bg-[#EEE9FF] text-[#4F2BC0]'}`}>
-                1. Mobile
-              </span>
-              <span className="text-[#D4CCE8]">→</span>
-              <span className={`px-2.5 py-1 rounded-full ${step === 'otp' ? 'bg-[#673EE4] text-white' : 'bg-[#EEE9FF] text-[#4F2BC0]'}`}>
-                2. Verify OTP
-              </span>
-              {step === 'onboarding' && (
-                <>
-                  <span className="text-[#D4CCE8]">→</span>
-                  <span className="px-2.5 py-1 rounded-full bg-[#673EE4] text-white">
-                    3. Basic Details
-                  </span>
-                </>
-              )}
-            </div>
-
             {step === 'phone' && (
               <form onSubmit={handleSendOtp} className="space-y-5">
                 <div>
