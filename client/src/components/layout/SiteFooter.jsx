@@ -11,87 +11,6 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../ui/BrandLogo';
 
-const DIRECTORY_COLUMNS = [
-  {
-    heading: 'Registrations',
-    links: [
-      { label: 'Company Incorporation', to: '/services/company-registration' },
-      { label: 'Private Limited Company', to: '/services/private-limited-company' },
-      { label: 'LLP Registration', to: '/services/llp-registration' },
-      { label: 'OPC Registration', to: '/services/one-person-company' },
-      { label: 'Sole Proprietorship', to: '/services/sole-proprietorship' },
-      { label: 'Section 8 Company', to: '/services/section-8-company' },
-      { label: 'Partnership Firm', to: '/services/partnership-firm' },
-      { label: 'Virtual Office', to: '/services/virtual-office' },
-    ],
-  },
-  {
-    heading: 'Manage & ROC',
-    links: [
-      { label: 'Pvt. Ltd. ROC AMC', to: '/services/annual-roc-tax-compliance' },
-      { label: 'OPC & LLP ROC AMC', to: '/services/opc-roc-compliance' },
-      { label: 'DIR-3 DIN KYC Filing', to: '/services/dir3-din-kyc' },
-      { label: 'Appoint / Resign Director', to: '/services/appointment-of-director' },
-      { label: 'Share Transfer & Capital', to: '/services/transfer-of-shares' },
-      { label: 'Close Company / OPC / LLP', to: '/services/company-closure-strike-off' },
-      { label: 'GST Registration & Returns', to: '/services/gst-registration' },
-      { label: 'Income Tax Return Filing', to: '/services/income-tax-return' },
-    ],
-  },
-  {
-    heading: 'Protect Brand (IPR)',
-    links: [
-      { label: 'Trademark Registration', to: '/services/trademark-registration' },
-      { label: 'Trademark Objection', to: '/services/trademark-objection' },
-      { label: 'Trademark Renewal', to: '/services/trademark-renewal' },
-      { label: 'Trademark Licensing', to: '/services/trademark-licensing' },
-      { label: 'Sell / Assign Trademark', to: '/services/trademark-assignment' },
-      { label: 'Copyright Registration', to: '/services/copyright-registration' },
-      { label: 'Copyright Objection', to: '/services/copyright-objection' },
-      { label: 'Patent & Design IP', to: '/services/patent-registration' },
-    ],
-  },
-  {
-    heading: 'Licenses & Tools',
-    links: [
-      { label: 'MSME / Udyam Registration', to: '/services/udyam-registration' },
-      { label: 'ISO & BIS Certification', to: '/services/iso-certification' },
-      { label: 'FSSAI & Trade License', to: '/services/fssai-registration' },
-      { label: 'IEC, CDSCO & RERA', to: '/services/import-export-code' },
-      { label: '21 Free Legal Agreements', to: '/legal-agreements-library' },
-      { label: 'Company & NIC Search', to: '/tools?tool=name' },
-      { label: 'GST Interest Calculator', to: '/tools?tool=gst-interest' },
-      { label: 'HSN & Trademark Lookup', to: '/tools?tool=hsn' },
-    ],
-  },
-  {
-    heading: 'Registration Across India',
-    links: [
-      { label: 'Ahmedabad', to: '/locations/company-registration-ahmedabad' },
-      { label: 'Delhi NCR', to: '/locations/company-registration-delhi' },
-      { label: 'Bangalore', to: '/locations/company-registration-bangalore' },
-      { label: 'Hyderabad', to: '/locations/company-registration-hyderabad' },
-      { label: 'Chennai', to: '/locations/company-registration-chennai' },
-      { label: 'Mumbai', to: '/locations/company-registration-mumbai' },
-      { label: 'Kolkata', to: '/locations/company-registration-kolkata' },
-      { label: 'Pune & Bhubaneswar', to: '/locations/company-registration-bhubaneswar' },
-    ],
-  },
-  {
-    heading: 'Virtual Office & CA Desk',
-    links: [
-      { label: 'Virtual Office Bangalore', to: '/locations/virtual-office-bangalore' },
-      { label: 'Virtual Office Delhi', to: '/locations/virtual-office-delhi' },
-      { label: 'Virtual Office Mumbai', to: '/locations/virtual-office-mumbai' },
-      { label: 'Virtual Office Gurgaon', to: '/locations/virtual-office-gurgaon' },
-      { label: 'CA Services Delhi', to: '/locations/ca-services-delhi' },
-      { label: 'CA Services Mumbai', to: '/locations/ca-services-mumbai' },
-      { label: 'CA Services Bangalore', to: '/locations/ca-services-bangalore' },
-      { label: 'CA Services Bhubaneswar', to: '/locations/ca-services-bhubaneswar' },
-    ],
-  },
-];
-
 const LEGAL_LINKS = [
   { label: 'About Us', to: '/about' },
   { label: 'Reviews', to: '/reviews' },
@@ -302,44 +221,13 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        {/* Full Website Directory Grid */}
-        <div className="py-10 border-b border-white/10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8">
-          {DIRECTORY_COLUMNS.map((col) => (
-            <div key={col.heading}>
-              <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#B49DFF] mb-3.5">
-                {col.heading}
-              </h3>
-              <ul className="space-y-2 text-xs">
-                {col.links.map((item) => (
-                  <li key={`${col.heading}-${item.label}`}>
-                    <Link
-                      to={item.to}
-                      className="inline-block text-slate-300/80 hover:text-white transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        {/* Disclaimer + Copyright & Social Bar */}
-        <div className="pt-7 flex flex-col gap-5">
-          <p className="text-[11px] text-slate-400 leading-relaxed">
-            <strong className="text-slate-300">Disclaimer:</strong> InstaTax.ai is a technology-enabled business facilitation platform connecting founders with independent qualified Chartered Accountants, Company Secretaries, and legal professionals. Not affiliated with any government authority.{' '}
-            <Link to="/disclaimer" className="text-[#B49DFF] hover:underline">
-              Full Disclaimer
-            </Link>
+        {/* Copyright & Social Bar */}
+        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs sm:text-sm text-slate-300 font-medium">
+            © 2024 InstaTax.ai. All rights reserved.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs sm:text-sm text-slate-300 font-medium">
-              © 2024 InstaTax.ai. All rights reserved.
-            </p>
-
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
               {SOCIAL_LINKS.map((social) => (
                 <a
                   key={social.name}
@@ -350,10 +238,9 @@ export default function SiteFooter() {
                   title={social.name}
                   className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-300 hover:bg-[#673EE4] hover:border-[#673EE4] hover:text-white hover:-translate-y-0.5 transition-all"
                 >
-                  {social.icon}
-                </a>
-              ))}
-            </div>
+                {social.icon}
+              </a>
+            ))}
           </div>
         </div>
       </div>
