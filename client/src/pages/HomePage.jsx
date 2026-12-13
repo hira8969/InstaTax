@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowDown, BookOpen, Calculator, CalendarDays, Check,
+  BookOpen, Calculator, CalendarDays, Check,
   ChevronRight, ClipboardList, FileCheck2, Headphones, MapPin, Plus, Search, ShieldCheck, Sparkles, Wallet, X,
 } from 'lucide-react';
 import ServiceIcon from '../components/ui/ServiceIcon';
@@ -339,7 +339,7 @@ export default function HomePage() {
           {(allGroups ? serviceGroups : serviceGroups.slice(0, 3)).map((group) => <ServiceGroup key={group.category} group={group} />)}
         </div>
         <button type="button" className="desk-expand" aria-controls="service-groups" aria-expanded={allGroups} onClick={() => setAllGroups(!allGroups)}>
-          {allGroups ? 'Show fewer categories' : 'Show all service categories'} <ArrowDown size={15} className={allGroups ? 'rotate-180' : ''} />
+          {allGroups ? 'Show fewer categories' : 'Show all service categories'}
         </button>
       </section>
 

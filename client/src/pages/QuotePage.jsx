@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Loader2, Lock } from 'lucide-react';
+import { CheckCircle2, Loader2, Lock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
 import BrandLogo from '../components/ui/BrandLogo';
@@ -72,7 +72,6 @@ export default function QuotePage() {
               to="/"
               className="hidden sm:inline-flex items-center gap-2 text-white/85 hover:text-[#C4B5FD] transition-colors text-sm font-semibold"
             >
-              <ArrowLeft className="w-4 h-4" />
               <span>Back to Home</span>
             </Link>
           </div>

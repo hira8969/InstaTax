@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowDown,
   BadgeCheck,
   Check,
   CheckCircle2,
@@ -253,7 +252,6 @@ function ServiceDetail({ slug }) {
                   className="btn-tactile inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] font-semibold text-sm shadow-sm"
                 >
                   <span>Compare Tiers &amp; Scope</span>
-                  <ArrowDown className="w-4 h-4" />
                 </a>
                 <Link
                   to={'/quote?service=' + slug}

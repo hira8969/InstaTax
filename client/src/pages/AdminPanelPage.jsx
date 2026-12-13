@@ -249,7 +249,7 @@ export default function AdminPanelPage() {
 
           <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
             <Link to="/" className="hover:text-white transition-colors">
-              ← Back to Website
+              Back to Website
             </Link>
             <span>TSMTX Solutions Pvt. Ltd.</span>
           </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { LEGAL_DOCUMENTS } from '../data/legalContent';
 
 export default function LegalPage({ docKey }) {
@@ -14,7 +14,6 @@ export default function LegalPage({ docKey }) {
             to="/"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A566E] hover:text-[#171525]"
           >
-            <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
         </div>

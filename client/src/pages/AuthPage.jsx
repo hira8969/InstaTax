@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft,
   CheckCircle2,
   FileCheck2,
   Headphones,
@@ -135,7 +134,6 @@ export default function AuthPage() {
               to="/"
               className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A566E] hover:text-[#171525] transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" />
               <span>Back to Home</span>
             </Link>
           </div>

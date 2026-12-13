@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -269,7 +268,7 @@ fun HomeScreen(
                                     .background(InstaColors.ElectricViolet),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "Request Quote", tint = Color.White, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.ChevronRight, contentDescription = "Request Quote", tint = Color.White, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -289,7 +288,7 @@ fun HomeScreen(
                 ) {
                     Text("Popular Compliance Filings", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
                     Text(
-                        text = "View All →",
+                        text = "View All",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = InstaColors.ElectricViolet,
@@ -373,7 +372,7 @@ fun HomeScreen(
                                         fontWeight = FontWeight.Medium
                                     )
                                     Text(
-                                        text = "View Scope →",
+                                        text = "View Scope",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = InstaColors.ElectricViolet
