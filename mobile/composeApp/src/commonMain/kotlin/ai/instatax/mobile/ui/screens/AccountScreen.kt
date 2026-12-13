@@ -1,6 +1,7 @@
 package ai.instatax.mobile.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -68,6 +70,7 @@ fun AccountScreen(
     var emailInput by remember { mutableStateOf("") }
     var genderInput by remember { mutableStateOf("Male") }
     var stateInput by remember { mutableStateOf("Odisha") }
+    var avatarInput by remember { mutableStateOf("") }
 
     // Purchases & Profile editing
     var purchasesApps by remember { mutableStateOf<List<ApplicationItem>>(emptyList()) }
@@ -80,12 +83,48 @@ fun AccountScreen(
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
+    val pickAvatar = rememberAvatarPickerLauncher { base64 ->
+        avatarInput = base64
+        if (user != null) {
+            scope.launch {
+                loading = true
+                error = null
+                profileMsg = null
+                if (authToken.startsWith("demo-otp:")) {
+                    val updated = user.copy(avatarUrl = base64)
+                    val tail = user.phone.filter { it.isDigit() }.takeLast(10)
+                    if (tail.length == 10) onRegisterLocalClient(tail, updated)
+                    onAuthSuccess(authToken, updated)
+                    profileMsg = "Profile photo updated cleanly."
+                } else {
+                    InstaTaxApi.updateProfile(
+                        authToken,
+                        ProfileUpdateRequest(
+                            name = user.name,
+                            email = user.email,
+                            gender = user.gender,
+                            state = user.state,
+                            avatarUrl = base64,
+                        )
+                    ).onSuccess { resp ->
+                        resp.user?.let { onAuthSuccess(resp.token.ifBlank { authToken }, it) }
+                        profileMsg = "Profile photo synced cleanly."
+                    }.onFailure { err ->
+                        error = err.message ?: "Photo upload failed"
+                    }
+                }
+                loading = false
+            }
+        }
+    }
+
     LaunchedEffect(user, authToken) {
         if (user != null) {
             nameInput = user.name
             emailInput = user.email
             genderInput = user.gender.ifBlank { "Male" }
             stateInput = user.state.ifBlank { "Odisha" }
+            avatarInput = user.avatarUrl
 
             if (authToken.startsWith("demo-otp:")) {
                 val isSeededDemo = user.phone.contains("9810000000") || user.clientId == "ITX-2026-8492"
@@ -139,24 +178,82 @@ fun AccountScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                val avatarBmp = remember(user.avatarUrl) { decodeAvatarImageBitmap(user.avatarUrl) }
                                 Box(
                                     modifier = Modifier
-                                        .size(46.dp)
-                                        .clip(CircleShape)
-                                        .background(InstaColors.ElectricViolet),
+                                        .size(60.dp)
+                                        .clickable { pickAvatar() },
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        text = user.name.take(1).uppercase().ifBlank { "I" },
-                                        color = Color.White,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.ExtraBold
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .clip(CircleShape)
+                                            .background(InstaColors.ElectricViolet),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (avatarBmp != null) {
+                                            Image(
+                                                bitmap = avatarBmp,
+                                                contentDescription = user.name,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier.fillMaxSize()
+                                            )
+                                        } else {
+                                            Text(
+                                                text = user.name.take(1).uppercase().ifBlank { "I" },
+                                                color = Color.White,
+                                                fontSize = 20.sp,
+                                                fontWeight = FontWeight.ExtraBold
+                                            )
+                                        }
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .size(22.dp)
+                                            .clip(CircleShape)
+                                            .background(InstaColors.DeepNight),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.PhotoCamera,
+                                            contentDescription = "Change Photo",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                    }
                                 }
-                                Column {
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(user.name, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                                     Text(user.email, fontSize = 12.sp, color = Color(0xFFD5D1E4))
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = Color.White.copy(alpha = 0.14f),
+                                        modifier = Modifier
+                                            .padding(top = 2.dp)
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable { pickAvatar() }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+                                            Text(
+                                                text = if (user.avatarUrl.isNotBlank()) "Change Photo" else "Upload Photo",
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.White
+                                            )
+                                        }
+                                    }
                                 }
                             }
                             Surface(shape = RoundedCornerShape(50), color = InstaColors.EmeraldMint.copy(alpha = 0.2f)) {
@@ -219,6 +316,35 @@ fun AccountScreen(
                     }
                 }
 
+                // Status feedback banner for instant photo upload / edits
+                profileMsg?.let { msg ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = InstaColors.MintSoft,
+                        border = BorderStroke(1.dp, InstaColors.EmeraldMint.copy(alpha = 0.35f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = InstaColors.EmeraldMint, modifier = Modifier.size(18.dp))
+                            Text(msg, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF065F46))
+                        }
+                    }
+                }
+                error?.let { errTxt ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0xFFFEF2F2),
+                        border = BorderStroke(1.dp, Color(0xFFFECACA)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(errTxt, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF991B1B), modifier = Modifier.padding(12.dp))
+                    }
+                }
+
                 // 2. Inline Edit Profile Panel
                 if (editingProfile) {
                     Surface(
@@ -228,6 +354,39 @@ fun AccountScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("Update Profile Details", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                val editBmp = remember(avatarInput) { decodeAvatarImageBitmap(avatarInput) }
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(InstaColors.VioletSoft)
+                                        .clickable { pickAvatar() },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (editBmp != null) {
+                                        Image(bitmap = editBmp, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                    } else {
+                                        Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = InstaColors.ElectricViolet)
+                                    }
+                                }
+                                OutlinedButton(
+                                    onClick = { pickAvatar() },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(if (avatarInput.isNotBlank()) "Change Photo" else "Upload Photo", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                                if (avatarInput.isNotBlank()) {
+                                    TextButton(onClick = { avatarInput = "" }) {
+                                        Text("Remove", fontSize = 12.sp, color = InstaColors.RoseAlert)
+                                    }
+                                }
+                            }
                             OutlinedTextField(
                                 value = nameInput,
                                 onValueChange = { nameInput = it },
@@ -267,15 +426,18 @@ fun AccountScreen(
                                                 name = nameInput.trim(),
                                                 email = emailInput.trim(),
                                                 gender = genderInput,
-                                                state = stateInput
+                                                state = stateInput,
+                                                avatarUrl = avatarInput
                                             )
+                                            val tail = user.phone.filter { it.isDigit() }.takeLast(10)
+                                            if (tail.length == 10) onRegisterLocalClient(tail, updated)
                                             onAuthSuccess(authToken, updated)
                                             editingProfile = false
                                             profileMsg = "Saved cleanly."
                                         } else {
                                             InstaTaxApi.updateProfile(
                                                 authToken,
-                                                ProfileUpdateRequest(nameInput, emailInput, genderInput, stateInput)
+                                                ProfileUpdateRequest(nameInput, emailInput, genderInput, stateInput, avatarInput)
                                             ).onSuccess { resp ->
                                                 resp.user?.let { onAuthSuccess(resp.token.ifBlank { authToken }, it) }
                                                 editingProfile = false
@@ -624,6 +786,47 @@ fun AccountScreen(
                                 Text("Complete Your Profile", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
                                 Text("First-time setup: enter your basic details to start.", fontSize = 12.sp, color = InstaColors.Muted)
 
+                                val onboardBmp = remember(avatarInput) { decodeAvatarImageBitmap(avatarInput) }
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = InstaColors.CanvasBg,
+                                    border = BorderStroke(1.dp, InstaColors.Border),
+                                    modifier = Modifier.fillMaxWidth().clickable { pickAvatar() }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(48.dp)
+                                                .clip(CircleShape)
+                                                .background(InstaColors.VioletSoft),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (onboardBmp != null) {
+                                                Image(
+                                                    bitmap = onboardBmp,
+                                                    contentDescription = "Profile photo",
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxSize()
+                                                )
+                                            } else {
+                                                Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = InstaColors.ElectricViolet)
+                                            }
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("Profile Photo (Optional)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                            Text(
+                                                text = if (avatarInput.isNotBlank()) "Photo selected · Tap to change" else "Tap to choose photo from gallery",
+                                                fontSize = 11.sp,
+                                                color = InstaColors.Muted
+                                            )
+                                        }
+                                    }
+                                }
+
                                 OutlinedTextField(
                                     value = nameInput,
                                     onValueChange = { nameInput = it },
@@ -669,7 +872,7 @@ fun AccountScreen(
                                             if (!onboardingToken.startsWith("demo-onboard:") && onboardingToken.isNotBlank()) {
                                                 var savedOnline = false
                                                 InstaTaxApi.completeOtpProfile(
-                                                    OtpOnboardingRequest(onboardingToken, nameInput, emailInput, genderInput, stateInput)
+                                                    OtpOnboardingRequest(onboardingToken, nameInput, emailInput, genderInput, stateInput, avatarInput)
                                                 ).onSuccess { resp ->
                                                     resp.user?.let { onAuthSuccess(resp.token, it) }
                                                     savedOnline = true
@@ -692,6 +895,7 @@ fun AccountScreen(
                                                 phone = "+91 $normalizedPhone",
                                                 gender = genderInput,
                                                 state = stateInput,
+                                                avatarUrl = avatarInput,
                                                 phoneVerified = true,
                                                 clientId = "ITX-2026-${(1000..9999).random()}",
                                                 role = "client"

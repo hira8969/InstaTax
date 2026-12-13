@@ -118,6 +118,7 @@ data class UserProfile(
     val phone: String = "",
     val gender: String = "",
     val state: String = "",
+    val avatarUrl: String = "",
     val phoneVerified: Boolean = false,
     val role: String = "client"
 )
@@ -181,7 +182,8 @@ data class OtpOnboardingRequest(
     val name: String,
     val email: String,
     val gender: String,
-    val state: String
+    val state: String,
+    val avatarUrl: String = ""
 )
 
 @Serializable
@@ -189,7 +191,8 @@ data class ProfileUpdateRequest(
     val name: String,
     val email: String,
     val gender: String,
-    val state: String
+    val state: String,
+    val avatarUrl: String? = null
 )
 
 @Serializable

@@ -127,22 +127,35 @@ export default function ProfilePage() {
     };
   }, [user, navigate]);
 
-  const handleSaveProfile = async (e) => {
-    e.preventDefault();
+  const syncDemoAccountsStore = (updatedUser) => {
+    try {
+      const digits = String(updatedUser?.phone || '').replace(/\D/g, '').slice(-10);
+      if (digits.length === 10) {
+        const stored = JSON.parse(localStorage.getItem('instatax_demo_accounts') || '{}');
+        stored[digits] = updatedUser;
+        localStorage.setItem('instatax_demo_accounts', JSON.stringify(stored));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const persistProfilePayload = async (payload, closeEdit = true) => {
     setSaving(true);
     setSaveMsg('');
     setSaveErr('');
     const token = localStorage.getItem('instatax_token') || '';
     try {
       if (token.startsWith('demo-otp:')) {
-        const updated = { ...user, ...form };
+        const updated = { ...user, ...payload };
+        syncDemoAccountsStore(updated);
         loginSuccess(token, updated);
-        setEditing(false);
+        if (closeEdit) setEditing(false);
         setSaveMsg('Profile details saved cleanly.');
       } else {
-        const res = await api.updateProfile(form);
+        const res = await api.updateProfile(payload);
         loginSuccess(res.token, res.user);
-        setEditing(false);
+        if (closeEdit) setEditing(false);
         setSaveMsg('Profile details saved cleanly.');
       }
     } catch (err) {
@@ -150,6 +163,42 @@ export default function ProfilePage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    await persistProfilePayload(form, true);
+  };
+
+  const handleInstantPhotoUpload = async (file) => {
+    if (!file) return;
+    try {
+      setSaveErr('');
+      const compressed = await compressAvatarFile(file);
+      const nextForm = {
+        name: form.name || user?.name || '',
+        email: form.email || user?.email || '',
+        gender: form.gender || user?.gender || 'Male',
+        state: form.state || user?.state || 'Odisha',
+        avatarUrl: compressed,
+      };
+      setForm(nextForm);
+      await persistProfilePayload(nextForm, false);
+    } catch (err) {
+      setSaveErr(err.message || 'Could not upload selected photo.');
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    const nextForm = {
+      name: form.name || user?.name || '',
+      email: form.email || user?.email || '',
+      gender: form.gender || user?.gender || 'Male',
+      state: form.state || user?.state || 'Odisha',
+      avatarUrl: '',
+    };
+    setForm(nextForm);
+    await persistProfilePayload(nextForm, false);
   };
 
   if (!user) return null;
@@ -166,13 +215,32 @@ export default function ProfilePage() {
       <section className="bg-gradient-to-br from-[#110D22] via-[#1C153A] to-[#261B52] text-white border-b border-white/10">
         <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-10 md:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="flex items-start sm:items-center gap-5">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#673EE4] text-white font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-lg border border-white/20 shrink-0 overflow-hidden">
+            <label
+              title="Click to upload or change profile photo"
+              className="relative group w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#673EE4] text-white font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-lg border border-white/20 shrink-0 overflow-hidden cursor-pointer"
+            >
               {user.avatarUrl ? (
                 <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
               ) : (
                 initials
               )}
-            </div>
+              <span className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <Camera className="w-5 h-5 text-white" />
+              </span>
+              <span className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#110D22]/90 border border-white/30 flex items-center justify-center">
+                <Camera className="w-3.5 h-3.5 text-white" />
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  await handleInstantPhotoUpload(file);
+                }}
+              />
+            </label>
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-[#C4B5FD]">
@@ -226,6 +294,18 @@ export default function ProfilePage() {
 
       {/* Main Content Workspace */}
       <div className="max-w-[1280px] mx-auto px-4 md:px-8 pt-8 space-y-6">
+        {saveMsg && (
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{saveMsg}</span>
+          </div>
+        )}
+        {saveErr && (
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+            {saveErr}
+          </div>
+        )}
+
         {/* Section Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAE6F3] pb-4">
           <div className="flex flex-wrap gap-2">
@@ -466,43 +546,36 @@ export default function ProfilePage() {
                 <div className="flex-1">
                   <p className="text-xs font-bold text-[#171525]">Profile Picture</p>
                   <p className="text-[11px] text-[#5A566E] mt-0.5">
-                    {editing ? 'Upload or change your circular profile avatar.' : 'Click Edit Profile above to update your photo.'}
+                    Select a photo to update your profile avatar immediately across Web &amp; Mobile.
                   </p>
-                  {editing && (
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D4CCE8] hover:border-[#673EE4] text-xs font-semibold text-[#171525] cursor-pointer">
-                        <Upload className="w-3.5 h-3.5 text-[#673EE4]" />
-                        <span>{form.avatarUrl ? 'Change Photo' : 'Upload Photo'}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-                            try {
-                              setSaveErr('');
-                              const compressed = await compressAvatarFile(file);
-                              setForm((f) => ({ ...f, avatarUrl: compressed }));
-                            } catch (err) {
-                              setSaveErr(err.message || 'Could not process selected photo.');
-                            }
-                            e.target.value = '';
-                          }}
-                        />
-                      </label>
-                      {form.avatarUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setForm((f) => ({ ...f, avatarUrl: '' }))}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Remove</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D4CCE8] hover:border-[#673EE4] text-xs font-semibold text-[#171525] cursor-pointer">
+                      <Upload className="w-3.5 h-3.5 text-[#673EE4]" />
+                      <span>{saving ? 'Uploading…' : form.avatarUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={saving}
+                        className="sr-only"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          await handleInstantPhotoUpload(file);
+                        }}
+                      />
+                    </label>
+                    {form.avatarUrl && (
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={handleRemovePhoto}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 

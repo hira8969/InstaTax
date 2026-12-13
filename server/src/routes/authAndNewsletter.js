@@ -36,8 +36,8 @@ function sanitizeAvatar(raw) {
   if (!raw || typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (trimmed.length > 450_000) return '';
-  if (/^data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+$/i.test(trimmed)) return trimmed;
+  if (trimmed.length > 1_500_000) return '';
+  if (trimmed.startsWith('data:image/') && trimmed.includes(';base64,')) return trimmed;
   if (/^https?:\/\/\S+$/i.test(trimmed)) return trimmed;
   return '';
 }

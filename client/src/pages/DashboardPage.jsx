@@ -93,7 +93,7 @@ export default function DashboardPage() {
         <section className="bg-[#171525] text-white rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-md">
           <div className="flex items-center gap-4">
             <img
-              src="/images/avatar_1.jpg"
+              src={user?.avatarUrl || '/images/avatar_1.jpg'}
               alt={user ? user.name : 'Client profile'}
               className="hidden sm:block w-14 h-14 rounded-full object-cover border-2 border-[#673EE4] shrink-0"
             />
