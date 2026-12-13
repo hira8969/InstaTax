@@ -1,5 +1,9 @@
 const rawBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
-const API_BASE = rawBase ? (rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`) : '/api';
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const defaultProdBase = isLocalHost ? '/api' : 'https://instatax-api.onrender.com/api';
+const API_BASE = rawBase ? (rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`) : defaultProdBase;
 
 async function request(path, options = {}) {
   const token = localStorage.getItem('instatax_token');

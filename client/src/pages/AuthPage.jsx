@@ -128,28 +128,27 @@ export default function AuthPage() {
     setLoading(true);
     setError('');
 
-    if (!localFallback) {
-      try {
-        const res = await api.verifyOtp(targetPhone, otp);
-        if (res.exists && res.token && res.user) {
-          loginSuccess(res.token, res.user);
-          navigate('/dashboard', { replace: true });
-          return;
-        }
-        if (res.requiresProfile && res.onboardingToken) {
-          setOnboardingToken(res.onboardingToken);
-          setDemoOtpBanner('');
-          setStep('onboarding');
-          return;
-        }
-      } catch (err) {
-        if (otp !== '123456') {
-          setError(err.message || 'Invalid OTP. Please enter Demo OTP 123456.');
-          setLoading(false);
-          return;
-        }
-        setLocalFallback(true);
+    try {
+      const res = await api.verifyOtp(targetPhone, otp);
+      setLocalFallback(false);
+      if (res.exists && res.token && res.user) {
+        loginSuccess(res.token, res.user);
+        navigate('/dashboard', { replace: true });
+        return;
       }
+      if (res.requiresProfile && res.onboardingToken) {
+        setOnboardingToken(res.onboardingToken);
+        setDemoOtpBanner('');
+        setStep('onboarding');
+        return;
+      }
+    } catch (err) {
+      if (otp !== '123456') {
+        setError(err.message || 'Invalid OTP. Please enter Demo OTP 123456.');
+        setLoading(false);
+        return;
+      }
+      setLocalFallback(true);
     }
 
     // Demo OTP fallback verification (123456)
@@ -176,7 +175,7 @@ export default function AuthPage() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    if (!localFallback && !String(onboardingToken).startsWith('demo-onboard:')) {
+    if (onboardingToken && !String(onboardingToken).startsWith('demo-onboard:')) {
       try {
         const res = await api.completeOtpProfile({
           onboardingToken,

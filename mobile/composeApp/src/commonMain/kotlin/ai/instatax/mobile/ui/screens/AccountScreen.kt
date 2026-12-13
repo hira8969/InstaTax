@@ -551,28 +551,27 @@ fun AccountScreen(
                                         scope.launch {
                                             loading = true
                                             error = null
-                                            if (!localFallback) {
-                                                var handled = false
-                                                InstaTaxApi.verifyOtp(normalizedPhone, otpInput)
-                                                    .onSuccess { res ->
-                                                        handled = true
-                                                        if (res.exists && res.user != null) {
-                                                            onAuthSuccess(res.token, res.user)
-                                                        } else if (res.requiresProfile) {
-                                                            onboardingToken = res.onboardingToken
-                                                            step = "onboarding"
-                                                        }
+                                            var handled = false
+                                            InstaTaxApi.verifyOtp(normalizedPhone, otpInput)
+                                                .onSuccess { res ->
+                                                    localFallback = false
+                                                    handled = true
+                                                    if (res.exists && res.user != null) {
+                                                        onAuthSuccess(res.token, res.user)
+                                                    } else if (res.requiresProfile) {
+                                                        onboardingToken = res.onboardingToken
+                                                        step = "onboarding"
                                                     }
-                                                    .onFailure { err ->
-                                                        if (otpInput != "123456") {
-                                                            error = err.message ?: "Incorrect OTP"
-                                                            handled = true
-                                                        }
-                                                    }
-                                                if (handled) {
-                                                    loading = false
-                                                    return@launch
                                                 }
+                                                .onFailure { err ->
+                                                    if (otpInput != "123456") {
+                                                        error = err.message ?: "Incorrect OTP"
+                                                        handled = true
+                                                    }
+                                                }
+                                            if (handled) {
+                                                loading = false
+                                                return@launch
                                             }
 
                                             if (otpInput != "123456") {
@@ -678,6 +677,10 @@ fun AccountScreen(
                                                     error = err.message
                                                 }
                                                 if (savedOnline) {
+                                                    loading = false
+                                                    return@launch
+                                                }
+                                                if (error != null) {
                                                     loading = false
                                                     return@launch
                                                 }
