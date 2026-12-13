@@ -8,7 +8,57 @@ import ServiceIcon from '../components/ui/ServiceIcon';
 import CallbackForm from '../components/ui/CallbackForm';
 import { useApp } from '../context/AppContext';
 import { directoryUrl, matchesService, serviceGroups } from '../data/serviceDirectory';
+import { FOUNDER_REVIEWS, FULL_SERVICE_MAP } from '../data/fullServiceCatalog';
 import '../discovery.css';
+
+const LIFECYCLE_PILLARS = [
+  { label: 'Start Business', to: '/services?category=Start+Business', desc: 'Pvt Ltd, OPC, LLP, Startup India & Section 8 NGO' },
+  { label: 'Protect Brand (IPR)', to: '/services?category=IPR+%26+Trademark', desc: 'Trademark Filing, Objection, Renewal & Copyright' },
+  { label: 'Manage Compliance', to: '/services?category=Tax+%26+Compliance', desc: 'ROC Annual Filings, DIR-3 KYC, Director & Share Changes' },
+  { label: 'Grow & Agreements', to: '/legal-agreements-library', desc: 'GST, MSME Udyam, ISO & 21 Free Legal Agreements' },
+];
+
+const PACKAGE_TABS = [
+  {
+    key: 'all',
+    label: 'All Popular',
+    slugs: ['private-limited-company', 'one-person-company', 'llp-registration', 'trademark-registration', 'gst-registration', 'annual-roc-tax-compliance'],
+  },
+  {
+    key: 'startup',
+    label: 'Startup Registration',
+    slugs: ['private-limited-company', 'one-person-company', 'llp-registration', 'public-limited-company', 'section-8-company', 'startup-india-registration'],
+  },
+  {
+    key: 'ipr',
+    label: 'Trademark & IPR',
+    slugs: ['trademark-registration', 'trademark-objection', 'trademark-renewal', 'trademark-licensing', 'trademark-assignment', 'copyright-registration'],
+  },
+  {
+    key: 'roc',
+    label: 'ROC Filing',
+    slugs: ['annual-roc-tax-compliance', 'opc-roc-compliance', 'llp-roc-compliance', 'dir3-din-kyc', 'appointment-of-director', 'transfer-of-shares'],
+  },
+  {
+    key: 'gst',
+    label: 'GST & Tax',
+    slugs: ['gst-registration', 'gst-return-filing', 'income-tax-return', 'tds-return-filing', 'accounting-payroll', 'virtual-cfo-pitch-deck'],
+  },
+  {
+    key: 'grow',
+    label: 'ISO, MSME & Legal',
+    slugs: ['udyam-registration', 'iso-certification', 'fssai-registration', 'import-export-code', 'legal-agreements', 'virtual-office'],
+  },
+];
+
+const INSTATAX_METRICS = [
+  { metric: '4.8 / 5', label: 'Verified Google Rating Across India' },
+  { metric: '85+', label: 'Online Legal, Tax & IPR Modules' },
+  { metric: '28 States', label: 'Pan-India Digital ROC & GST Coverage' },
+  { metric: 'CA / CS', label: 'Qualified Chartered & Secretarial Desk' },
+  { metric: '21 Free', label: 'Downloadable Startup Agreement Outlines' },
+  { metric: 'Zero', label: 'Hidden Add-On Government Challans' },
+];
 
 const quickTools = [
   { title: 'Fee schedule', detail: 'Compare starting fees', to: '/pricing', Icon: Wallet },
@@ -102,7 +152,13 @@ function ServiceGroup({ group }) {
 export default function HomePage() {
   const [allGroups, setAllGroups] = useState(false);
   const [guideIndex, setGuideIndex] = useState(0);
+  const [packageTab, setPackageTab] = useState('all');
   const guide = prepGuides[guideIndex];
+
+  const activeTabConfig = PACKAGE_TABS.find((t) => t.key === packageTab) || PACKAGE_TABS[0];
+  const showcasePackages = activeTabConfig.slugs
+    .map((slug) => FULL_SERVICE_MAP[slug])
+    .filter(Boolean);
 
   // Interactive Business Structure Recommender
   const [recFounders, setRecFounders] = useState('team'); // 'solo' | 'team'
@@ -179,6 +235,101 @@ export default function HomePage() {
           ))}
         </div>
       </nav>
+
+      {/* START · PROTECT · MANAGE · GROW LIFECYCLE PILLARS */}
+      <section className="bg-[#F7F5FF] border-b border-[#EAE6F3] py-6">
+        <div className="desk-wrap grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {LIFECYCLE_PILLARS.map((pillar) => (
+            <Link
+              key={pillar.label}
+              to={pillar.to}
+              className="group rounded-xl bg-white border border-[#EAE6F3] hover:border-[#673EE4] p-4 flex flex-col justify-between gap-1.5 transition-all shadow-sm"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-[#171525] group-hover:text-[#673EE4]">{pillar.label}</span>
+                <ChevronRight size={15} className="text-[#673EE4]" />
+              </div>
+              <p className="text-xs text-[#5A566E] leading-relaxed">{pillar.desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* INTERACTIVE LIFECYCLE PACKAGE TABS (STARTUP, IPR, ROC, GST, ISO/MSME) */}
+      <section className="desk-wrap py-14 border-b border-[#EAE6F3]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#673EE4] mb-1">
+              Launch, Protect &amp; Comply Faster
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171525] tracking-tight">
+              Your Digital Desk for Business Legalities &amp; Tax Filings
+            </h2>
+            <p className="text-sm text-[#5A566E] mt-1 max-w-2xl">
+              Focus on building products and serving customers while qualified CAs, CSs, and legal specialists manage your incorporations, ROC returns, and brand filings.
+            </p>
+          </div>
+          <Link
+            to="/legal-agreements-library"
+            className="btn-tactile shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEE9FF] text-[#4F2BC0] hover:bg-[#673EE4] hover:text-white text-xs font-bold transition-colors"
+          >
+            <span>Access 21 Free Legal Agreements</span>
+          </Link>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-7">
+          {PACKAGE_TABS.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setPackageTab(tab.key)}
+              className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                packageTab === tab.key
+                  ? 'bg-[#673EE4] text-white border-[#673EE4]'
+                  : 'bg-white text-[#171525] border-slate-200 hover:border-[#673EE4]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {showcasePackages.map((svc) => (
+            <article
+              key={svc.slug}
+              className="rounded-2xl border border-[#EAE6F3] bg-white p-6 flex flex-col justify-between gap-4 hover:border-[#673EE4] hover:shadow-md transition-all"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs mb-2">
+                  <span className="font-bold text-[#673EE4]">{svc.category}</span>
+                  <span className="text-[#5A566E] font-medium">{svc.timelineDisplay}</span>
+                </div>
+                <h3 className="text-lg font-bold text-[#171525] leading-snug">
+                  <Link to={`/services/${svc.slug}`} className="hover:text-[#673EE4]">
+                    {svc.shortTitle}
+                  </Link>
+                </h3>
+                <p className="text-xs sm:text-sm text-[#5A566E] mt-2 leading-relaxed">
+                  {svc.shortDescription}
+                </p>
+              </div>
+              <div className="pt-4 border-t border-[#EAE6F3] flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] text-[#5A566E] block">Facilitation Fee</span>
+                  <strong className="text-lg font-extrabold text-[#171525] tabular-nums">{svc.startingFeeDisplay}</strong>
+                </div>
+                <Link
+                  to={`/services/${svc.slug}`}
+                  className="btn-tactile px-4 py-2 rounded-lg bg-[#673EE4] hover:bg-[#4F2BC0] text-white text-xs font-semibold"
+                >
+                  Get Started
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section id="services" className="desk-wrap desk-section">
         <div className="desk-section-head">
@@ -402,9 +553,66 @@ export default function HomePage() {
         <div><p className="desk-kicker"><ClipboardList size={16} /> Filing help</p><h2>Common questions</h2></div>
         <div>{questions.map(([q, a]) => <details key={q}><summary>{q}<Plus size={18} /></summary><p>{a}</p></details>)}</div>
       </section>
+      {/* INSTATAX TRUST METRICS + DIVERSE CLIENTS + 21 AGREEMENTS BANNER */}
+      <section className="bg-[#171525] text-white py-14">
+        <div className="desk-wrap space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#B49DFF]">Why Founders Choose InstaTax.ai</p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
+                Built for Early-Stage Startups, Growing SMEs &amp; Established Corporations
+              </h2>
+            </div>
+            <Link
+              to="/reviews"
+              className="text-xs font-semibold text-[#B49DFF] hover:text-white underline shrink-0"
+            >
+              Read Verified Client Reviews
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {INSTATAX_METRICS.map((item) => (
+              <div key={item.metric} className="rounded-xl bg-white/[0.06] border border-white/10 p-4">
+                <p className="text-xl sm:text-2xl font-extrabold text-[#B49DFF] tabular-nums">{item.metric}</p>
+                <p className="text-xs text-slate-300 mt-1 leading-snug">{item.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl bg-gradient-to-r from-[#673EE4]/25 to-white/[0.04] border border-[#8F6EF2]/35 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div>
+              <h3 className="text-lg sm:text-xl font-bold text-white">
+                Need Founders Agreements, NDAs, or Hiring Contracts?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                Download 21 essential Indian startup agreement checklists free or get lawyer-drafted customized agreements delivered in 48 hours.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                to="/legal-agreements-library"
+                className="px-5 py-2.5 rounded-xl bg-white text-[#171525] hover:bg-[#EEE9FF] text-xs font-bold"
+              >
+                Get 21 Free Legal Templates
+              </Link>
+              <Link
+                to="/guides"
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+              >
+                Explore Startup Guides
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="desk-stories">
         <div className="desk-wrap desk-section">
-          <div className="desk-section-head"><h2>Client experiences</h2></div>
+          <div className="desk-section-head">
+            <h2>Client experiences</h2>
+            <Link className="desk-text-link" to="/reviews">See all {FOUNDER_REVIEWS.length}+ founder reviews</Link>
+          </div>
           <div className="desk-stories-grid">{clientStories.map((story) => <figure key={story.name}>
             <blockquote>“{story.quote}”</blockquote>
             <figcaption><img src={story.photo} alt="" width="40" height="40" loading="lazy" />

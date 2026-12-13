@@ -1539,8 +1539,206 @@ export const FULL_SERVICE_LIST = [
       'Safeguard product ergonomics, bottle silhouettes, footwear patterns, and UI shapes under the Designs Act, 2000.',
     startingFee: 7499,
   }),
+
+  // ================= STARTUP LIFECYCLE EXTRAS (PROTECT & MANAGE) =================
+  makeService({
+    slug: 'trademark-licensing',
+    title: 'Trademark Licensing & Royalty Agreement',
+    shortTitle: 'Trademark Licensing',
+    category: 'IPR & Trademark',
+    icon: 'gavel',
+    badge: 'Franchise & Brand Monetization',
+    shortDescription:
+      'Authorize franchisees, subsidiaries, or distribution partners to use your registered brand mark legally under written royalty terms.',
+    startingFee: 4499,
+  }),
+  makeService({
+    slug: 'trademark-assignment',
+    title: 'Trademark Assignment & Brand Ownership Transfer (TM-P)',
+    shortTitle: 'Sell / Assign Trademark',
+    category: 'IPR & Trademark',
+    icon: 'gavel',
+    badge: 'Form TM-P Recordal with Registry',
+    shortDescription:
+      'Transfer pending or registered trademark ownership cleanly during startup acquisitions, founder exits, or IP restructuring via Form TM-P.',
+    startingFee: 4999,
+  }),
+  makeService({
+    slug: 'copyright-objection',
+    title: 'Reply to Copyright Discrepancy & Objection',
+    shortTitle: 'Copyright Objection Reply',
+    category: 'IPR & Trademark',
+    icon: 'gavel',
+    badge: 'Registry Discrepancy Resolution',
+    shortDescription:
+      'Draft structured legal responses to Copyright Office discrepancy letters covering authorship NOCs, source code excerpts, or similarity queries.',
+    startingFee: 3499,
+  }),
+  makeService({
+    slug: 'opc-roc-compliance',
+    title: 'OPC Annual ROC & Tax Compliance AMC',
+    shortTitle: 'OPC ROC Compliance AMC',
+    category: 'Tax & Compliance',
+    icon: 'account_balance',
+    badge: 'AOC-4, MGT-7A, DIR-3 KYC & ITR-6',
+    shortDescription:
+      'Year-round secretarial retainer for One Person Companies covering statutory audit coordination, board minutes, DIR-3 KYC, AOC-4, and MGT-7A.',
+    startingFee: 6999,
+    timelineDisplay: 'Annual Retainer',
+  }),
+  makeService({
+    slug: 'llp-roc-compliance',
+    title: 'LLP Annual ROC Compliance Retainer (AMC)',
+    shortTitle: 'LLP ROC Compliance AMC',
+    category: 'Tax & Compliance',
+    icon: 'account_balance',
+    badge: 'Form 11, Form 8 & Partner KYC',
+    shortDescription:
+      'Eliminate ₹100/day MCA penalties with scheduled Form 11 (May 30), Form 8 (Oct 30), DIR-3 KYC, and annual ITR-5 coordination.',
+    startingFee: 5499,
+    timelineDisplay: 'Annual Retainer',
+  }),
+  makeService({
+    slug: 'dir3-din-kyc',
+    title: 'Director DIR-3 KYC & DIN Re-Activation',
+    shortTitle: 'DIR-3 DIN KYC Filing',
+    category: 'Tax & Compliance',
+    icon: 'badge',
+    badge: 'Mandatory Annual Director Verification',
+    shortDescription:
+      'Verify director credentials before the annual September 30 deadline or reactivate a deactivated DIN quickly without confusion.',
+    startingFee: 999,
+    timelineDisplay: '1–2 Working Days*',
+  }),
+  makeService({
+    slug: 'company-annual-roc-return',
+    title: 'Company Annual ROC Return Filing (AOC-4 & MGT-7)',
+    shortTitle: 'Company Annual ROC Return',
+    category: 'Tax & Compliance',
+    icon: 'account_balance',
+    badge: 'Balance Sheet & Annual Return',
+    shortDescription:
+      'Prepare and submit audited financial statements in AOC-4 and shareholding/director summaries in MGT-7 cleanly before statutory ROC deadlines.',
+    startingFee: 5999,
+  }),
+  makeService({
+    slug: 'opc-annual-roc-return',
+    title: 'OPC Annual ROC Return Filing (AOC-4 & MGT-7A)',
+    shortTitle: 'OPC Annual ROC Return',
+    category: 'Tax & Compliance',
+    icon: 'account_balance',
+    badge: 'Abridged OPC Statutory Filing',
+    shortDescription:
+      'Complete One Person Company statutory e-filings under Forms AOC-4 and MGT-7A with board resolution drafting.',
+    startingFee: 4999,
+  }),
+  makeService({
+    slug: 'llp-annual-roc-return',
+    title: 'LLP Annual Return Filing (Form 8 & Form 11)',
+    shortTitle: 'LLP Annual ROC Return',
+    category: 'Tax & Compliance',
+    icon: 'account_balance',
+    badge: 'Statement of Solvency & Annual Return',
+    shortDescription:
+      'Prepare and e-file Form 11 and Form 8 for active or zero-turnover LLPs with Partner/Designated Partner digital sign-off.',
+    startingFee: 3999,
+  }),
+  makeService({
+    slug: 'appointment-of-director',
+    title: 'Appointment of Director in Company (Form DIR-12)',
+    shortTitle: 'Appointment of Director',
+    category: 'Tax & Compliance',
+    icon: 'group',
+    badge: 'DIN, Consent DIR-2 & Board Resolution',
+    shortDescription:
+      'Onboard a new Executive, Additional, or Nominee Director on your board with Form DIR-2 consent, board resolution, and DIR-12 ROC filing.',
+    startingFee: 2499,
+    timelineDisplay: '3–5 Working Days*',
+  }),
+  makeService({
+    slug: 'resignation-of-director',
+    title: 'Resignation of Director (DIR-11 & DIR-12)',
+    shortTitle: 'Resignation of Director',
+    category: 'Tax & Compliance',
+    icon: 'group',
+    badge: 'Clean MCA Exit & Relieving Record',
+    shortDescription:
+      'Record director resignation legally on MCA V3 via board resolution, Form DIR-12, and optional DIR-11 filing for clean statutory handover.',
+    startingFee: 2499,
+    timelineDisplay: '3–5 Working Days*',
+  }),
+  makeService({
+    slug: 'transfer-of-shares',
+    title: 'Transfer of Shares in Private Limited Company (SH-4)',
+    shortTitle: 'Transfer of Shares',
+    category: 'Tax & Compliance',
+    icon: 'handshake',
+    badge: 'Form SH-4 + Share Stamp Duty',
+    shortDescription:
+      'Execute secondary share transfers cleanly with board approval, stamped Form SH-4 transfer deeds, cap-table updates, and share certificates.',
+    startingFee: 3499,
+  }),
+  makeService({
+    slug: 'increase-share-capital',
+    title: 'Increase Authorized Share Capital (Form SH-7)',
+    shortTitle: 'Increase Share Capital',
+    category: 'Tax & Compliance',
+    icon: 'trending_up',
+    badge: 'Pre-Funding Cap Table Expansion',
+    shortDescription:
+      'Expand your company’s authorized equity capital before fundraising via EGM notice, altered MoA Clause V, and Form SH-7 submission.',
+    startingFee: 3999,
+  }),
+  makeService({
+    slug: 'closure-of-opc',
+    title: 'Closure / Strike Off of One Person Company (STK-2)',
+    shortTitle: 'Closure of OPC',
+    category: 'Tax & Compliance',
+    icon: 'gavel',
+    badge: 'MCA Fast-Track Exit STK-2',
+    shortDescription:
+      'Wind down a dormant One Person Company cleanly using STK-2, indemnity bonds, and CA-certified statement of nil assets/liabilities.',
+    startingFee: 6999,
+  }),
+  makeService({
+    slug: 'closure-of-llp',
+    title: 'Closure / Winding Up of LLP (Form 24)',
+    shortTitle: 'Closure of LLP',
+    category: 'Tax & Compliance',
+    icon: 'gavel',
+    badge: 'MCA Form 24 Defunct LLP Exit',
+    shortDescription:
+      'Strike off an inactive LLP under Rule 37 using partner affidavits, bank closure proof, and Form 24 ROC approval.',
+    startingFee: 6999,
+  }),
 ];
 
 export const FULL_SERVICE_MAP = Object.fromEntries(
   FULL_SERVICE_LIST.map((svc) => [svc.slug, svc])
 );
+
+export const STARTUP_AGREEMENTS_LIST = [
+  { id: 1, category: 'Founders & Equity', title: 'Co-Founders Agreement (Vesting & IP Split)', format: 'DOCX Checklist' },
+  { id: 2, category: 'Founders & Equity', title: 'Shareholders Agreement (SHA) Outline', format: 'DOCX Checklist' },
+  { id: 3, category: 'Founders & Equity', title: 'ESOP Grant Letter & Vesting Schedule', format: 'DOCX Checklist' },
+  { id: 4, category: 'Confidentiality & IP', title: 'Mutual Non-Disclosure Agreement (NDA)', format: 'DOCX Checklist' },
+  { id: 5, category: 'Confidentiality & IP', title: 'Unilateral Candidate / Vendor NDA', format: 'DOCX Checklist' },
+  { id: 6, category: 'Confidentiality & IP', title: 'Deed of Assignment of Intellectual Property', format: 'DOCX Checklist' },
+  { id: 7, category: 'HR & Hiring', title: 'Full-Time Employment Appointment Letter', format: 'DOCX Checklist' },
+  { id: 8, category: 'HR & Hiring', title: 'Independent Consultant / Freelancer MSA', format: 'DOCX Checklist' },
+  { id: 9, category: 'HR & Hiring', title: 'Internship Offer & IP Confidentiality Letter', format: 'DOCX Checklist' },
+  { id: 10, category: 'HR & Hiring', title: 'POSH Workplace Policy Framework', format: 'DOCX Checklist' },
+  { id: 11, category: 'Commercial & B2B', title: 'Master Services Agreement (SaaS / IT)', format: 'DOCX Checklist' },
+  { id: 12, category: 'Commercial & B2B', title: 'Software License & SLA Terms', format: 'DOCX Checklist' },
+  { id: 13, category: 'Commercial & B2B', title: 'Channel Partner & Reseller Agreement', format: 'DOCX Checklist' },
+  { id: 14, category: 'Commercial & B2B', title: 'Supplier & Manufacturing Procurement Contract', format: 'DOCX Checklist' },
+  { id: 15, category: 'Digital & DPDPA', title: 'Website Terms of Service (India)', format: 'DOCX Checklist' },
+  { id: 16, category: 'Digital & DPDPA', title: 'DPDP Act 2023 Compliant Privacy Policy', format: 'DOCX Checklist' },
+  { id: 17, category: 'Digital & DPDPA', title: 'Cookie Consent & Cancellation Policy', format: 'DOCX Checklist' },
+  { id: 18, category: 'Property & ROC', title: 'Commercial Office Lease / Rent Agreement', format: 'DOCX Checklist' },
+  { id: 19, category: 'Property & ROC', title: 'Landlord NOC for Registered Office', format: 'DOCX Checklist' },
+  { id: 20, category: 'Property & ROC', title: 'Board Resolution for Bank Account Opening', format: 'DOCX Checklist' },
+  { id: 21, category: 'Fundraising', title: 'Seed Investment Term Sheet & SAFE / iSAFE Note', format: 'DOCX Checklist' },
+];
+
+

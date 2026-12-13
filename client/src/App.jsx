@@ -22,6 +22,9 @@ const AdminPanelPage = lazy(() => import('./pages/AdminPanelPage'));
 const LocationPage = lazy(() => import('./pages/LocationPage'));
 const GuidesPage = lazy(() => import('./pages/GuidesPage'));
 const ConsultationPage = lazy(() => import('./pages/ConsultationPage'));
+const AgreementsLibraryPage = lazy(() => import('./pages/AgreementsLibraryPage'));
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
+const CareersPage = lazy(() => import('./pages/CareersPage'));
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -65,6 +68,9 @@ function AppShell() {
             <Route path="/locations/:citySlug" element={<LocationPage />} />
             <Route path="/guides" element={<GuidesPage />} />
             <Route path="/consultation" element={<ConsultationPage />} />
+            <Route path="/legal-agreements-library" element={<AgreementsLibraryPage />} />
+            <Route path="/reviews" element={<ReviewsPage />} />
+            <Route path="/careers" element={<CareersPage />} />
             <Route path="/tools" element={<ToolsPage />} />
             <Route path="/planner" element={<FilingPlannerPage />} />
             <Route path="/compliance-calendar" element={<ComplianceCalendarPage />} />
