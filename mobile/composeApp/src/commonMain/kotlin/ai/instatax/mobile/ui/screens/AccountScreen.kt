@@ -650,7 +650,7 @@ fun AccountScreen(
                                 OutlinedTextField(
                                     value = phoneInput,
                                     onValueChange = { phoneInput = it },
-                                    label = { Text("10-Digit Mobile Number (+91)") },
+                                    label = { Text("Mobile Number (+91)") },
                                     placeholder = { Text("9810000000") },
                                     leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null) },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
@@ -673,7 +673,7 @@ fun AccountScreen(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text("Demo Test Account", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = InstaColors.DeepViolet)
-                                            Text("Mobile: 9810000000 · Demo OTP: 123456", fontSize = 11.sp, color = InstaColors.Ink)
+                                            Text("9810000000 · OTP: 123456", fontSize = 11.sp, color = InstaColors.Ink, maxLines = 1)
                                         }
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),

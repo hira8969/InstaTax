@@ -48,19 +48,10 @@ fun InstaBrandLogo(
     wordmarkHeight: Dp = 21.dp,
     modifier: Modifier = Modifier,
 ) {
-    var spinCount by remember { mutableStateOf(0) }
-    val rotation by animateFloatAsState(
-        targetValue = spinCount * 360f,
-        animationSpec = tween(durationMillis = 620, easing = FastOutSlowInEasing),
-        label = "brand_spin"
-    )
     val brandTint = if (onDarkBg) ColorFilter.tint(Color.White) else null
 
     Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .clickable { spinCount += 1 }
-            .padding(vertical = 2.dp, horizontal = 2.dp),
+        modifier = modifier.padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -69,9 +60,7 @@ fun InstaBrandLogo(
             contentDescription = null,
             colorFilter = brandTint,
             contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .size(iconSize)
-                .graphicsLayer { rotationY = rotation }
+            modifier = Modifier.size(iconSize)
         )
         Image(
             painter = painterResource(Res.drawable.instatax_wordmark),

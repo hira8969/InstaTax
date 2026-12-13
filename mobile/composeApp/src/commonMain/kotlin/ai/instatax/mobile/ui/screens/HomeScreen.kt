@@ -73,13 +73,16 @@ fun HomeScreen(
         },
     )
 
-    LazyColumn(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(InstaColors.Background),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(InstaColors.Background)
     ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
         // 1. Clean Midnight Navy Hero Header + 4-Tile Quick Action Dock
         item {
             InstaPageHeader(
@@ -251,13 +254,14 @@ fun HomeScreen(
                         val (catIcon, catColor) = categoryVisuals(svc.category)
                         Surface(
                             modifier = Modifier
-                                .width(138.dp)
+                                .width(164.dp)
                                 .clip(RoundedCornerShape(14.dp))
                                 .clickable { onOpenService(svc) },
                             shape = RoundedCornerShape(14.dp),
                             color = InstaColors.White,
                             border = BorderStroke(1.dp, InstaColors.Border),
                         ) {
+                            val iconTint = if (catColor == InstaColors.PrimaryNavy) InstaColors.AccentOrange else catColor
                             Column(
                                 modifier = Modifier.padding(14.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -267,10 +271,10 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(42.dp)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(catColor.copy(alpha = 0.12f)),
+                                        .background(iconTint.copy(alpha = 0.12f)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(21.dp))
+                                    Icon(catIcon, contentDescription = null, tint = iconTint, modifier = Modifier.size(21.dp))
                                 }
                                 Text(
                                     text = svc.shortTitle.ifBlank { svc.title },
@@ -280,7 +284,7 @@ fun HomeScreen(
                                     textAlign = TextAlign.Center,
                                     maxLines = 2,
                                     minLines = 2,
-                                    lineHeight = 16.sp,
+                                    lineHeight = 15.sp,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
@@ -309,10 +313,10 @@ fun HomeScreen(
                     onAction = { onNavigateTab(1) }
                 )
                 val categoryTiles = listOf(
-                    HomeCatTile("Business Setup", "Pvt Ltd, LLP & OPC", "Start Business", Icons.Rounded.DomainAdd, InstaColors.PrimaryNavy, InstaColors.NavySoft),
-                    HomeCatTile("GST & Income Tax", "GSTIN & ITR Filing", "Tax & Compliance", Icons.AutoMirrored.Rounded.ReceiptLong, InstaColors.AccentOrange, InstaColors.OrangeSoft),
-                    HomeCatTile("Trademark & IP", "Brand & Copyright", "IPR & Trademark", Icons.Rounded.VerifiedUser, InstaColors.SecondaryBlue, InstaColors.BlueSoft),
-                    HomeCatTile("Legal & Licenses", "MSME, FSSAI & Docs", "Legal & Agreements", Icons.Rounded.Gavel, InstaColors.Success, InstaColors.MintSoft),
+                    HomeCatTile("Business Setup", "Pvt Ltd & LLP", "Start Business", Icons.Rounded.DomainAdd, InstaColors.AccentOrange, InstaColors.NavySoft),
+                    HomeCatTile("GST & Tax", "GSTIN & ITR", "Tax & Compliance", Icons.AutoMirrored.Rounded.ReceiptLong, InstaColors.SecondaryBlue, InstaColors.BlueSoft),
+                    HomeCatTile("Trademark", "Brand & IP", "IPR & Trademark", Icons.Rounded.VerifiedUser, InstaColors.AccentOrange, InstaColors.OrangeSoft),
+                    HomeCatTile("Legal & Docs", "MSME & FSSAI", "Legal & Agreements", Icons.Rounded.Gavel, InstaColors.Success, InstaColors.MintSoft),
                 )
                 categoryTiles.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -379,5 +383,14 @@ fun HomeScreen(
                 }
             }
         }
+        }
+        // Clean solid Midnight Navy status bar cap so scrolled cards never collide with clock/battery icons
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(InstaColors.PrimaryNavy)
+                .align(Alignment.TopCenter)
+        )
     }
 }
