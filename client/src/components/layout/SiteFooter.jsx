@@ -11,18 +11,43 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../ui/BrandLogo';
 
-const LEGAL_LINKS = [
-  { label: 'About Us', to: '/about' },
-  { label: 'Reviews', to: '/reviews' },
-  { label: 'Careers', to: '/careers' },
-  { label: 'Guides', to: '/guides' },
-  { label: '21 Legal Templates', to: '/legal-agreements-library' },
-  { label: 'Consultation', to: '/consultation' },
-  { label: 'Contact Us', to: '/quote' },
-  { label: 'Privacy Policy', to: '/privacy' },
-  { label: 'Terms & Conditions', to: '/terms' },
-  { label: 'Refund Policy', to: '/refund' },
-  { label: 'Disclaimer', to: '/disclaimer' },
+const FOOTER_GROUPS = [
+  {
+    heading: 'Company',
+    links: [
+      { label: 'About Us', to: '/about' },
+      { label: 'Client Reviews', to: '/reviews' },
+      { label: 'Careers', to: '/careers' },
+      { label: 'Contact Us', to: '/quote' },
+    ],
+  },
+  {
+    heading: 'Resources',
+    links: [
+      { label: 'Compliance Guides', to: '/guides' },
+      { label: '21 Legal Templates', to: '/legal-agreements-library' },
+      { label: 'Free Calculators', to: '/tools' },
+      { label: 'Book Consultation', to: '/consultation' },
+    ],
+  },
+  {
+    heading: 'Popular Services',
+    links: [
+      { label: 'Private Limited Co.', to: '/services/private-limited-company' },
+      { label: 'GST Registration', to: '/services/gst-registration' },
+      { label: 'Trademark & IP', to: '/services/trademark-registration' },
+      { label: 'Annual ROC Compliance', to: '/services/annual-roc-tax-compliance' },
+    ],
+  },
+  {
+    heading: 'Legal & Policies',
+    links: [
+      { label: 'Privacy Policy', to: '/privacy' },
+      { label: 'Terms & Conditions', to: '/terms' },
+      { label: 'Refund Policy', to: '/refund' },
+      { label: 'Disclaimer', to: '/disclaimer' },
+    ],
+  },
 ];
 
 const SOCIAL_LINKS = [
@@ -87,7 +112,7 @@ export default function SiteFooter() {
   return (
     <footer
       id="footer"
-      className="relative bg-[#0E0C1A] text-slate-200 pt-12 pb-20 border-t border-white/10 overflow-hidden"
+      className="relative bg-[#0E0C1A] text-slate-200 pt-12 pb-14 border-t border-white/10 overflow-hidden"
     >
       <div
         aria-hidden="true"
@@ -125,8 +150,8 @@ export default function SiteFooter() {
         </div>
 
         {/* Brand + Newsletter + Office Contact Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
-          <div className="lg:col-span-5 flex flex-col gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10 items-start">
+          <div className="lg:col-span-6 flex flex-col gap-4">
             <BrandLogo variant="white-on-dark" size="md" className="w-fit" />
             <p className="text-sm text-slate-300/85 leading-relaxed max-w-md">
               Your trusted digital partner for incorporation, taxation, licensing, IPR, and regulatory compliance across India.
@@ -168,17 +193,17 @@ export default function SiteFooter() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-5">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-3.5">
+          <div className="lg:col-span-6">
+            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-6">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-[#B49DFF] mb-4">
                 Get In Touch
               </h3>
-              <ul className="space-y-3 text-xs sm:text-sm text-slate-300/90">
-                <li className="flex items-start gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-300/90">
+                <div className="flex items-start gap-2.5 sm:col-span-2">
                   <MapPin className="w-4 h-4 text-[#9F85F7] shrink-0 mt-0.5" />
                   <span>Mallick Complex, Plot No. A/69, Kharavela Nagar, Unit 3, Bhubaneswar, Odisha, 751001</span>
-                </li>
-                <li className="flex items-start gap-2.5">
+                </div>
+                <div className="flex items-start gap-2.5">
                   <Phone className="w-4 h-4 text-[#9F85F7] shrink-0 mt-0.5" />
                   <div>
                     <div className="flex flex-wrap gap-x-2">
@@ -188,37 +213,45 @@ export default function SiteFooter() {
                     </div>
                     <div className="text-xs text-slate-400 mt-0.5">Tel: 0674-2917699</div>
                   </div>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#9F85F7] shrink-0" />
-                  <a href="mailto:contact@instatax.ai" className="hover:text-white transition-colors">
-                    contact@instatax.ai
-                  </a>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <Clock className="w-4 h-4 text-[#9F85F7] shrink-0" />
-                  <span>Mon - Sat, 10 AM - 6 PM</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-5">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-3.5">
-                Company &amp; Policies
-              </h3>
-              <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
-                {LEGAL_LINKS.map((item) => (
-                  <Link
-                    key={item.label}
-                    to={item.to}
-                    className="text-slate-300/80 hover:text-white transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                </div>
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <Mail className="w-4 h-4 text-[#9F85F7] shrink-0" />
+                    <a href="mailto:contact@instatax.ai" className="hover:text-white transition-colors">
+                      contact@instatax.ai
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <Clock className="w-4 h-4 text-[#9F85F7] shrink-0" />
+                    <span>Mon - Sat, 10 AM - 6 PM</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Clean Symmetrical 4-Column Company, Resources, Services & Policies Section */}
+        <div className="py-10 border-b border-white/10 grid grid-cols-2 md:grid-cols-4 gap-8">
+          {FOOTER_GROUPS.map((group) => (
+            <div key={group.heading}>
+              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-4">
+                {group.heading}
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm">
+                {group.links.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      to={item.to}
+                      className="inline-block text-slate-300/80 hover:text-white hover:translate-x-0.5 transition-all"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
         {/* Copyright & Social Bar */}
@@ -228,16 +261,16 @@ export default function SiteFooter() {
           </p>
 
           <div className="flex items-center gap-2">
-              {SOCIAL_LINKS.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`InstaTax.ai on ${social.name}`}
-                  title={social.name}
-                  className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-300 hover:bg-[#673EE4] hover:border-[#673EE4] hover:text-white hover:-translate-y-0.5 transition-all"
-                >
+            {SOCIAL_LINKS.map((social) => (
+              <a
+                key={social.name}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`InstaTax.ai on ${social.name}`}
+                title={social.name}
+                className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-300 hover:bg-[#673EE4] hover:border-[#673EE4] hover:text-white hover:-translate-y-0.5 transition-all"
+              >
                 {social.icon}
               </a>
             ))}
