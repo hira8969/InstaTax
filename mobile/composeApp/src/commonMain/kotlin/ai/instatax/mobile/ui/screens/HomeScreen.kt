@@ -2,27 +2,28 @@ package ai.instatax.mobile.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,19 +33,18 @@ import ai.instatax.mobile.data.ServiceItem
 import ai.instatax.mobile.data.UserProfile
 import ai.instatax.mobile.ui.*
 
-private data class LifecyclePillar(
+private data class QuickCategoryItem(
     val title: String,
     val subtitle: String,
     val categoryFilter: String,
     val icon: ImageVector,
-    val color: Color,
 )
 
-private val PILLARS = listOf(
-    LifecyclePillar("Start", "Pvt Ltd, OPC & LLP", "Start Business", Icons.Rounded.RocketLaunch, InstaColors.ElectricViolet),
-    LifecyclePillar("Protect", "Trademark & IP", "IPR & Trademark", Icons.Rounded.VerifiedUser, Color(0xFF9333EA)),
-    LifecyclePillar("Manage", "ROC, GST & ITR", "Tax & Compliance", Icons.Rounded.AccountBalance, InstaColors.SkyBlue),
-    LifecyclePillar("Licenses", "FSSAI, MSME & IEC", "Registrations & Licenses", Icons.Rounded.Badge, InstaColors.EmeraldMint),
+private val QUICK_CATEGORIES = listOf(
+    QuickCategoryItem("Incorporation", "Pvt Ltd, OPC & LLP", "Start Business", Icons.Rounded.DomainAdd),
+    QuickCategoryItem("Tax & GST", "GST, ITR & ROC", "Tax & Compliance", Icons.AutoMirrored.Rounded.ReceiptLong),
+    QuickCategoryItem("Trademark & IP", "Brand & Copyright", "IPR & Trademark", Icons.Rounded.VerifiedUser),
+    QuickCategoryItem("Licenses", "FSSAI, MSME & IEC", "Registrations & Licenses", Icons.Rounded.Badge),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,9 +64,9 @@ fun HomeScreen(
 
     val recommendation = remember(soloFounder, raisingVc) {
         when {
-            raisingVc -> Triple("Private Limited Company", "private-limited-company", "Preferred by angel investors, VCs & ESOP teams.")
-            soloFounder -> Triple("One Person Company (OPC)", "one-person-company", "100% single-owner control with limited personal liability.")
-            else -> Triple("LLP Registration", "llp-registration", "Ideal for partners seeking limited liability & simpler ROC rules.")
+            raisingVc -> Triple("Private Limited Company", "private-limited-company", "Standard entity for equity rounds, ESOPs & institutional vendors.")
+            soloFounder -> Triple("One Person Company (OPC)", "one-person-company", "Single-director limited liability company with separate legal status.")
+            else -> Triple("LLP Registration", "llp-registration", "Partnership flexibility with limited liability and lower annual ROC load.")
         }
     }
 
@@ -74,239 +74,215 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(InstaColors.CanvasBg),
-        contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Sleek Indigo Fintech Hero
+        // 1. Clean White Workspace Header + Quick Search Trigger
         item {
             InstaPageHeader(
-                badge = "LEGAL · TAX · COMPLIANCE",
-                title = if (user != null) "Namaste, ${user.name.substringBefore(' ')}" else "Simplify Business Legalities",
-                subtitle = "Incorporate companies, register trademarks, file GST & ROC returns, and track filings 100% online.",
+                badge = if (user != null) user.clientId.ifBlank { "CLIENT WORKSPACE" } else "BUSINESS COMPLIANCE",
+                title = if (user != null) "Welcome, ${user.name.substringBefore(' ')}" else "Compliance Workspace",
+                subtitle = if (user != null) "Manage filings, statutory due dates & advisor requests" else "Incorporations, GST, Trademarks & ROC filings",
                 trailing = {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = Color.White.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    val avatarBmp = remember(user?.avatarUrl) {
+                        user?.avatarUrl?.let { decodeAvatarImageBitmap(it) }
+                    }
+                    if (user != null) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(InstaColors.DeepNight)
+                                .clickable { onNavigateTab(4) },
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(InstaColors.EmeraldMint)
-                            )
+                            if (avatarBmp != null) {
+                                Image(
+                                    bitmap = avatarBmp,
+                                    contentDescription = user.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Text(
+                                    text = user.name.take(1).uppercase().ifBlank { "I" },
+                                    color = Color.White,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = InstaColors.DeepNight,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onNavigateTab(4) }
+                        ) {
                             Text(
-                                text = "CA Desk Live",
+                                text = "Sign In",
                                 color = Color.White,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
                             )
                         }
                     }
                 },
                 bottomContent = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = InstaColors.SurfaceMuted,
+                        border = BorderStroke(1.dp, InstaColors.Border),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onNavigateTab(1) }
                     ) {
-                        Button(
-                            onClick = { onOpenQuickQuote("private-limited-company", "Expert Compliance Consultation") },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            modifier = Modifier.weight(1f).height(46.dp)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Rounded.HeadsetMic, contentDescription = null, modifier = Modifier.size(17.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Book Expert Call", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
-                        }
-                        OutlinedButton(
-                            onClick = { onNavigateTab(3) },
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            modifier = Modifier.weight(1f).height(46.dp)
-                        ) {
-                            Icon(Icons.Rounded.TrackChanges, contentDescription = null, modifier = Modifier.size(17.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Track Filing", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                            Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.Muted, modifier = Modifier.size(18.dp))
+                            Text(
+                                text = "Search Pvt Ltd, GST, Trademark, FSSAI...",
+                                fontSize = 13.sp,
+                                color = InstaColors.Muted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
             )
         }
 
-        // 2. Startup Lifecycle Horizontal Strip (Start / Protect / Manage / Licenses)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(
-                    overline = "LIFECYCLE",
-                    title = "Explore by Stage",
-                    actionLabel = "Directory",
-                    onAction = { onNavigateTab(1) },
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(PILLARS) { pillar ->
-                        Surface(
-                            modifier = Modifier
-                                .width(156.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .clickable { onBrowseCategory(pillar.categoryFilter) },
-                            shape = RoundedCornerShape(18.dp),
-                            color = InstaColors.CardWhite,
-                            shadowElevation = 2.dp,
-                            border = BorderStroke(1.dp, InstaColors.Border),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(9.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(pillar.color.copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(pillar.icon, contentDescription = null, tint = pillar.color, modifier = Modifier.size(21.dp))
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(pillar.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
-                                    Text(pillar.subtitle, fontSize = 11.sp, color = InstaColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 3. Quick Launch Calculators & Tools 2x2 Grid
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(
-                    overline = "FOUNDER TOOLS",
-                    title = "Calculators & Desk",
-                    actionLabel = "All 6 Tools",
-                    onAction = { onNavigateTab(2) }
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    QuickActionTile("GST Calculator", "5% to 28% slabs", Icons.Rounded.Percent, InstaColors.ElectricViolet, Modifier.weight(1f)) {
-                        onOpenTool(0)
-                    }
-                    QuickActionTile("TDS Calculator", "194C / 194J / 194I", Icons.Rounded.Calculate, InstaColors.SkyBlue, Modifier.weight(1f)) {
-                        onOpenTool(2)
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    QuickActionTile("Stamp Duty", "State-wise ROC", Icons.Rounded.AccountBalance, InstaColors.EmeraldMint, Modifier.weight(1f)) {
-                        onOpenTool(3)
-                    }
-                    QuickActionTile("Due Dates", "ROC & GST Calendar", Icons.Rounded.EventAvailable, InstaColors.WarmAmber, Modifier.weight(1f)) {
-                        onOpenTool(5)
-                    }
-                }
-            }
-        }
-
-        // 4. Smart Structure Finder Card
+        // 2. Concise Matte Action Card
         item {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(22.dp),
-                color = InstaColors.CardWhite,
-                shadowElevation = 2.dp,
-                border = BorderStroke(1.dp, InstaColors.Border),
+                shape = RoundedCornerShape(16.dp),
+                color = InstaColors.DeepNight,
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(11.dp))
-                                .background(InstaColors.VioletSoft),
-                            contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                text = "ADVISORY & TRACKING",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF94A3B8),
+                                letterSpacing = 0.8.sp
+                            )
+                            Text(
+                                text = "Start a filing or track live status",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Button(
+                            onClick = { onOpenQuickQuote("private-limited-company", "Expert Compliance Consultation") },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                            modifier = Modifier.weight(1f).height(42.dp)
                         ) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = InstaColors.ElectricViolet, modifier = Modifier.size(20.dp))
+                            Text("Book Consultation", fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
                         }
-                        Column {
-                            Text("Smart Entity Finder", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = InstaColors.Ink)
-                            Text("Toggle founders & funding to match your ideal structure", fontSize = 11.sp, color = InstaColors.Muted)
+                        OutlinedButton(
+                            onClick = { onNavigateTab(3) },
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                            modifier = Modifier.weight(1f).height(42.dp)
+                        ) {
+                            Text("Track Filing", fontWeight = FontWeight.Medium, fontSize = 12.sp, maxLines = 1)
                         }
                     }
+                }
+            }
+        }
 
+        // 3. Clean 2x2 Category Bento Grid
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(
+                    overline = "CATEGORIES",
+                    title = "Compliance Services",
+                    actionLabel = "View All (${services.size})",
+                    onAction = { onNavigateTab(1) }
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    CategoryBentoTile(QUICK_CATEGORIES[0], Modifier.weight(1f)) { onBrowseCategory(QUICK_CATEGORIES[0].categoryFilter) }
+                    CategoryBentoTile(QUICK_CATEGORIES[1], Modifier.weight(1f)) { onBrowseCategory(QUICK_CATEGORIES[1].categoryFilter) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    CategoryBentoTile(QUICK_CATEGORIES[2], Modifier.weight(1f)) { onBrowseCategory(QUICK_CATEGORIES[2].categoryFilter) }
+                    CategoryBentoTile(QUICK_CATEGORIES[3], Modifier.weight(1f)) { onBrowseCategory(QUICK_CATEGORIES[3].categoryFilter) }
+                }
+            }
+        }
+
+        // 4. Smart Entity Selector (Clean Segmented Control)
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = InstaColors.CardWhite,
+                border = BorderStroke(1.dp, InstaColors.Border),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Entity Structure Selector", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InstaColors.Ink)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        PillSelectorButton(
-                            label = "Solo Founder",
-                            selected = soloFounder,
-                            onClick = { soloFounder = true },
-                            modifier = Modifier.weight(1f)
-                        )
-                        PillSelectorButton(
-                            label = "2+ Co-Founders",
-                            selected = !soloFounder,
-                            onClick = { soloFounder = false },
-                            modifier = Modifier.weight(1f)
-                        )
+                        PillSelectorButton("Solo Founder", soloFounder, { soloFounder = true }, Modifier.weight(1f))
+                        PillSelectorButton("2+ Founders", !soloFounder, { soloFounder = false }, Modifier.weight(1f))
                     }
-
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        PillSelectorButton(
-                            label = "Raising Equity",
-                            selected = raisingVc,
-                            onClick = { raisingVc = true },
-                            modifier = Modifier.weight(1f)
-                        )
-                        PillSelectorButton(
-                            label = "Bootstrapped",
-                            selected = !raisingVc,
-                            onClick = { raisingVc = false },
-                            modifier = Modifier.weight(1f)
-                        )
+                        PillSelectorButton("Raising Equity", raisingVc, { raisingVc = true }, Modifier.weight(1f))
+                        PillSelectorButton("Bootstrapped", !raisingVc, { raisingVc = false }, Modifier.weight(1f))
                     }
-
                     AnimatedContent(targetState = recommendation, label = "entity_rec") { rec ->
-                        Box(
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = InstaColors.SurfaceMuted,
+                            border = BorderStroke(1.dp, InstaColors.Border),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Brush.horizontalGradient(listOf(InstaColors.DeepNight, InstaColors.HeroGlow)))
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable { onOpenQuickQuote(rec.second, rec.first) }
-                                .padding(15.dp)
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.padding(13.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text("RECOMMENDED STRUCTURE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = InstaColors.VioletLightText, letterSpacing = 0.6.sp)
-                                    Text(rec.first, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                                    Text(rec.third, fontSize = 11.sp, color = Color(0xFFD5D1E4), lineHeight = 15.sp)
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("RECOMMENDED", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = InstaColors.ElectricViolet)
+                                    Text(rec.first, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                    Text(rec.third, fontSize = 11.sp, color = InstaColors.Muted, lineHeight = 15.sp)
                                 }
-                                Spacer(Modifier.width(10.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = InstaColors.ElectricViolet,
-                                ) {
+                                Spacer(Modifier.width(8.dp))
+                                Surface(shape = RoundedCornerShape(8.dp), color = InstaColors.DeepNight) {
                                     Text(
-                                        text = "Get Quote",
+                                        text = "Select",
                                         color = Color.White,
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                     )
                                 }
                             }
@@ -316,65 +292,125 @@ fun HomeScreen(
             }
         }
 
-        // 5. Horizontal Featured Services Carousel (Clean Scope & Timelines, Zero Clutter)
+        // 5. Financial Calculators & Legal Templates List
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(
-                    overline = "POPULAR MODULES",
-                    title = "Compliance Filings",
-                    actionLabel = "View All (${services.size})",
+                    overline = "UTILITIES",
+                    title = "Calculators & Templates",
+                    actionLabel = "All Tools",
+                    onAction = { onNavigateTab(2) }
+                )
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = InstaColors.CardWhite,
+                    border = BorderStroke(1.dp, InstaColors.Border),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        UtilityRowItem("GST & Slab Calculator", "5%, 12%, 18%, 28% inclusive/exclusive", Icons.Rounded.Percent) { onOpenTool(0) }
+                        HorizontalDivider(color = InstaColors.Border)
+                        UtilityRowItem("TDS Deduction Calculator", "Sections 194J, 194C, 194I & 194H", Icons.Rounded.Calculate) { onOpenTool(2) }
+                        HorizontalDivider(color = InstaColors.Border)
+                        UtilityRowItem("State Stamp Duty Estimator", "ROC MoA, AoA & SPICe+ fees", Icons.Rounded.AccountBalance) { onOpenTool(3) }
+                        HorizontalDivider(color = InstaColors.Border)
+                        UtilityRowItem("21 Legal Agreements Kit", "Founders Agreement, NDA, ESOP & HR", Icons.Rounded.Description) { showAgreementsSheet = true }
+                    }
+                }
+            }
+        }
+
+        // 6. Statutory Due Dates Preview (Real Utility)
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(
+                    overline = "STATUTORY WATCH",
+                    title = "Upcoming Due Dates",
+                    actionLabel = "Full Calendar",
+                    onAction = { onOpenTool(5) }
+                )
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = InstaColors.CardWhite,
+                    border = BorderStroke(1.dp, InstaColors.Border),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DefaultServices.COMPLIANCE_DATES.take(3).forEachIndexed { idx, (dueDate, title, applicability) ->
+                            if (idx > 0) HorizontalDivider(color = InstaColors.Border)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.Ink)
+                                    Text(applicability, fontSize = 11.sp, color = InstaColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Surface(shape = RoundedCornerShape(6.dp), color = InstaColors.SurfaceMuted) {
+                                    Text(
+                                        text = dueDate,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InstaColors.Ink,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 7. Popular Filings Horizontal Cards
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(
+                    overline = "DIRECTORY",
+                    title = "Popular Filings",
+                    actionLabel = "Browse All",
                     onAction = { onNavigateTab(1) },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
-
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(services.take(10), key = { it.slug }) { svc ->
-                        val (catIcon, catColor) = categoryVisuals(svc.category)
+                    items(services.take(8), key = { it.slug }) { svc ->
                         Surface(
                             modifier = Modifier
-                                .width(250.dp)
-                                .clip(RoundedCornerShape(20.dp))
+                                .width(236.dp)
+                                .clip(RoundedCornerShape(16.dp))
                                 .clickable { onOpenService(svc) },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = InstaColors.CardWhite,
-                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, InstaColors.Border),
                         ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
+                            Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(32.dp)
-                                            .clip(RoundedCornerShape(9.dp))
-                                            .background(catColor.copy(alpha = 0.12f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(17.dp))
-                                    }
-                                    Surface(shape = RoundedCornerShape(8.dp), color = InstaColors.VioletSoft) {
-                                        Text(
-                                            text = svc.timelineDisplay.ifBlank { "5–10 Days" },
-                                            color = InstaColors.DeepViolet,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
-                                    }
+                                    Text(
+                                        text = svc.category.uppercase(),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InstaColors.Muted,
+                                        letterSpacing = 0.5.sp
+                                    )
+                                    Text(
+                                        text = svc.timelineDisplay.ifBlank { "5–10 Days" },
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = InstaColors.EmeraldMint
+                                    )
                                 }
-
                                 Text(
                                     text = svc.shortTitle.ifBlank { svc.title },
-                                    fontSize = 15.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = InstaColors.Ink,
                                     maxLines = 2,
@@ -389,70 +425,13 @@ fun HomeScreen(
                                     overflow = TextOverflow.Ellipsis,
                                     lineHeight = 16.sp
                                 )
-
                                 HorizontalDivider(color = InstaColors.Border)
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "100% Online · CA Review",
-                                        fontSize = 11.sp,
-                                        color = InstaColors.Muted,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = "View Scope",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = InstaColors.ElectricViolet
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 6. Founder Trust Metrics Strip
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(
-                    overline = "TRACK RECORD",
-                    title = "Trusted Across India",
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    val metrics = listOf(
-                        Triple("5,000+", "Businesses Served", InstaColors.ElectricViolet),
-                        Triple("15,000+", "Filings Completed", InstaColors.EmeraldMint),
-                        Triple("50+", "CAs, CS & Lawyers", InstaColors.SkyBlue),
-                        Triple("98%", "On-Time Delivery", InstaColors.WarmAmber),
-                    )
-                    items(metrics) { (stat, label, color) ->
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = InstaColors.CardWhite,
-                            shadowElevation = 2.dp,
-                            border = BorderStroke(1.dp, InstaColors.Border),
-                            modifier = Modifier.width(142.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Box(
-                                    modifier = Modifier
-                                        .width(28.dp)
-                                        .height(3.dp)
-                                        .clip(RoundedCornerShape(50))
-                                        .background(color)
+                                Text(
+                                    text = "View Scope",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = InstaColors.ElectricViolet
                                 )
-                                Text(stat, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = color)
-                                Text(label, fontSize = 11.sp, color = InstaColors.Muted, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -460,142 +439,14 @@ fun HomeScreen(
             }
         }
 
-        // 7. 21 Free Startup Legal Agreements Vault Card
+        // 8. Discreet Desk Footer Note
         item {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .clickable { showAgreementsSheet = true },
-                shape = RoundedCornerShape(20.dp),
-                color = InstaColors.DeepNight,
-            ) {
-                Row(
-                    modifier = Modifier.padding(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(InstaColors.ElectricViolet.copy(alpha = 0.25f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("21 Legal Agreements Kit", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                        Text(
-                            "Founders Agreement, NDA, ESOP, SaaS MSA & Employment templates ready for your team.",
-                            fontSize = 11.sp,
-                            color = Color(0xFFCFCBE0),
-                            lineHeight = 15.sp
-                        )
-                    }
-                    Surface(shape = RoundedCornerShape(10.dp), color = InstaColors.ElectricViolet) {
-                        Text(
-                            "View Kit",
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        // 8. Founder Testimonials
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(
-                    overline = "FOUNDER STORIES",
-                    title = "Verified Reviews",
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    val reviews = listOf(
-                        Triple(
-                            "Bikash Garabadau",
-                            "Cosmo Trade · Bhubaneswar",
-                            "Seamless Pvt Ltd incorporation and zero-hassle online compliance tracking from start to finish."
-                        ),
-                        Triple(
-                            "Rakesh Gupta",
-                            "Appiuss Software · Mumbai",
-                            "Prompt queries resolved on WhatsApp & clear milestone updates through every ROC filing step."
-                        ),
-                        Triple(
-                            "Manoj Kumar",
-                            "Geo Eco-Initiative · Delhi",
-                            "Our trademark & GST registrations finished smoothly ahead of schedule without visiting any office."
-                        ),
-                    )
-                    items(reviews) { (author, company, quote) ->
-                        Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = InstaColors.CardWhite,
-                            shadowElevation = 2.dp,
-                            border = BorderStroke(1.dp, InstaColors.Border),
-                            modifier = Modifier.width(270.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    repeat(5) {
-                                        Icon(Icons.Rounded.Star, contentDescription = null, tint = InstaColors.WarmAmber, modifier = Modifier.size(14.dp))
-                                    }
-                                }
-                                Text("\"$quote\"", fontSize = 12.sp, color = InstaColors.Ink, lineHeight = 17.sp)
-                                HorizontalDivider(color = InstaColors.Border)
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                    Column {
-                                        Text(author, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                                        Text(company, fontSize = 11.sp, color = InstaColors.Muted)
-                                    }
-                                    Icon(Icons.Rounded.Verified, contentDescription = null, tint = InstaColors.EmeraldMint, modifier = Modifier.size(16.dp))
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 9. Dedicated Advisory Support Banner
-        item {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = InstaColors.VioletSoft,
-                border = BorderStroke(1.dp, InstaColors.ElectricViolet.copy(alpha = 0.25f)),
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(InstaColors.ElectricViolet),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Verified, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("Need Guidance Before Filing?", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                        Text("Talk with qualified CAs & Company Secretaries · Mon–Sat, 10 AM – 6 PM", fontSize = 11.sp, color = InstaColors.Muted, lineHeight = 15.sp)
-                    }
-                }
-            }
+            Text(
+                text = "TSMTX Solutions Pvt. Ltd. · CA, CS & Legal Desk · Mon–Sat, 10 AM – 6 PM",
+                fontSize = 11.sp,
+                color = InstaColors.Muted,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            )
         }
     }
 
@@ -609,17 +460,13 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("21 Legal Agreements Kit", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
-                Text(
-                    "Standardized Indian startup & HR templates drafted for immediate use.",
-                    fontSize = 12.sp,
-                    color = InstaColors.Muted
-                )
+                Text("21 Legal Agreements Kit", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                Text("Standardized Indian startup & HR templates.", fontSize = 12.sp, color = InstaColors.Muted)
                 DefaultServices.STARTUP_AGREEMENTS.forEach { (category, docTitle) ->
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = InstaColors.CanvasBg,
                         border = BorderStroke(1.dp, InstaColors.Border),
                         modifier = Modifier.fillMaxWidth()
@@ -629,16 +476,8 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(docTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.Ink, modifier = Modifier.weight(1f))
-                            Surface(shape = RoundedCornerShape(6.dp), color = InstaColors.VioletSoft) {
-                                Text(
-                                    category,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = InstaColors.ElectricViolet,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
+                            Text(docTitle, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = InstaColors.Ink, modifier = Modifier.weight(1f))
+                            Text(category, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.Muted)
                         }
                     }
                 }
@@ -647,11 +486,11 @@ fun HomeScreen(
                         showAgreementsSheet = false
                         onOpenQuickQuote("legal-agreements", "Legal & Agreements")
                     },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(50.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = InstaColors.DeepNight),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(46.dp)
                 ) {
-                    Text("Request Custom Lawyer Review", fontWeight = FontWeight.Bold)
+                    Text("Request Lawyer Review", fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(20.dp))
             }
@@ -660,41 +499,65 @@ fun HomeScreen(
 }
 
 @Composable
-private fun QuickActionTile(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    accent: Color,
+private fun CategoryBentoTile(
+    item: QuickCategoryItem,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(14.dp),
         color = InstaColors.CardWhite,
-        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, InstaColors.Border),
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.12f)),
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(InstaColors.SurfaceMuted),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+                Icon(item.icon, contentDescription = null, tint = InstaColors.Ink, modifier = Modifier.size(18.dp))
             }
-            Column {
-                Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink, maxLines = 1)
-                Text(subtitle, fontSize = 11.sp, color = InstaColors.Muted, maxLines = 1)
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(item.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink, maxLines = 1)
+                Text(item.subtitle, fontSize = 11.sp, color = InstaColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+@Composable
+private fun UtilityRowItem(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(InstaColors.SurfaceMuted),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = InstaColors.Ink, modifier = Modifier.size(17.dp))
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.Ink)
+            Text(subtitle, fontSize = 11.sp, color = InstaColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text("Open", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.ElectricViolet)
     }
 }

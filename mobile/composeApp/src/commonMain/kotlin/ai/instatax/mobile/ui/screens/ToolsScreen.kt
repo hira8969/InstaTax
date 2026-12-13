@@ -59,9 +59,9 @@ fun ToolsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         InstaPageHeader(
-            badge = "FREE FOUNDER UTILITIES",
+            badge = "UTILITIES",
             title = "Tax & ROC Calculators",
-            subtitle = "Compute GST billing slabs, FY 24–25 New Regime tax, Sec 50 interest, and state stamp duty instantly.",
+            subtitle = "Compute GST billing slabs, FY 24–25 tax, TDS, stamp duty & due dates.",
         )
 
         LazyRow(
@@ -530,8 +530,8 @@ private fun SummaryDarkCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                Brush.linearGradient(listOf(InstaColors.DeepNight, InstaColors.HeroGlow)),
-                shape = RoundedCornerShape(22.dp)
+                color = InstaColors.DeepNight,
+                shape = RoundedCornerShape(16.dp)
             )
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

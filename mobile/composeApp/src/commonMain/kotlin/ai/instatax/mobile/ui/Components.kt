@@ -2,17 +2,13 @@ package ai.instatax.mobile.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
@@ -23,8 +19,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,14 +35,13 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun InstaTaxChevronMark(
     modifier: Modifier = Modifier,
-    size: Dp = 28.dp,
+    size: Dp = 24.dp,
     tint: Color = Color.White,
 ) {
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
 
-        // Top chevron wing
         val topWing = Path().apply {
             moveTo(w * 0.14f, h * 0.12f)
             lineTo(w * 0.52f, h * 0.30f)
@@ -58,7 +51,6 @@ fun InstaTaxChevronMark(
         }
         drawPath(topWing, color = tint)
 
-        // Lower angled chevron sweep
         val bottomSweep = Path().apply {
             moveTo(w * 0.14f, h * 0.65f)
             lineTo(w * 0.88f, h * 0.25f)
@@ -71,41 +63,27 @@ fun InstaTaxChevronMark(
 }
 
 /**
- * Interactive 360-degree rotatable InstaTax logo badge.
+ * Interactive 360-degree rotatable minimal brand monogram.
  */
 @Composable
 fun InstaTaxAnimatedBadge(modifier: Modifier = Modifier) {
     var spinCount by remember { mutableStateOf(0) }
     val rotation by animateFloatAsState(
         targetValue = spinCount * 360f,
-        animationSpec = tween(durationMillis = 720, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 620, easing = FastOutSlowInEasing),
         label = "logo_spin"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (spinCount > 0) 1.04f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "logo_scale"
     )
 
     Box(
         modifier = modifier
-            .size(36.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(RoundedCornerShape(11.dp))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(Color(0xFF7C55FF), InstaColors.ElectricViolet, InstaColors.DeepViolet)
-                )
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(11.dp))
+            .size(32.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(InstaColors.DeepNight)
             .clickable { spinCount += 1 },
         contentAlignment = Alignment.Center
     ) {
         InstaTaxChevronMark(
-            size = 20.dp,
+            size = 18.dp,
             tint = Color.White,
             modifier = Modifier.graphicsLayer { rotationZ = rotation }
         )
@@ -113,7 +91,7 @@ fun InstaTaxAnimatedBadge(modifier: Modifier = Modifier) {
 }
 
 /**
- * Shared dark indigo header band with layered atmospheric glows and architectural grid.
+ * Crisp white native editorial top bar with hairline separator — structured like a real fintech utility.
  */
 @Composable
 fun InstaPageHeader(
@@ -123,110 +101,74 @@ fun InstaPageHeader(
     trailing: (@Composable () -> Unit)? = null,
     bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(InstaColors.DeepNight, InstaColors.HeroMid, InstaColors.HeroGlow),
-                    start = Offset(0f, 0f),
-                    end = Offset(950f, 760f),
-                )
-            )
+    Surface(
+        color = InstaColors.CardWhite,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        // Subtle architectural grid + ambient violet & emerald glow orbs
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val step = 44.dp.toPx()
-            var x = 0f
-            while (x < size.width) {
-                drawLine(
-                    color = Color.White.copy(alpha = 0.03f),
-                    start = Offset(x, 0f),
-                    end = Offset(x, size.height),
-                    strokeWidth = 1f
-                )
-                x += step
-            }
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(InstaColors.ElectricViolet.copy(alpha = 0.34f), Color.Transparent),
-                    center = Offset(size.width * 0.90f, size.height * 0.16f),
-                    radius = size.maxDimension * 0.55f
-                ),
-                radius = size.maxDimension * 0.55f,
-                center = Offset(size.width * 0.90f, size.height * 0.16f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(InstaColors.EmeraldMint.copy(alpha = 0.14f), Color.Transparent),
-                    center = Offset(size.width * 0.12f, size.height * 0.92f),
-                    radius = size.maxDimension * 0.38f
-                ),
-                radius = size.maxDimension * 0.38f,
-                center = Offset(size.width * 0.12f, size.height * 0.92f)
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    InstaTaxAnimatedBadge()
-                    Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        InstaTaxAnimatedBadge()
+                        Column {
+                            Text(
+                                text = "InstaTax.ai",
+                                color = InstaColors.Ink,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.2).sp
+                            )
+                            Text(
+                                text = badge,
+                                color = InstaColors.Muted,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.5.sp
+                            )
+                        }
+                    }
+                    if (trailing != null) {
+                        trailing()
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        text = title,
+                        color = InstaColors.Ink,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.5).sp,
+                        lineHeight = 27.sp
+                    )
+                    if (subtitle.isNotBlank()) {
                         Text(
-                            text = "InstaTax.ai",
-                            color = Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = (-0.2).sp
-                        )
-                        Text(
-                            text = badge,
-                            color = InstaColors.VioletLightText,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.7.sp
+                            text = subtitle,
+                            color = InstaColors.Muted,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
                         )
                     }
                 }
-                if (trailing != null) {
-                    trailing()
+
+                if (bottomContent != null) {
+                    bottomContent()
                 }
             }
-
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(
-                    text = title,
-                    color = Color.White,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.5).sp,
-                    lineHeight = 29.sp
-                )
-                Text(
-                    text = subtitle,
-                    color = Color(0xFFD6D1EA),
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp,
-                )
-            }
-
-            if (bottomContent != null) {
-                bottomContent()
-            }
+            HorizontalDivider(thickness = 1.dp, color = InstaColors.Border)
         }
     }
 }
@@ -242,40 +184,37 @@ fun SectionHeader(
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = overline,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = InstaColors.ElectricViolet,
-                letterSpacing = 0.9.sp
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            if (overline.isNotBlank()) {
+                Text(
+                    text = overline,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InstaColors.Muted,
+                    letterSpacing = 0.8.sp
+                )
+            }
             Text(
                 text = title,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
                 color = InstaColors.Ink,
                 letterSpacing = (-0.3).sp
             )
         }
         if (actionLabel != null && onAction != null) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = InstaColors.VioletSoft,
+            Text(
+                text = actionLabel,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = InstaColors.ElectricViolet,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(6.dp))
                     .clickable(onClick = onAction)
-            ) {
-                Text(
-                    text = actionLabel,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InstaColors.ElectricViolet,
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp)
-                )
-            }
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+            )
         }
     }
 }
@@ -288,38 +227,37 @@ fun PillSelectorButton(
     modifier: Modifier = Modifier,
 ) {
     val bgColor by animateColorAsState(
-        targetValue = if (selected) InstaColors.ElectricViolet else InstaColors.CardWhite,
-        animationSpec = tween(180),
+        targetValue = if (selected) InstaColors.DeepNight else InstaColors.CardWhite,
+        animationSpec = tween(150),
         label = "pill_bg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) InstaColors.ElectricViolet else InstaColors.Border,
-        animationSpec = tween(180),
+        targetValue = if (selected) InstaColors.DeepNight else InstaColors.Border,
+        animationSpec = tween(150),
         label = "pill_border"
     )
     val txtColor by animateColorAsState(
         targetValue = if (selected) Color.White else InstaColors.Ink,
-        animationSpec = tween(180),
+        animationSpec = tween(150),
         label = "pill_txt"
     )
 
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(13.dp))
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(13.dp),
+        shape = RoundedCornerShape(10.dp),
         color = bgColor,
-        shadowElevation = if (selected) 4.dp else 0.dp,
         border = BorderStroke(width = 1.dp, color = borderColor),
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = label,
                 fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 color = txtColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -329,13 +267,12 @@ fun PillSelectorButton(
 }
 
 fun categoryVisuals(category: String): Pair<ImageVector, Color> = when {
-    category.contains("Start", ignoreCase = true) -> Icons.Rounded.DomainAdd to InstaColors.ElectricViolet
-    category.contains("Tax", ignoreCase = true) -> Icons.AutoMirrored.Rounded.ReceiptLong to InstaColors.SkyBlue
-    category.contains("IPR", ignoreCase = true) -> Icons.Rounded.VerifiedUser to Color(0xFF9333EA)
+    category.contains("Start", ignoreCase = true) -> Icons.Rounded.DomainAdd to InstaColors.DeepNight
+    category.contains("Tax", ignoreCase = true) -> Icons.AutoMirrored.Rounded.ReceiptLong to InstaColors.ElectricViolet
+    category.contains("IPR", ignoreCase = true) -> Icons.Rounded.VerifiedUser to InstaColors.DeepNight
     category.contains("License", ignoreCase = true) -> Icons.Rounded.Badge to InstaColors.EmeraldMint
-    category.contains("Account", ignoreCase = true) -> Icons.Rounded.Calculate to InstaColors.WarmAmber
-    category.contains("Legal", ignoreCase = true) -> Icons.Rounded.Gavel to Color(0xFFE11D48)
-    category.contains("Growth", ignoreCase = true) -> Icons.AutoMirrored.Rounded.TrendingUp to Color(0xFF0D9488)
-    else -> Icons.Rounded.AccountBalance to InstaColors.ElectricViolet
+    category.contains("Account", ignoreCase = true) -> Icons.Rounded.Calculate to InstaColors.Muted
+    category.contains("Legal", ignoreCase = true) -> Icons.Rounded.Gavel to InstaColors.DeepNight
+    category.contains("Growth", ignoreCase = true) -> Icons.AutoMirrored.Rounded.TrendingUp to InstaColors.EmeraldMint
+    else -> Icons.Rounded.AccountBalance to InstaColors.DeepNight
 }
-

@@ -1,11 +1,10 @@
 package ai.instatax.mobile
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -91,50 +89,55 @@ fun InstaTaxMobileApp() {
             bottomBar = {
                 Surface(
                     color = InstaColors.CardWhite,
-                    shadowElevation = 14.dp,
-                    border = BorderStroke(1.dp, InstaColors.Border),
+                    shadowElevation = 0.dp,
                 ) {
-                    NavigationBar(
-                        containerColor = InstaColors.CardWhite,
-                        tonalElevation = 0.dp,
-                        modifier = Modifier.navigationBarsPadding().height(68.dp)
-                    ) {
-                        TABS.forEachIndexed { index, tab ->
-                            val selected = currentTab == index
-                            val iconScale by animateFloatAsState(
-                                targetValue = if (selected) 1.14f else 1f,
-                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                                label = "nav_scale"
-                            )
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { currentTab = index },
-                                icon = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        HorizontalDivider(thickness = 1.dp, color = InstaColors.Border)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                                .height(60.dp)
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceAround
+                        ) {
+                            TABS.forEachIndexed { index, tab ->
+                                val selected = currentTab == index
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .clickable { currentTab = index },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(20.dp)
+                                            .height(2.5.dp)
+                                            .background(
+                                                color = if (selected) InstaColors.Ink else Color.Transparent,
+                                                shape = RoundedCornerShape(50)
+                                            )
+                                    )
+                                    Spacer(Modifier.height(5.dp))
                                     Icon(
                                         imageVector = tab.icon,
                                         contentDescription = tab.label,
-                                        modifier = Modifier.graphicsLayer {
-                                            scaleX = iconScale
-                                            scaleY = iconScale
-                                        }
+                                        tint = if (selected) InstaColors.Ink else InstaColors.Muted,
+                                        modifier = Modifier.size(21.dp)
                                     )
-                                },
-                                label = {
+                                    Spacer(Modifier.height(2.dp))
                                     Text(
                                         text = tab.label,
-                                        fontSize = 11.sp,
-                                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                        fontSize = 10.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) InstaColors.Ink else InstaColors.Muted,
                                         maxLines = 1
                                     )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = InstaColors.ElectricViolet,
-                                    selectedTextColor = InstaColors.ElectricViolet,
-                                    indicatorColor = InstaColors.VioletSoft,
-                                    unselectedIconColor = InstaColors.Muted,
-                                    unselectedTextColor = InstaColors.Muted,
-                                )
-                            )
+                                }
+                            }
                         }
                     }
                 }

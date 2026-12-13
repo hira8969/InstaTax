@@ -10,29 +10,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 object InstaColors {
-    val DeepNight = Color(0xFF0D0A1B)
-    val HeroMid = Color(0xFF1A1438)
-    val HeroGlow = Color(0xFF2B1F5C)
-    val CardDark = Color(0xFF17132B)
+    val DeepNight = Color(0xFF0F172A)
+    val HeroMid = Color(0xFF1E293B)
+    val HeroGlow = Color(0xFF1E293B)
+    val CardDark = Color(0xFF0F172A)
 
-    val ElectricViolet = Color(0xFF673EE4)
-    val DeepViolet = Color(0xFF4F2BC0)
-    val VioletSoft = Color(0xFFEEE9FF)
-    val VioletLightText = Color(0xFFC4B5FD)
+    val ElectricViolet = Color(0xFF4F46E5)
+    val DeepViolet = Color(0xFF3730A3)
+    val VioletSoft = Color(0xFFEEF2FF)
+    val VioletLightText = Color(0xFFA5B4FC)
 
-    val EmeraldMint = Color(0xFF10B981)
-    val MintSoft = Color(0xFFDCFCE7)
-    val WarmAmber = Color(0xFFF59E0B)
-    val AmberSoft = Color(0xFFFEF3C7)
-    val SkyBlue = Color(0xFF2563EB)
-    val SkySoft = Color(0xFFDBEAFE)
-    val RoseAlert = Color(0xFFEF4444)
+    val EmeraldMint = Color(0xFF059669)
+    val MintSoft = Color(0xFFECFDF5)
+    val WarmAmber = Color(0xFFD97706)
+    val AmberSoft = Color(0xFFFFFBEB)
+    val SkyBlue = Color(0xFF0284C7)
+    val SkySoft = Color(0xFFF0F9FF)
+    val RoseAlert = Color(0xFFDC2626)
 
-    val CanvasBg = Color(0xFFF6F5FB)
+    val CanvasBg = Color(0xFFF8FAFC)
+    val SurfaceMuted = Color(0xFFF1F5F9)
     val CardWhite = Color(0xFFFFFFFF)
-    val Ink = Color(0xFF161326)
-    val Muted = Color(0xFF615C77)
-    val Border = Color(0xFFE7E3F3)
+    val Ink = Color(0xFF0F172A)
+    val Muted = Color(0xFF64748B)
+    val Border = Color(0xFFE2E8F0)
 }
 
 private val LightPalette = lightColorScheme(
@@ -46,7 +47,7 @@ private val LightPalette = lightColorScheme(
     onBackground = InstaColors.Ink,
     surface = InstaColors.CardWhite,
     onSurface = InstaColors.Ink,
-    surfaceVariant = Color(0xFFF0EDF9),
+    surfaceVariant = InstaColors.SurfaceMuted,
     onSurfaceVariant = InstaColors.Muted,
     outline = InstaColors.Border,
 )

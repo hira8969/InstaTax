@@ -171,9 +171,9 @@ fun AccountScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(Brush.linearGradient(listOf(InstaColors.DeepNight, InstaColors.HeroGlow)))
-                        .padding(20.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(InstaColors.DeepNight)
+                        .padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(

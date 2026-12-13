@@ -93,9 +93,9 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
     ) {
         item {
             InstaPageHeader(
-                badge = "REAL-TIME MILESTONES",
-                title = "Live Filing Tracker",
-                subtitle = "Enter your Reference ID to inspect stage progress & assigned coordinator.",
+                badge = "LIVE STATUS",
+                title = "Filing Tracker",
+                subtitle = "Enter your Reference ID to check milestone progress & documents.",
                 bottomContent = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
@@ -103,18 +103,19 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = Color.White,
+                                shape = RoundedCornerShape(10.dp),
+                                color = InstaColors.SurfaceMuted,
+                                border = BorderStroke(1.dp, InstaColors.Border),
                                 modifier = Modifier.weight(1f)
                             ) {
                                 TextField(
                                     value = refInput,
                                     onValueChange = { refInput = it },
-                                    placeholder = { Text("ITX-2026-8492", fontSize = 13.sp) },
+                                    placeholder = { Text("ITX-2026-8492", fontSize = 13.sp, color = InstaColors.Muted) },
                                     singleLine = true,
                                     colors = TextFieldDefaults.colors(
-                                        focusedContainerColor = Color.White,
-                                        unfocusedContainerColor = Color.White,
+                                        focusedContainerColor = InstaColors.SurfaceMuted,
+                                        unfocusedContainerColor = InstaColors.SurfaceMuted,
                                         focusedIndicatorColor = Color.Transparent,
                                         unfocusedIndicatorColor = Color.Transparent,
                                     ),
@@ -123,19 +124,20 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                             }
                             Button(
                                 onClick = { fetchTrack(refInput) },
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = InstaColors.DeepNight),
                                 modifier = Modifier.height(54.dp)
                             ) {
-                                Icon(Icons.Rounded.Search, contentDescription = "Track")
+                                Icon(Icons.Rounded.Search, contentDescription = "Track", tint = Color.White)
                             }
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("ITX-2026-8492", "ITX-2026-8104").forEach { demoRef ->
                                 Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = Color.White.copy(alpha = 0.14f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = InstaColors.SurfaceMuted,
+                                    border = BorderStroke(1.dp, InstaColors.Border),
                                     onClick = {
                                         refInput = demoRef
                                         fetchTrack(demoRef)
@@ -143,10 +145,10 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                                 ) {
                                     Text(
                                         text = demoRef,
-                                        color = Color.White,
+                                        color = InstaColors.Ink,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
                                     )
                                 }
                             }
@@ -317,9 +319,8 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
 
                         Surface(
                             modifier = Modifier.weight(1f).padding(bottom = 10.dp),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = InstaColors.CardWhite,
-                            shadowElevation = if (active) 3.dp else 1.dp,
                             border = BorderStroke(
                                 1.dp,
                                 if (active) InstaColors.ElectricViolet.copy(alpha = 0.45f) else InstaColors.Border

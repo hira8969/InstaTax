@@ -61,28 +61,29 @@ fun ServicesScreen(
             .background(InstaColors.CanvasBg)
     ) {
         InstaPageHeader(
-            badge = "DIRECTORY · ${filtered.size} SERVICES",
-            title = "Compliance Directory",
+            badge = "DIRECTORY · ${filtered.size} MODULES",
+            title = "Services",
             subtitle = "Incorporation, GST, Trademark, Licenses & Secretarial Filings",
             trailing = {
                 IconButton(
                     onClick = onRefresh,
-                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.1f))
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = InstaColors.SurfaceMuted)
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = Color.White)
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = InstaColors.Ink, modifier = Modifier.size(19.dp))
                 }
             },
             bottomContent = {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color.White,
+                    shape = RoundedCornerShape(10.dp),
+                    color = InstaColors.SurfaceMuted,
+                    border = BorderStroke(1.dp, InstaColors.Border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     TextField(
                         value = query,
                         onValueChange = { query = it },
                         placeholder = { Text("Search Pvt Ltd, GST, Trademark, FSSAI...", fontSize = 13.sp, color = InstaColors.Muted) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.ElectricViolet) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.Muted, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { query = "" }) {
@@ -92,8 +93,8 @@ fun ServicesScreen(
                         },
                         singleLine = true,
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
+                            focusedContainerColor = InstaColors.SurfaceMuted,
+                            unfocusedContainerColor = InstaColors.SurfaceMuted,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                         ),
@@ -150,11 +151,10 @@ fun ServicesScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .clickable { onSelectService(svc) },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = InstaColors.CardWhite,
-                        shadowElevation = 2.dp,
                         border = BorderStroke(1.dp, InstaColors.Border),
                     ) {
                         Column(
@@ -186,12 +186,12 @@ fun ServicesScreen(
                                         fontWeight = FontWeight.Bold,
                                     )
                                 }
-                                Surface(shape = RoundedCornerShape(8.dp), color = InstaColors.VioletSoft) {
+                                Surface(shape = RoundedCornerShape(6.dp), color = InstaColors.SurfaceMuted) {
                                     Text(
                                         text = svc.timelineDisplay.ifBlank { "5–10 Days" },
                                         fontSize = 10.sp,
-                                        color = InstaColors.DeepViolet,
-                                        fontWeight = FontWeight.Bold,
+                                        color = InstaColors.Ink,
+                                        fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
@@ -228,18 +228,12 @@ fun ServicesScreen(
                                         color = InstaColors.Muted
                                     )
                                 }
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = InstaColors.ElectricViolet
-                                ) {
-                                    Text(
-                                        text = "Scope & Quote",
-                                        color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                                    )
-                                }
+                                Text(
+                                    text = "View Scope",
+                                    color = InstaColors.ElectricViolet,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
                             }
                         }
                     }
