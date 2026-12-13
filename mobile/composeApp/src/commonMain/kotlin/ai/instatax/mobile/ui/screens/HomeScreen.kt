@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.instatax.mobile.data.DefaultServices
 import ai.instatax.mobile.data.ServiceItem
 import ai.instatax.mobile.data.UserProfile
 import ai.instatax.mobile.ui.*
@@ -42,6 +45,7 @@ private val PILLARS = listOf(
     LifecyclePillar("Licenses", "FSSAI, MSME & IEC", "Registrations & Licenses", Icons.Rounded.Badge, InstaColors.EmeraldMint),
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     user: UserProfile?,
@@ -54,6 +58,7 @@ fun HomeScreen(
 ) {
     var soloFounder by remember { mutableStateOf(false) }
     var raisingVc by remember { mutableStateOf(true) }
+    var showAgreementsSheet by remember { mutableStateOf(false) }
 
     val recommendation = remember(soloFounder, raisingVc) {
         when {
@@ -385,7 +390,143 @@ fun HomeScreen(
             }
         }
 
-        // 6. Dedicated Advisory Support Banner
+        // 6. Founder Trust Metrics Strip
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Trusted Across India",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InstaColors.Ink,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    val metrics = listOf(
+                        Triple("5,000+", "Businesses Served", InstaColors.ElectricViolet),
+                        Triple("15,000+", "Filings Completed", InstaColors.EmeraldMint),
+                        Triple("50+", "CAs, CS & Lawyers", InstaColors.SkyBlue),
+                        Triple("98%", "On-Time Delivery", InstaColors.WarmAmber),
+                    )
+                    items(metrics) { (stat, label, color) ->
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = InstaColors.CardWhite,
+                            border = BorderStroke(1.dp, InstaColors.Border),
+                            modifier = Modifier.width(138.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stat, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = color)
+                                Text(label, fontSize = 11.sp, color = InstaColors.Muted, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 7. 21 Free Startup Legal Agreements Vault Card
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable { showAgreementsSheet = true },
+                shape = RoundedCornerShape(20.dp),
+                color = InstaColors.DeepNight,
+            ) {
+                Row(
+                    modifier = Modifier.padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(InstaColors.ElectricViolet.copy(alpha = 0.25f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Rounded.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("21 Legal Agreements Kit", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text(
+                            "Founders Agreement, NDA, ESOP, SaaS MSA & Employment templates ready for your team.",
+                            fontSize = 11.sp,
+                            color = Color(0xFFCFCBE0),
+                            lineHeight = 15.sp
+                        )
+                    }
+                    Surface(shape = RoundedCornerShape(10.dp), color = InstaColors.ElectricViolet) {
+                        Text(
+                            "View Kit",
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // 8. Founder Testimonials
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Founder Stories",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InstaColors.Ink,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    val reviews = listOf(
+                        Triple(
+                            "Bikash Garabadau",
+                            "Cosmo Trade · Bhubaneswar",
+                            "Seamless Pvt Ltd incorporation and zero-hassle online compliance tracking from start to finish."
+                        ),
+                        Triple(
+                            "Rakesh Gupta",
+                            "Appiuss Software · Mumbai",
+                            "Prompt queries resolved on WhatsApp & clear milestone updates through every ROC filing step."
+                        ),
+                        Triple(
+                            "Manoj Kumar",
+                            "Geo Eco-Initiative · Delhi",
+                            "Our trademark & GST registrations finished smoothly ahead of schedule without visiting any office."
+                        ),
+                    )
+                    items(reviews) { (author, company, quote) ->
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = InstaColors.CardWhite,
+                            border = BorderStroke(1.dp, InstaColors.Border),
+                            modifier = Modifier.width(265.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("\"$quote\"", fontSize = 12.sp, color = InstaColors.Ink, lineHeight = 17.sp)
+                                HorizontalDivider(color = InstaColors.Border)
+                                Column {
+                                    Text(author, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                    Text(company, fontSize = 11.sp, color = InstaColors.Muted)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 9. Dedicated Advisory Support Banner
         item {
             Surface(
                 modifier = Modifier
@@ -414,6 +555,65 @@ fun HomeScreen(
                         Text("Talk with qualified CAs & Company Secretaries · Mon–Sat, 10 AM – 6 PM", fontSize = 11.sp, color = InstaColors.Muted, lineHeight = 15.sp)
                     }
                 }
+            }
+        }
+    }
+
+    if (showAgreementsSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showAgreementsSheet = false },
+            containerColor = InstaColors.CardWhite
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("21 Legal Agreements Kit", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
+                Text(
+                    "Standardized Indian startup & HR templates drafted for immediate use.",
+                    fontSize = 12.sp,
+                    color = InstaColors.Muted
+                )
+                DefaultServices.STARTUP_AGREEMENTS.forEach { (category, docTitle) ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = InstaColors.CanvasBg,
+                        border = BorderStroke(1.dp, InstaColors.Border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(docTitle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.Ink, modifier = Modifier.weight(1f))
+                            Surface(shape = RoundedCornerShape(6.dp), color = InstaColors.VioletSoft) {
+                                Text(
+                                    category,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = InstaColors.ElectricViolet,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                Button(
+                    onClick = {
+                        showAgreementsSheet = false
+                        onOpenQuickQuote("legal-agreements", "Legal & Agreements")
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(50.dp)
+                ) {
+                    Text("Request Custom Lawyer Review", fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(20.dp))
             }
         }
     }

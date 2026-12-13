@@ -46,6 +46,7 @@ data class QuoteSubmitRequest(
     val serviceTitle: String,
     val estimatedFeeDisplay: String,
     val fullName: String,
+    val email: String = "",
     val phone: String,
     val cityState: String = "Bhubaneswar, Odisha",
     val preferredChannel: String = "whatsapp",
@@ -115,6 +116,9 @@ data class UserProfile(
     val email: String = "",
     val clientId: String = "",
     val phone: String = "",
+    val gender: String = "",
+    val state: String = "",
+    val phoneVerified: Boolean = false,
     val role: String = "client"
 )
 
@@ -136,6 +140,63 @@ data class RegisterRequest(
 data class AuthResponse(
     val token: String = "",
     val user: UserProfile? = null,
+    val error: String? = null
+)
+
+@Serializable
+data class OtpSendRequest(
+    val phone: String,
+    val countryCode: String = "+91"
+)
+
+@Serializable
+data class OtpSendResponse(
+    val sent: Boolean = false,
+    val phone: String = "",
+    val displayPhone: String = "",
+    val demoOtp: String = "",
+    val error: String? = null
+)
+
+@Serializable
+data class OtpVerifyRequest(
+    val phone: String,
+    val otp: String
+)
+
+@Serializable
+data class OtpVerifyResponse(
+    val exists: Boolean = false,
+    val requiresProfile: Boolean = false,
+    val phone: String = "",
+    val onboardingToken: String = "",
+    val token: String = "",
+    val user: UserProfile? = null,
+    val error: String? = null
+)
+
+@Serializable
+data class OtpOnboardingRequest(
+    val onboardingToken: String,
+    val name: String,
+    val email: String,
+    val gender: String,
+    val state: String
+)
+
+@Serializable
+data class ProfileUpdateRequest(
+    val name: String,
+    val email: String,
+    val gender: String,
+    val state: String
+)
+
+@Serializable
+data class PurchasesResponse(
+    val user: UserProfile? = null,
+    val applications: List<ApplicationItem> = emptyList(),
+    val quotes: List<QuoteResult> = emptyList(),
     val error: String? = null
 )
 

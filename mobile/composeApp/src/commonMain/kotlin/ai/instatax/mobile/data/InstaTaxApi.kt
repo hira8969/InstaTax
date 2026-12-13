@@ -6,6 +6,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -82,6 +83,55 @@ object InstaTaxApi {
             header(HttpHeaders.Authorization, "Bearer $token")
         }.body<AuthResponse>()
         resp.user ?: throw IllegalStateException(resp.error ?: "Session expired")
+    }
+
+    suspend fun sendOtp(phone: String, countryCode: String = "+91"): Result<OtpSendResponse> = runCatching {
+        val resp = client.post("$BASE_URL/auth/send-otp") {
+            contentType(ContentType.Application.Json)
+            setBody(OtpSendRequest(phone.trim(), countryCode))
+        }.body<OtpSendResponse>()
+        if (!resp.sent) throw IllegalStateException(resp.error ?: "Unable to send OTP")
+        resp
+    }
+
+    suspend fun verifyOtp(phone: String, otp: String): Result<OtpVerifyResponse> = runCatching {
+        val resp = client.post("$BASE_URL/auth/verify-otp") {
+            contentType(ContentType.Application.Json)
+            setBody(OtpVerifyRequest(phone.trim(), otp.trim()))
+        }.body<OtpVerifyResponse>()
+        if (!resp.exists && !resp.requiresProfile) {
+            throw IllegalStateException(resp.error ?: "Invalid OTP")
+        }
+        resp
+    }
+
+    suspend fun completeOtpProfile(req: OtpOnboardingRequest): Result<AuthResponse> = runCatching {
+        val resp = client.post("$BASE_URL/auth/complete-otp-profile") {
+            contentType(ContentType.Application.Json)
+            setBody(req)
+        }.body<AuthResponse>()
+        if (resp.token.isBlank() || resp.user == null) {
+            throw IllegalStateException(resp.error ?: "Profile setup failed")
+        }
+        resp
+    }
+
+    suspend fun updateProfile(token: String, req: ProfileUpdateRequest): Result<AuthResponse> = runCatching {
+        val resp = client.patch("$BASE_URL/auth/profile") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(req)
+        }.body<AuthResponse>()
+        if (resp.user == null) throw IllegalStateException(resp.error ?: "Update failed")
+        resp
+    }
+
+    suspend fun getPurchases(token: String): Result<PurchasesResponse> = runCatching {
+        val resp = client.get("$BASE_URL/auth/purchases") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }.body<PurchasesResponse>()
+        if (resp.error != null) throw IllegalStateException(resp.error)
+        resp
     }
 }
 

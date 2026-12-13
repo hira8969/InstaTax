@@ -187,6 +187,117 @@ object DefaultServices {
             timelineDisplay = "2–4 Days",
             timelineNote = "Custom reviewed drafts"
         ),
+        ServiceItem(
+            slug = "income-tax-return",
+            title = "Income Tax Return (ITR-1 to ITR-7)",
+            shortTitle = "Income Tax Return",
+            category = "Tax & Compliance",
+            badge = "AIS / 26AS Reconciliation",
+            shortDescription = "Expert-computed ITR filing for founders, professionals, LLPs, and private limited companies.",
+            fullDescription = "Includes salary, capital gains, business P&L reconciliation, and e-verification.",
+            timelineDisplay = "2–5 Days",
+            timelineNote = "CA computed filing"
+        ),
+        ServiceItem(
+            slug = "tds-return-filing",
+            title = "Quarterly TDS Return Filing",
+            shortTitle = "TDS Returns (24Q/26Q)",
+            category = "Tax & Compliance",
+            badge = "Form 16 / 16A Generation",
+            shortDescription = "Prepare FVU statements, reconcile OLTAS challans, and file 24Q / 26Q / 27Q on TRACES.",
+            fullDescription = "Prevent ₹200/day late fees under Section 234E with timely quarterly filings.",
+            timelineDisplay = "Quarterly",
+            timelineNote = "TRACES filing"
+        ),
+        ServiceItem(
+            slug = "12a-80g-registration",
+            title = "NGO 12A & 80G Income Tax Exemption",
+            shortTitle = "12A & 80G Exemption",
+            category = "Tax & Compliance",
+            badge = "Form 10A / 10AB",
+            shortDescription = "Save NGO surplus income from tax and offer 50% donor tax deductions legally.",
+            fullDescription = "Complete Form 10A / 10AB application for trusts, societies, and Section 8 NGOs.",
+            timelineDisplay = "10–20 Days",
+            timelineNote = "Income tax review"
+        ),
+        ServiceItem(
+            slug = "bis-isi-certification",
+            title = "BIS CRS & ISI Product Certification",
+            shortTitle = "BIS & ISI Mark",
+            category = "Registrations & Licenses",
+            badge = "NABL Testing + R-Number",
+            shortDescription = "Mandatory BIS CRS or Scheme-I ISI licensing for electronics, appliances, and steel.",
+            fullDescription = "End-to-end sample lab testing coordination and BIS registration.",
+            timelineDisplay = "25–45 Days",
+            timelineNote = "Bureau of Indian Standards"
+        ),
+    )
+
+    val DEMO_APPLICATIONS: Map<String, ApplicationItem> = mapOf(
+        "ITX-2026-8492" to ApplicationItem(
+            referenceId = "ITX-2026-8492",
+            serviceSlug = "private-limited-company",
+            serviceTitle = "Private Limited Company Registration",
+            companyProposedName = "TechNova Ventures Pvt. Ltd.",
+            status = "In Progress",
+            applicantName = "Aarav Mehta",
+            state = "Karnataka",
+            nextComplianceDue = "INC-20A within 180 days",
+            coordinator = CoordinatorInfo("CA Compliance Desk", "Incorporation Specialist"),
+            milestones = listOf(
+                MilestoneItem(1, "1. DSC & DIN Approved", "Class-3 Digital Signatures verified for both directors.", "completed"),
+                MilestoneItem(2, "2. Name Reservation (SPICe+ Part A)", "TechNova Ventures Private Limited approved by CRC.", "completed"),
+                MilestoneItem(3, "3. MoA, AoA & SPICe+ Submission", "Final ROC verification & COI + PAN/TAN issuance underway.", "in_progress"),
+                MilestoneItem(4, "4. Certificate of Incorporation", "COI, PAN, TAN & EPFO codes delivered to vault.", "pending"),
+            ),
+            documents = listOf(
+                DocumentItem("pan_kyc", "Directors PAN & Aadhaar Bundle", "verified", "Verified by CA Compliance Desk"),
+                DocumentItem("office_bill", "Registered Office Utility Bill & NOC", "verified", "Verified by Compliance Team"),
+            )
+        ),
+        "ITX-2026-8104" to ApplicationItem(
+            referenceId = "ITX-2026-8104",
+            serviceSlug = "trademark-registration",
+            serviceTitle = "Trademark Search & TM-A Filing",
+            companyProposedName = "TechNova (Class 42)",
+            status = "Completed",
+            applicantName = "Aarav Mehta",
+            state = "Karnataka",
+            nextComplianceDue = "Journal Watch Active",
+            coordinator = CoordinatorInfo("IPR Filing Desk", "Trademark Attorney"),
+            milestones = listOf(
+                MilestoneItem(1, "1. Public TM Clearance Search", "Cleared Class 42 search with zero conflicting marks.", "completed"),
+                MilestoneItem(2, "2. Form TM-48 Executed", "Authorization letter signed digitally.", "completed"),
+                MilestoneItem(3, "3. TM-A Application Filed", "Application No. 6491820 issued — ™ symbol active.", "completed"),
+            ),
+            documents = listOf(
+                DocumentItem("tm_receipt", "TM-A_Official_Receipt_6491820.pdf", "verified", "Official IP India Receipt"),
+            )
+        )
+    )
+
+    val STARTUP_AGREEMENTS: List<Pair<String, String>> = listOf(
+        "Founders & Equity" to "Co-Founders Agreement (Vesting & IP Split)",
+        "Founders & Equity" to "Shareholders Agreement (SHA) Outline",
+        "Founders & Equity" to "ESOP Grant Letter & Vesting Schedule",
+        "Confidentiality" to "Mutual Non-Disclosure Agreement (NDA)",
+        "Confidentiality" to "Deed of Intellectual Property Assignment",
+        "HR & Hiring" to "Full-Time Employment Offer Letter",
+        "HR & Hiring" to "Independent Consultant / Freelancer MSA",
+        "HR & Hiring" to "POSH Workplace Compliance Policy",
+        "Commercial B2B" to "SaaS Master Services Agreement (MSA)",
+        "Digital & DPDPA" to "DPDP Act 2023 Compliant Privacy Policy",
+        "Property & ROC" to "Registered Office Landlord NOC",
+        "Fundraising" to "Seed Investment Term Sheet / iSAFE Outline",
+    )
+
+    val COMPLIANCE_DATES: List<Triple<String, String, String>> = listOf(
+        Triple("11th Monthly", "GSTR-1 Outward Supplies", "Regular GST taxpayers"),
+        Triple("20th Monthly", "GSTR-3B Summary Return & Tax", "Monthly GST filers"),
+        Triple("30th May / Oct", "LLP Form 11 & Form 8", "All Registered LLPs (₹100/day penalty if late)"),
+        Triple("31st July", "ITR-1 / 2 / 3 / 4 Individuals", "Non-audit Income Tax Returns"),
+        Triple("30th Sept", "Director DIR-3 KYC Filing", "Mandatory for all DIN holders"),
+        Triple("30th Oct / Nov", "ROC AOC-4 & MGT-7", "Annual Private Limited & OPC filings"),
     )
 }
 

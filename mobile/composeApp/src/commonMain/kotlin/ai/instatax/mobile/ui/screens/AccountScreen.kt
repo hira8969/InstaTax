@@ -2,10 +2,14 @@ package ai.instatax.mobile.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
@@ -18,30 +22,90 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ai.instatax.mobile.data.InstaTaxApi
-import ai.instatax.mobile.data.UserProfile
+import ai.instatax.mobile.data.*
 import ai.instatax.mobile.ui.*
 import kotlinx.coroutines.launch
+
+private val MOBILE_STATES = listOf(
+    "Odisha", "Karnataka", "Maharashtra", "Delhi", "Gujarat",
+    "Tamil Nadu", "Telangana", "West Bengal", "Uttar Pradesh", "Rajasthan",
+)
+
+private fun normalizeIndianDigits(raw: String): String {
+    val d = raw.filter { it.isDigit() }
+    return when {
+        d.length == 12 && d.startsWith("91") -> d.drop(2)
+        d.length == 11 && d.startsWith("0") -> d.drop(1)
+        else -> d
+    }
+}
 
 @Composable
 fun AccountScreen(
     user: UserProfile?,
+    authToken: String,
+    localRegisteredClients: Map<String, UserProfile>,
+    onRegisterLocalClient: (String, UserProfile) -> Unit,
     onAuthSuccess: (String, UserProfile) -> Unit,
     onLogout: () -> Unit,
+    onTrackApplication: (String) -> Unit,
+    onNavigateServices: () -> Unit,
 ) {
-    var isRegister by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var showPassword by remember { mutableStateOf(false) }
+    // OTP Flow State: "phone" | "otp" | "onboarding"
+    var step by remember { mutableStateOf("phone") }
+    var phoneInput by remember { mutableStateOf("") }
+    var normalizedPhone by remember { mutableStateOf("") }
+    var otpInput by remember { mutableStateOf("") }
+    var demoOtpBanner by remember { mutableStateOf("") }
+    var onboardingToken by remember { mutableStateOf("") }
+    var localFallback by remember { mutableStateOf(false) }
+
+    // First-time Onboarding fields
+    var nameInput by remember { mutableStateOf("") }
+    var emailInput by remember { mutableStateOf("") }
+    var genderInput by remember { mutableStateOf("Male") }
+    var stateInput by remember { mutableStateOf("Odisha") }
+
+    // Purchases & Profile editing
+    var purchasesApps by remember { mutableStateOf<List<ApplicationItem>>(emptyList()) }
+    var purchasesQuotes by remember { mutableStateOf<List<QuoteResult>>(emptyList()) }
+    var purchasesLoading by remember { mutableStateOf(false) }
+    var editingProfile by remember { mutableStateOf(false) }
+    var profileMsg by remember { mutableStateOf<String?>(null) }
+
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(user, authToken) {
+        if (user != null) {
+            nameInput = user.name
+            emailInput = user.email
+            genderInput = user.gender.ifBlank { "Male" }
+            stateInput = user.state.ifBlank { "Odisha" }
+
+            if (authToken.startsWith("demo-otp:")) {
+                val isSeededDemo = user.phone.contains("9810000000") || user.clientId == "ITX-2026-8492"
+                purchasesApps = if (isSeededDemo) DefaultServices.DEMO_APPLICATIONS.values.toList() else emptyList()
+                purchasesQuotes = emptyList()
+            } else if (authToken.isNotBlank()) {
+                purchasesLoading = true
+                InstaTaxApi.getPurchases(authToken)
+                    .onSuccess { resp ->
+                        purchasesApps = resp.applications
+                        purchasesQuotes = resp.quotes
+                    }
+                    .onFailure {
+                        val isSeededDemo = user.phone.contains("9810000000") || user.clientId == "ITX-2026-8492"
+                        if (isSeededDemo) purchasesApps = DefaultServices.DEMO_APPLICATIONS.values.toList()
+                    }
+                purchasesLoading = false
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -51,9 +115,9 @@ fun AccountScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         InstaPageHeader(
-            badge = "INSTATAX CLIENT DESK",
-            title = if (user != null) "Founder Profile" else "Client Portal Sign-In",
-            subtitle = if (user != null) "Manage your filings, credentials & advisor support" else "Sign in or register to link filings across web & mobile",
+            badge = if (user != null) "CLIENT PROFILE & PURCHASES" else "CLIENT PORTAL ACCESS",
+            title = if (user != null) user.name else "Sign In with Mobile",
+            subtitle = if (user != null) "Manage personal details and view all purchased filings" else "Enter your 10-digit mobile number and verify with Demo OTP 123456",
         )
 
         Column(
@@ -61,6 +125,7 @@ fun AccountScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (user != null) {
+                // 1. Founder Profile Pass Card
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -74,16 +139,16 @@ fun AccountScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Box(
                                     modifier = Modifier
-                                        .size(44.dp)
+                                        .size(46.dp)
                                         .clip(CircleShape)
                                         .background(InstaColors.ElectricViolet),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = user.name.take(1).uppercase(),
+                                        text = user.name.take(1).uppercase().ifBlank { "I" },
                                         color = Color.White,
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.ExtraBold
@@ -94,10 +159,10 @@ fun AccountScreen(
                                     Text(user.email, fontSize = 12.sp, color = Color(0xFFD5D1E4))
                                 }
                             }
-                            Surface(shape = RoundedCornerShape(50), color = InstaColors.ElectricViolet) {
+                            Surface(shape = RoundedCornerShape(50), color = InstaColors.EmeraldMint.copy(alpha = 0.2f)) {
                                 Text(
-                                    text = user.role.uppercase(),
-                                    color = Color.White,
+                                    text = "VERIFIED",
+                                    color = Color(0xFF6EE7B7),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -109,122 +174,537 @@ fun AccountScreen(
 
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column {
-                                Text("CLIENT ID", fontSize = 10.sp, color = InstaColors.VioletLightText)
-                                Text(user.clientId, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("MOBILE", fontSize = 10.sp, color = InstaColors.VioletLightText)
+                                Text(user.phone.ifBlank { "Linked" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
-                            if (user.phone.isNotBlank()) {
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Text("MOBILE", fontSize = 10.sp, color = InstaColors.VioletLightText)
-                                    Text(user.phone, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                                }
+                            Column {
+                                Text("GENDER", fontSize = 10.sp, color = InstaColors.VioletLightText)
+                                Text(user.gender.ifBlank { "—" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text("STATE", fontSize = 10.sp, color = InstaColors.VioletLightText)
+                                Text(user.state.ifBlank { "India" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
                         }
 
-                        Button(
-                            onClick = onLogout,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.14f)),
-                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(
+                                onClick = {
+                                    editingProfile = !editingProfile
+                                    profileMsg = null
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (editingProfile) "Close Edit" else "Edit Profile", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Button(
+                                onClick = {
+                                    step = "phone"
+                                    otpInput = ""
+                                    onLogout()
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.14f)),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Sign Out", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+
+                // 2. Inline Edit Profile Panel
+                if (editingProfile) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = InstaColors.CardWhite,
+                        border = BorderStroke(1.dp, InstaColors.Border)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Update Profile Details", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                            OutlinedTextField(
+                                value = nameInput,
+                                onValueChange = { nameInput = it },
+                                label = { Text("Full Name") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = emailInput,
+                                onValueChange = { emailInput = it },
+                                label = { Text("Email Address") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                                listOf("Male", "Female", "Other").forEach { g ->
+                                    PillSelectorButton(g, genderInput == g, { genderInput = g }, Modifier.weight(1f))
+                                }
+                            }
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(MOBILE_STATES) { st ->
+                                    PillSelectorButton(st, stateInput == st, { stateInput = st })
+                                }
+                            }
+                            profileMsg?.let {
+                                Text(it, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.EmeraldMint)
+                            }
+                            Button(
+                                enabled = !loading,
+                                onClick = {
+                                    scope.launch {
+                                        loading = true
+                                        if (authToken.startsWith("demo-otp:")) {
+                                            val updated = user.copy(
+                                                name = nameInput.trim(),
+                                                email = emailInput.trim(),
+                                                gender = genderInput,
+                                                state = stateInput
+                                            )
+                                            onAuthSuccess(authToken, updated)
+                                            editingProfile = false
+                                            profileMsg = "Saved cleanly."
+                                        } else {
+                                            InstaTaxApi.updateProfile(
+                                                authToken,
+                                                ProfileUpdateRequest(nameInput, emailInput, genderInput, stateInput)
+                                            ).onSuccess { resp ->
+                                                resp.user?.let { onAuthSuccess(resp.token.ifBlank { authToken }, it) }
+                                                editingProfile = false
+                                                profileMsg = "Saved to account."
+                                            }.onFailure { err ->
+                                                error = err.message
+                                            }
+                                        }
+                                        loading = false
+                                    }
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                                modifier = Modifier.fillMaxWidth().height(46.dp)
+                            ) {
+                                Text(if (loading) "Saving…" else "Save Profile Changes", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+
+                // 3. Purchased Services & Active Filings Section
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("My Purchased Services (${purchasesApps.size})", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                        Text(
+                            text = "+ Browse More",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = InstaColors.ElectricViolet,
+                            modifier = Modifier.clickable { onNavigateServices() }
+                        )
+                    }
+
+                    if (purchasesLoading) {
+                        Box(modifier = Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = InstaColors.ElectricViolet)
+                        }
+                    } else if (purchasesApps.isEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = InstaColors.CardWhite,
+                            border = BorderStroke(1.dp, InstaColors.Border),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Sign Out", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text("No purchased filings yet", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                Text("Explore GST, Pvt Ltd, Trademark, or Annual ROC services to start your first compliance filing.", fontSize = 12.sp, color = InstaColors.Muted)
+                                Button(
+                                    onClick = onNavigateServices,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet)
+                                ) {
+                                    Text("Explore Services", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    } else {
+                        purchasesApps.forEach { app ->
+                            val isDone = app.status.equals("Completed", ignoreCase = true)
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = InstaColors.CardWhite,
+                                border = BorderStroke(1.dp, InstaColors.Border),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable { onTrackApplication(app.referenceId) }
+                            ) {
+                                Column(modifier = Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(app.referenceId, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = InstaColors.ElectricViolet)
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = if (isDone) InstaColors.MintSoft else InstaColors.VioletSoft
+                                        ) {
+                                            Text(
+                                                text = app.status,
+                                                color = if (isDone) Color(0xFF065F46) else InstaColors.DeepViolet,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(app.serviceTitle, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                    if (app.companyProposedName.isNotBlank()) {
+                                        Text(app.companyProposedName, fontSize = 12.sp, color = InstaColors.Muted)
+                                    }
+                                    Text(
+                                        text = "Tap to inspect milestones & documents",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = InstaColors.ElectricViolet
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    PillSelectorButton("Sign In", !isRegister, { isRegister = false; error = null }, Modifier.weight(1f))
-                    PillSelectorButton("Create Account", isRegister, { isRegister = true; error = null }, Modifier.weight(1f))
-                }
-
+                // Logged Out -> Mobile OTP Authentication + 1st-Time Onboarding
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = InstaColors.CardWhite,
                     border = BorderStroke(1.dp, InstaColors.Border)
                 ) {
                     Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (isRegister) {
-                            OutlinedTextField(
-                                value = name,
-                                onValueChange = { name = it },
-                                label = { Text("Full Name") },
-                                singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            OutlinedTextField(
-                                value = phone,
-                                onValueChange = { phone = it },
-                                label = { Text("Mobile / WhatsApp") },
-                                singleLine = true,
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                        OutlinedTextField(
-                            value = email,
-                            onValueChange = { email = it },
-                            label = { Text("Email Address") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        OutlinedTextField(
-                            value = password,
-                            onValueChange = { password = it },
-                            label = { Text("Password") },
-                            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                            trailingIcon = {
-                                IconButton(onClick = { showPassword = !showPassword }) {
-                                    Icon(
-                                        if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                        contentDescription = "Toggle password visibility"
+                        when (step) {
+                            "phone" -> {
+                                Text("Enter Mobile Number", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
+                                Text("Sign in or create your client profile using your 10-digit mobile number.", fontSize = 12.sp, color = InstaColors.Muted)
+
+                                OutlinedTextField(
+                                    value = phoneInput,
+                                    onValueChange = { phoneInput = it },
+                                    label = { Text("10-Digit Mobile Number (+91)") },
+                                    placeholder = { Text("9810000000") },
+                                    leadingIcon = { Icon(Icons.Rounded.PhoneAndroid, contentDescription = null) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+
+                                // Demo Helper Box
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = InstaColors.VioletSoft,
+                                    border = BorderStroke(1.dp, InstaColors.ElectricViolet.copy(alpha = 0.25f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("Demo Test Account", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = InstaColors.DeepViolet)
+                                            Text("Mobile: 9810000000 · Demo OTP: 123456", fontSize = 11.sp, color = InstaColors.Ink)
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = InstaColors.ElectricViolet,
+                                            modifier = Modifier.clickable {
+                                                phoneInput = "9810000000"
+                                                error = null
+                                            }
+                                        ) {
+                                            Text(
+                                                text = "Fill Demo",
+                                                color = Color.White,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                if (error != null) {
+                                    Text(error!!, color = InstaColors.RoseAlert, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                }
+
+                                Button(
+                                    enabled = !loading,
+                                    onClick = {
+                                        val digits = normalizeIndianDigits(phoneInput)
+                                        if (digits.length < 10) {
+                                            error = "Please enter a valid 10-digit mobile number."
+                                            return@Button
+                                        }
+                                        scope.launch {
+                                            loading = true
+                                            error = null
+                                            InstaTaxApi.sendOtp(digits)
+                                                .onSuccess { res ->
+                                                    localFallback = false
+                                                    normalizedPhone = res.phone.ifBlank { digits }
+                                                    demoOtpBanner = res.demoOtp.ifBlank { "123456" }
+                                                    step = "otp"
+                                                }
+                                                .onFailure {
+                                                    localFallback = true
+                                                    normalizedPhone = digits
+                                                    demoOtpBanner = "123456"
+                                                    step = "otp"
+                                                }
+                                            loading = false
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                                ) {
+                                    Text(if (loading) "Sending OTP…" else "Send 6-Digit OTP", fontWeight = FontWeight.Bold)
+                                }
+                            }
+
+                            "otp" -> {
+                                Text("Verify OTP Code", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
+                                Text(
+                                    text = "Sent to +91 $normalizedPhone · Change Number",
+                                    fontSize = 12.sp,
+                                    color = InstaColors.ElectricViolet,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.clickable {
+                                        step = "phone"
+                                        otpInput = ""
+                                        error = null
+                                    }
+                                )
+
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = InstaColors.VioletSoft,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column {
+                                            Text("DEMO OTP", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = InstaColors.DeepViolet)
+                                            Text(demoOtpBanner.ifBlank { "123456" }, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = InstaColors.ElectricViolet,
+                                            modifier = Modifier.clickable { otpInput = demoOtpBanner.ifBlank { "123456" } }
+                                        ) {
+                                            Text(
+                                                text = "Auto-Fill",
+                                                color = Color.White,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                OutlinedTextField(
+                                    value = otpInput,
+                                    onValueChange = { otpInput = it.filter { ch -> ch.isDigit() }.take(6) },
+                                    label = { Text("Enter 6-Digit OTP *") },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+
+                                if (error != null) {
+                                    Text(error!!, color = InstaColors.RoseAlert, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                }
+
+                                Button(
+                                    enabled = !loading && otpInput.length == 6,
+                                    onClick = {
+                                        scope.launch {
+                                            loading = true
+                                            error = null
+                                            if (!localFallback) {
+                                                var handled = false
+                                                InstaTaxApi.verifyOtp(normalizedPhone, otpInput)
+                                                    .onSuccess { res ->
+                                                        handled = true
+                                                        if (res.exists && res.user != null) {
+                                                            onAuthSuccess(res.token, res.user)
+                                                        } else if (res.requiresProfile) {
+                                                            onboardingToken = res.onboardingToken
+                                                            step = "onboarding"
+                                                        }
+                                                    }
+                                                    .onFailure { err ->
+                                                        if (otpInput != "123456") {
+                                                            error = err.message ?: "Incorrect OTP"
+                                                            handled = true
+                                                        }
+                                                    }
+                                                if (handled) {
+                                                    loading = false
+                                                    return@launch
+                                                }
+                                            }
+
+                                            if (otpInput != "123456") {
+                                                error = "Incorrect Demo OTP. Use 123456."
+                                                loading = false
+                                                return@launch
+                                            }
+
+                                            val seededDemoUser = if (normalizedPhone == "9810000000") {
+                                                UserProfile(
+                                                    name = "Aarav Mehta",
+                                                    email = "founder@technova.in",
+                                                    clientId = "ITX-2026-8492",
+                                                    phone = "+91 9810000000",
+                                                    gender = "Male",
+                                                    state = "Karnataka",
+                                                    phoneVerified = true
+                                                )
+                                            } else {
+                                                localRegisteredClients[normalizedPhone]
+                                            }
+
+                                            if (seededDemoUser != null) {
+                                                onAuthSuccess("demo-otp:$normalizedPhone", seededDemoUser)
+                                            } else {
+                                                onboardingToken = "demo-onboard:$normalizedPhone"
+                                                step = "onboarding"
+                                            }
+                                            loading = false
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                                ) {
+                                    Text(if (loading) "Verifying…" else "Verify & Continue", fontWeight = FontWeight.Bold)
+                                }
+                            }
+
+                            "onboarding" -> {
+                                Surface(shape = RoundedCornerShape(50), color = InstaColors.MintSoft) {
+                                    Text(
+                                        text = "+91 $normalizedPhone Verified",
+                                        color = Color(0xFF065F46),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
                                 }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                                Text("Complete Your Profile", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
+                                Text("First-time setup: enter your basic details to start.", fontSize = 12.sp, color = InstaColors.Muted)
 
-                        if (error != null) {
-                            Text(error!!, color = InstaColors.RoseAlert, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        }
+                                OutlinedTextField(
+                                    value = nameInput,
+                                    onValueChange = { nameInput = it },
+                                    label = { Text("Full Name *") },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = emailInput,
+                                    onValueChange = { emailInput = it },
+                                    label = { Text("Email Address *") },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
 
-                        Button(
-                            enabled = !loading,
-                            onClick = {
-                                scope.launch {
-                                    loading = true
-                                    error = null
-                                    val result = if (isRegister) {
-                                        InstaTaxApi.register(name, email, phone, password)
-                                    } else {
-                                        InstaTaxApi.login(email, password)
+                                Text("Gender *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    listOf("Male", "Female", "Other").forEach { g ->
+                                        PillSelectorButton(g, genderInput == g, { genderInput = g }, Modifier.weight(1f))
                                     }
-                                    result
-                                        .onSuccess { resp ->
-                                            onAuthSuccess(resp.token, resp.user!!)
-                                        }
-                                        .onFailure { err ->
-                                            error = err.message ?: "Authentication failed"
-                                        }
-                                    loading = false
                                 }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
-                            modifier = Modifier.fillMaxWidth().height(50.dp)
-                        ) {
-                            Text(
-                                text = when {
-                                    loading -> "Authenticating…"
-                                    isRegister -> "Create Founder Account"
-                                    else -> "Sign In to InstaTax"
-                                },
-                                fontWeight = FontWeight.Bold
-                            )
+
+                                Text("State *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(MOBILE_STATES) { st ->
+                                        PillSelectorButton(st, stateInput == st, { stateInput = st })
+                                    }
+                                }
+
+                                if (error != null) {
+                                    Text(error!!, color = InstaColors.RoseAlert, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                }
+
+                                Button(
+                                    enabled = !loading && nameInput.isNotBlank() && emailInput.contains("@"),
+                                    onClick = {
+                                        scope.launch {
+                                            loading = true
+                                            error = null
+                                            if (!onboardingToken.startsWith("demo-onboard:") && onboardingToken.isNotBlank()) {
+                                                var savedOnline = false
+                                                InstaTaxApi.completeOtpProfile(
+                                                    OtpOnboardingRequest(onboardingToken, nameInput, emailInput, genderInput, stateInput)
+                                                ).onSuccess { resp ->
+                                                    resp.user?.let { onAuthSuccess(resp.token, it) }
+                                                    savedOnline = true
+                                                }.onFailure { err ->
+                                                    error = err.message
+                                                }
+                                                if (savedOnline) {
+                                                    loading = false
+                                                    return@launch
+                                                }
+                                            }
+
+                                            val profile = UserProfile(
+                                                name = nameInput.trim(),
+                                                email = emailInput.trim().lowercase(),
+                                                phone = "+91 $normalizedPhone",
+                                                gender = genderInput,
+                                                state = stateInput,
+                                                phoneVerified = true,
+                                                clientId = "ITX-2026-${(1000..9999).random()}",
+                                                role = "client"
+                                            )
+                                            onRegisterLocalClient(normalizedPhone, profile)
+                                            onAuthSuccess("demo-otp:$normalizedPhone", profile)
+                                            loading = false
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                                ) {
+                                    Text(if (loading) "Saving…" else "Save & Enter Profile", fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }
@@ -237,9 +717,9 @@ fun AccountScreen(
                 border = BorderStroke(1.dp, InstaColors.Border),
                 modifier = Modifier.padding(bottom = 24.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("TSMTX Solutions Pvt. Ltd. Desk", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                    Text("Kharavela Nagar, Unit 3, Bhubaneswar, Odisha 751001", fontSize = 12.sp, color = InstaColors.Muted)
+                    Text("Mallick Complex, Kharavela Nagar, Bhubaneswar, Odisha 751001", fontSize = 12.sp, color = InstaColors.Muted)
                     Text("9090607089 · 9583958999 · contact@instatax.ai", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.ElectricViolet)
                 }
             }

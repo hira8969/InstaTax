@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.instatax.mobile.data.ApplicationItem
+import ai.instatax.mobile.data.DefaultServices
 import ai.instatax.mobile.data.InstaTaxApi
 import ai.instatax.mobile.ui.*
 import kotlinx.coroutines.launch
@@ -30,18 +31,28 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var application by remember { mutableStateOf<ApplicationItem?>(null) }
+    var uploadedDocs by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var offlineSnapshot by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun fetchTrack(ref: String) {
-        if (ref.isBlank()) return
+        val cleanRef = ref.trim().uppercase()
+        if (cleanRef.isBlank()) return
         scope.launch {
             loading = true
             error = null
-            InstaTaxApi.trackApplication(ref.trim())
+            offlineSnapshot = false
+            InstaTaxApi.trackApplication(cleanRef)
                 .onSuccess { application = it }
                 .onFailure {
-                    application = null
-                    error = it.message ?: "Application not found"
+                    val demoMatch = DefaultServices.DEMO_APPLICATIONS[cleanRef]
+                    if (demoMatch != null) {
+                        application = demoMatch
+                        offlineSnapshot = true
+                    } else {
+                        application = null
+                        error = it.message ?: "Application not found"
+                    }
                 }
             loading = false
         }
@@ -260,6 +271,120 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                                 Text(m.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
                                 Text(m.description, fontSize = 12.sp, color = InstaColors.Muted, lineHeight = 16.sp)
                             }
+                        }
+                    }
+                }
+            }
+
+            if (app.documents.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "Document Vault",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InstaColors.Ink,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
+                    )
+                }
+                itemsIndexed(app.documents) { _, doc ->
+                    val docId = doc.docKey.ifBlank { doc.title }
+                    val isVerified = doc.status.equals("verified", ignoreCase = true) ||
+                        doc.status.equals("uploaded", ignoreCase = true) ||
+                        uploadedDocs.contains(docId)
+                    val statusBg = if (isVerified) InstaColors.MintSoft else Color(0xFFFEF3C7)
+                    val statusFg = if (isVerified) Color(0xFF065F46) else Color(0xFF92400E)
+
+                    Surface(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = InstaColors.CardWhite,
+                        border = BorderStroke(1.dp, InstaColors.Border)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (isVerified) InstaColors.MintSoft else InstaColors.VioletSoft),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (isVerified) Icons.Rounded.TaskAlt else Icons.Rounded.UploadFile,
+                                        contentDescription = null,
+                                        tint = if (isVerified) InstaColors.EmeraldMint else InstaColors.ElectricViolet,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(doc.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                    Surface(shape = RoundedCornerShape(6.dp), color = statusBg) {
+                                        Text(
+                                            text = if (uploadedDocs.contains(docId)) "SUBMITTED" else doc.status.replace('_', ' ').uppercase(),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = statusFg,
+                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            if (!isVerified) {
+                                TextButton(onClick = { uploadedDocs = uploadedDocs + docId }) {
+                                    Text("Attach KYC", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.ElectricViolet)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Surface(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = InstaColors.VioletSoft,
+                    border = BorderStroke(1.dp, InstaColors.ElectricViolet.copy(alpha = 0.25f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(InstaColors.ElectricViolet),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.SupportAgent, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "${app.coordinator.name} · ${app.coordinator.role}",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = InstaColors.Ink
+                            )
+                            Text(
+                                text = if (offlineSnapshot) "Offline tracker snapshot · Desk: +91 90906 07089"
+                                else "Assigned Filing Desk · +91 90906 07089",
+                                fontSize = 11.sp,
+                                color = InstaColors.Muted
+                            )
                         }
                     }
                 }

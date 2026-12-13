@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -18,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.instatax.mobile.data.DefaultServices
 import ai.instatax.mobile.ui.*
 import kotlin.math.ceil
 import kotlin.math.roundToLong
@@ -44,7 +46,7 @@ fun ToolsScreen(
     onToolChange: (Int) -> Unit = {},
     onRequestService: (String, String) -> Unit,
 ) {
-    val tabs = listOf("GST Calc", "Income Tax", "Stamp Duty", "GST Interest")
+    val tabs = listOf("GST Calc", "Income Tax", "TDS Calc", "Stamp Duty", "GST Interest", "Due Dates")
 
     Column(
         modifier = Modifier
@@ -76,8 +78,10 @@ fun ToolsScreen(
             when (selectedToolIndex) {
                 0 -> GstCalculatorCard { onRequestService("gst-registration", "GST Registration") }
                 1 -> IncomeTaxCalculatorCard { onRequestService("income-tax-return", "Income Tax Return (ITR)") }
-                2 -> StampDutyCalculatorCard { onRequestService("private-limited-company", "Private Limited Company") }
-                else -> GstInterestCalculatorCard { onRequestService("gst-return-filing", "GST Return Filing") }
+                2 -> TdsCalculatorCard { onRequestService("tds-return-filing", "TDS Return Filing") }
+                3 -> StampDutyCalculatorCard { onRequestService("private-limited-company", "Private Limited Company") }
+                4 -> GstInterestCalculatorCard { onRequestService("gst-return-filing", "GST Return Filing") }
+                else -> ComplianceCalendarCard { onRequestService("annual-roc-tax-compliance", "Annual ROC & Tax Compliance") }
             }
         }
     }
@@ -340,6 +344,134 @@ private fun GstInterestCalculatorCard(onAction: () -> Unit) {
             ctaText = "File Pending GSTR-3B With Expert",
             onAction = onAction
         )
+    }
+}
+
+private data class TdsSectionOption(val code: String, val label: String, val rate: Double)
+
+private val TDS_SECTIONS = listOf(
+    TdsSectionOption("194J", "194J · Professional / Technical (10%)", 0.10),
+    TdsSectionOption("194C", "194C · Contractor Co. / Firm (2%)", 0.02),
+    TdsSectionOption("194I", "194I(b) · Land / Building Rent (10%)", 0.10),
+    TdsSectionOption("194H", "194H · Commission / Brokerage (5%)", 0.05),
+)
+
+@Composable
+private fun TdsCalculatorCard(onRequestService: () -> Unit) {
+    var paymentStr by remember { mutableStateOf("75000") }
+    var selectedIdx by remember { mutableStateOf(0) }
+    val payment = paymentStr.toDoubleOrNull() ?: 0.0
+    val sec = TDS_SECTIONS[selectedIdx]
+    val tdsAmount = payment * sec.rate
+    val netPayable = (payment - tdsAmount).coerceAtLeast(0.0)
+
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = InstaColors.CardWhite,
+            border = BorderStroke(1.dp, InstaColors.Border),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Gross Payment / Invoice Amount (INR)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                OutlinedTextField(
+                    value = paymentStr,
+                    onValueChange = { if (it.length <= 12) paymentStr = it.filter { c -> c.isDigit() } },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text("Select TDS Section", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                TDS_SECTIONS.forEachIndexed { idx, opt ->
+                    val active = selectedIdx == idx
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (active) InstaColors.VioletSoft else InstaColors.CanvasBg,
+                        border = BorderStroke(1.dp, if (active) InstaColors.ElectricViolet else InstaColors.Border),
+                        onClick = { selectedIdx = idx },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = opt.label,
+                            fontSize = 12.sp,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            color = if (active) InstaColors.DeepViolet else InstaColors.Ink,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        SummaryDarkCard(
+            title = "TDS DEDUCTION SUMMARY · SEC ${sec.code}",
+            rows = listOf(
+                "Gross Invoice" to formatInr(payment),
+                "TDS Deducted (${(sec.rate * 100).toInt()}%)" to formatInr(tdsAmount),
+            ),
+            totalLabel = "Net Vendor Payable",
+            totalValue = formatInr(netPayable),
+            ctaText = "Request Quarterly TDS Return (24Q/26Q)",
+            onAction = onRequestService,
+        )
+    }
+}
+
+@Composable
+private fun ComplianceCalendarCard(onRequestService: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = InstaColors.CardWhite,
+            border = BorderStroke(1.dp, InstaColors.Border),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Statutory Due Dates (GST · TDS · MCA · ITR)",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = InstaColors.Ink
+                )
+                DefaultServices.COMPLIANCE_DATES.forEach { (dueDate, title, applicability) ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = InstaColors.CanvasBg,
+                        border = BorderStroke(1.dp, InstaColors.Border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(shape = RoundedCornerShape(10.dp), color = InstaColors.VioletSoft) {
+                                Text(
+                                    text = dueDate,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = InstaColors.ElectricViolet,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                Text(applicability, fontSize = 11.sp, color = InstaColors.Muted)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Button(
+            onClick = onRequestService,
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+            modifier = Modifier.fillMaxWidth().height(50.dp)
+        ) {
+            Text("Automate Annual ROC & Tax Filings", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
     }
 }
 

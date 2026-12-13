@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -198,12 +200,12 @@ fun PillSelectorButton(
 
 fun categoryVisuals(category: String): Pair<ImageVector, Color> = when {
     category.contains("Start", ignoreCase = true) -> Icons.Rounded.DomainAdd to InstaColors.ElectricViolet
-    category.contains("Tax", ignoreCase = true) -> Icons.Rounded.ReceiptLong to InstaColors.SkyBlue
+    category.contains("Tax", ignoreCase = true) -> Icons.AutoMirrored.Rounded.ReceiptLong to InstaColors.SkyBlue
     category.contains("IPR", ignoreCase = true) -> Icons.Rounded.VerifiedUser to Color(0xFF9333EA)
     category.contains("License", ignoreCase = true) -> Icons.Rounded.Badge to InstaColors.EmeraldMint
     category.contains("Account", ignoreCase = true) -> Icons.Rounded.Calculate to InstaColors.WarmAmber
     category.contains("Legal", ignoreCase = true) -> Icons.Rounded.Gavel to Color(0xFFE11D48)
-    category.contains("Growth", ignoreCase = true) -> Icons.Rounded.TrendingUp to Color(0xFF0D9488)
+    category.contains("Growth", ignoreCase = true) -> Icons.AutoMirrored.Rounded.TrendingUp to Color(0xFF0D9488)
     else -> Icons.Rounded.AccountBalance to InstaColors.ElectricViolet
 }
 

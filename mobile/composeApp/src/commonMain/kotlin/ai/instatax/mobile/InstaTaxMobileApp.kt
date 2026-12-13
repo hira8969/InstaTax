@@ -29,7 +29,7 @@ private val TABS = listOf(
     NavTab("Services", Icons.Rounded.GridView),
     NavTab("Tools", Icons.Rounded.Calculate),
     NavTab("Track", Icons.Rounded.TrackChanges),
-    NavTab("Account", Icons.Rounded.Person),
+    NavTab("Profile", Icons.Rounded.Person),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,6 +45,8 @@ fun InstaTaxMobileApp() {
         var selectedToolTab by remember { mutableStateOf(0) }
 
         var user by remember { mutableStateOf<UserProfile?>(null) }
+        var authToken by remember { mutableStateOf("") }
+        var localRegisteredClients by remember { mutableStateOf<Map<String, UserProfile>>(emptyMap()) }
         var trackRef by remember { mutableStateOf("ITX-2026-8492") }
 
         // Bottom Sheet states
@@ -150,8 +152,26 @@ fun InstaTaxMobileApp() {
                     3 -> TrackScreen(initialRef = trackRef)
                     4 -> AccountScreen(
                         user = user,
-                        onAuthSuccess = { _, u -> user = u },
-                        onLogout = { user = null }
+                        authToken = authToken,
+                        localRegisteredClients = localRegisteredClients,
+                        onRegisterLocalClient = { digits, profile ->
+                            localRegisteredClients = localRegisteredClients + (digits to profile)
+                        },
+                        onAuthSuccess = { token, u ->
+                            authToken = token
+                            user = u
+                        },
+                        onLogout = {
+                            authToken = ""
+                            user = null
+                        },
+                        onTrackApplication = { ref ->
+                            trackRef = ref
+                            currentTab = 3
+                        },
+                        onNavigateServices = {
+                            currentTab = 1
+                        }
                     )
                 }
             }
@@ -272,7 +292,8 @@ fun InstaTaxMobileApp() {
         quoteTarget?.let { (slug, title) ->
             var fullName by remember(user) { mutableStateOf(user?.name ?: "") }
             var phone by remember(user) { mutableStateOf(user?.phone ?: "") }
-            var cityState by remember { mutableStateOf("Bhubaneswar, Odisha") }
+            var email by remember(user) { mutableStateOf(user?.email ?: "") }
+            var cityState by remember(user) { mutableStateOf(user?.state?.takeIf { it.isNotBlank() } ?: "Bhubaneswar, Odisha") }
             var submitting by remember { mutableStateOf(false) }
             var errMsg by remember { mutableStateOf<String?>(null) }
             var result by remember { mutableStateOf<QuoteResult?>(null) }
@@ -329,6 +350,14 @@ fun InstaTaxMobileApp() {
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
+                            value = email,
+                            onValueChange = { email = it },
+                            label = { Text("Email Address") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
                             value = cityState,
                             onValueChange = { cityState = it },
                             label = { Text("City / State") },
@@ -352,6 +381,7 @@ fun InstaTaxMobileApp() {
                                             estimatedFeeDisplay = "Custom Quote",
                                             fullName = fullName,
                                             phone = phone,
+                                            email = email,
                                             cityState = cityState,
                                         )
                                     ).onSuccess {
