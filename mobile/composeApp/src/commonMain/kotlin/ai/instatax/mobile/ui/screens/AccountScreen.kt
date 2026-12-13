@@ -83,40 +83,43 @@ fun AccountScreen(
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    val pickAvatar = rememberAvatarPickerLauncher { base64 ->
-        avatarInput = base64
-        if (user != null) {
-            scope.launch {
-                loading = true
-                error = null
-                profileMsg = null
-                if (authToken.startsWith("demo-otp:")) {
-                    val updated = user.copy(avatarUrl = base64)
-                    val tail = user.phone.filter { it.isDigit() }.takeLast(10)
-                    if (tail.length == 10) onRegisterLocalClient(tail, updated)
-                    onAuthSuccess(authToken, updated)
-                    profileMsg = "Profile photo updated cleanly."
-                } else {
-                    InstaTaxApi.updateProfile(
-                        authToken,
-                        ProfileUpdateRequest(
-                            name = user.name,
-                            email = user.email,
-                            gender = user.gender,
-                            state = user.state,
-                            avatarUrl = base64,
-                        )
-                    ).onSuccess { resp ->
-                        resp.user?.let { onAuthSuccess(resp.token.ifBlank { authToken }, it) }
-                        profileMsg = "Profile photo synced cleanly."
-                    }.onFailure { err ->
-                        error = err.message ?: "Photo upload failed"
+    val pickAvatar = rememberAvatarPickerLauncher(
+        onImageSelected = { base64 ->
+            avatarInput = base64
+            if (user != null) {
+                scope.launch {
+                    loading = true
+                    error = null
+                    profileMsg = null
+                    if (authToken.startsWith("demo-otp:")) {
+                        val updated = user.copy(avatarUrl = base64)
+                        val tail = user.phone.filter { it.isDigit() }.takeLast(10)
+                        if (tail.length == 10) onRegisterLocalClient(tail, updated)
+                        onAuthSuccess(authToken, updated)
+                        profileMsg = "Profile photo updated cleanly."
+                    } else {
+                        InstaTaxApi.updateProfile(
+                            authToken,
+                            ProfileUpdateRequest(
+                                name = user.name,
+                                email = user.email,
+                                gender = user.gender,
+                                state = user.state,
+                                avatarUrl = base64,
+                            )
+                        ).onSuccess { resp ->
+                            resp.user?.let { onAuthSuccess(resp.token.ifBlank { authToken }, it) }
+                            profileMsg = "Profile photo synced cleanly."
+                        }.onFailure { err ->
+                            error = err.message ?: "Photo upload failed"
+                        }
                     }
+                    loading = false
                 }
-                loading = false
             }
-        }
-    }
+        },
+        onError = { msg -> error = msg }
+    )
 
     LaunchedEffect(user, authToken) {
         if (user != null) {
