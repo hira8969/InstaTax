@@ -308,68 +308,86 @@ fun ApplicationsScreen(
 
                     if (app.milestones.isNotEmpty()) {
                         item {
-                            SectionHeader(
-                                overline = "MILESTONES",
-                                title = "Filing Timeline",
-                                modifier = Modifier.padding(horizontal = InstaSpacing.md)
-                            )
-                        }
-                        itemsIndexed(app.milestones) { idx, m ->
-                            val done = m.status.equals("completed", ignoreCase = true)
-                            val active = m.status.equals("in_progress", ignoreCase = true) || m.status.equals("action_needed", ignoreCase = true)
-                            val nodeColor = when {
-                                done -> InstaColors.Success
-                                active -> InstaColors.SecondaryBlue
-                                else -> Color(0xFFCBD5E1)
-                            }
-                            Row(
+                            Surface(
                                 modifier = Modifier
                                     .padding(horizontal = InstaSpacing.md)
-                                    .fillMaxWidth()
-                                    .height(IntrinsicSize.Min),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    .fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = InstaColors.White,
+                                border = BorderStroke(1.dp, InstaColors.Border)
                             ) {
                                 Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.width(24.dp).fillMaxHeight()
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(nodeColor.copy(alpha = if (done || active) 0.18f else 0.30f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = when {
-                                                done -> Icons.Rounded.CheckCircle
-                                                active -> Icons.Rounded.Schedule
-                                                else -> Icons.Rounded.RadioButtonUnchecked
-                                            },
-                                            contentDescription = null,
-                                            tint = nodeColor,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                    if (idx < app.milestones.lastIndex) {
-                                        Box(
+                                    Text(
+                                        text = "Filing Timeline",
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InstaColors.PrimaryText,
+                                        modifier = Modifier.padding(bottom = 10.dp)
+                                    )
+                                    app.milestones.forEachIndexed { idx, m ->
+                                        val done = m.status.equals("completed", ignoreCase = true)
+                                        val active = m.status.equals("in_progress", ignoreCase = true) || m.status.equals("action_needed", ignoreCase = true)
+                                        val nodeColor = when {
+                                            done -> InstaColors.Success
+                                            active -> InstaColors.AccentOrange
+                                            else -> Color(0xFFCBD5E1)
+                                        }
+                                        Row(
                                             modifier = Modifier
-                                                .width(2.dp)
-                                                .weight(1f)
-                                                .padding(vertical = 3.dp)
-                                                .background(if (done) InstaColors.Success.copy(alpha = 0.5f) else InstaColors.Border)
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier.weight(1f).padding(bottom = 8.dp),
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = InstaColors.White,
-                                    border = BorderStroke(1.dp, if (active) InstaColors.SecondaryBlue else InstaColors.Border)
-                                ) {
-                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(m.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                                        Text(m.description, fontSize = 12.sp, color = InstaColors.SecondaryText, lineHeight = 16.sp)
+                                                .fillMaxWidth()
+                                                .height(IntrinsicSize.Min),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                modifier = Modifier.width(22.dp).fillMaxHeight()
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(20.dp)
+                                                        .clip(CircleShape)
+                                                        .background(nodeColor.copy(alpha = if (done || active) 0.18f else 0.25f)),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = when {
+                                                            done -> Icons.Rounded.CheckCircle
+                                                            active -> Icons.Rounded.Schedule
+                                                            else -> Icons.Rounded.RadioButtonUnchecked
+                                                        },
+                                                        contentDescription = null,
+                                                        tint = nodeColor,
+                                                        modifier = Modifier.size(15.dp)
+                                                    )
+                                                }
+                                                if (idx < app.milestones.lastIndex) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .width(2.dp)
+                                                            .weight(1f)
+                                                            .padding(vertical = 3.dp)
+                                                            .background(if (done) InstaColors.Success.copy(alpha = 0.45f) else InstaColors.Border)
+                                                    )
+                                                }
+                                            }
+                                            Column(modifier = Modifier.weight(1f).padding(bottom = if (idx < app.milestones.lastIndex) 14.dp else 0.dp)) {
+                                                Text(
+                                                    text = m.title,
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (done || active) InstaColors.PrimaryText else InstaColors.SecondaryText
+                                                )
+                                                Text(
+                                                    text = m.description,
+                                                    fontSize = 11.sp,
+                                                    color = InstaColors.SecondaryText,
+                                                    lineHeight = 16.sp
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }

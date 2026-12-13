@@ -183,154 +183,81 @@ fun AccountScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (user != null) {
-                // 1. Founder Profile Pass Card
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(InstaColors.DeepNight)
-                        .padding(18.dp)
+                // 1. Clean Compact Profile Summary Card (Screen 10 Style)
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = InstaColors.PrimaryNavy,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        val avatarBmp = remember(user.avatarUrl) { decodeAvatarImageBitmap(user.avatarUrl) }
+                        Box(
+                            modifier = Modifier
+                                .size(60.dp)
+                                .clickable { pickAvatar() },
+                            contentAlignment = Alignment.Center
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.weight(1f)
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(CircleShape)
+                                    .background(InstaColors.ElectricViolet),
+                                contentAlignment = Alignment.Center
                             ) {
-                                val avatarBmp = remember(user.avatarUrl) { decodeAvatarImageBitmap(user.avatarUrl) }
-                                Box(
-                                    modifier = Modifier
-                                        .size(60.dp)
-                                        .clickable { pickAvatar() },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(56.dp)
-                                            .clip(CircleShape)
-                                            .background(InstaColors.ElectricViolet),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        if (avatarBmp != null) {
-                                            Image(
-                                                bitmap = avatarBmp,
-                                                contentDescription = user.name,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier.fillMaxSize()
-                                            )
-                                        } else {
-                                            Text(
-                                                text = user.name.take(1).uppercase().ifBlank { "I" },
-                                                color = Color.White,
-                                                fontSize = 20.sp,
-                                                fontWeight = FontWeight.ExtraBold
-                                            )
-                                        }
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.BottomEnd)
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(InstaColors.DeepNight),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.PhotoCamera,
-                                            contentDescription = "Change Photo",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(13.dp)
-                                        )
-                                    }
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(user.name, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                                    Text(user.email, fontSize = 12.sp, color = Color(0xFFD5D1E4))
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = Color.White.copy(alpha = 0.14f),
-                                        modifier = Modifier
-                                            .padding(top = 2.dp)
-                                            .clip(RoundedCornerShape(50))
-                                            .clickable { pickAvatar() }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-                                            Text(
-                                                text = if (user.avatarUrl.isNotBlank()) "Change Photo" else "Upload Photo",
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.White
-                                            )
-                                        }
-                                    }
+                                if (avatarBmp != null) {
+                                    Image(
+                                        bitmap = avatarBmp,
+                                        contentDescription = user.name,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Text(
+                                        text = user.name.take(1).uppercase().ifBlank { "I" },
+                                        color = Color.White,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
                                 }
                             }
-                            Surface(shape = RoundedCornerShape(50), color = InstaColors.EmeraldMint.copy(alpha = 0.2f)) {
-                                Text(
-                                    text = "VERIFIED",
-                                    color = Color(0xFF6EE7B7),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(InstaColors.DeepNight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PhotoCamera,
+                                    contentDescription = "Change Photo",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(12.dp)
                                 )
                             }
                         }
-
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
-
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column {
-                                Text("MOBILE", fontSize = 10.sp, color = InstaColors.VioletLightText)
-                                Text(user.phone.ifBlank { "Linked" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            }
-                            Column {
-                                Text("GENDER", fontSize = 10.sp, color = InstaColors.VioletLightText)
-                                Text(user.gender.ifBlank { "—" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text("STATE", fontSize = 10.sp, color = InstaColors.VioletLightText)
-                                Text(user.state.ifBlank { "India" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(user.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(user.email, fontSize = 12.sp, color = Color(0xFFD5D1E4))
+                            Text(
+                                text = "${user.phone.ifBlank { "Linked" }} · ${user.state.ifBlank { "India" }}",
+                                fontSize = 11.sp,
+                                color = InstaColors.VioletLightText
+                            )
                         }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Button(
-                                onClick = {
-                                    editingProfile = !editingProfile
-                                    profileMsg = null
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (editingProfile) "Close Edit" else "Edit Profile", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Button(
-                                onClick = {
-                                    step = "phone"
-                                    otpInput = ""
-                                    onLogout()
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.14f)),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Sign Out", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            }
+                        IconButton(
+                            onClick = {
+                                editingProfile = !editingProfile
+                                profileMsg = null
+                            },
+                            colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.14f)),
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Icon(Icons.Rounded.Edit, contentDescription = "Edit Profile", tint = Color.White, modifier = Modifier.size(17.dp))
                         }
                     }
                 }
@@ -1068,19 +995,7 @@ fun AccountScreen(
                 }
             }
 
-            // Support Office Card
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = InstaColors.CardWhite,
-                border = BorderStroke(1.dp, InstaColors.Border),
-                modifier = Modifier.padding(bottom = 24.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("TSMTX Solutions Pvt. Ltd. Desk", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                    Text("Mallick Complex, Plot No. A/69, Kharavela Nagar, Bhubaneswar, Odisha 751001", fontSize = 12.sp, color = InstaColors.Muted)
-                    Text("9090607089 · 9583958999 · contact@instatax.ai", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.ElectricViolet)
-                }
-            }
+            Spacer(Modifier.height(16.dp))
         }
     }
 

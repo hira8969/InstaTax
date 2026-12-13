@@ -99,6 +99,7 @@ fun InstaPageHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
             .background(InstaColors.PrimaryNavy)
     ) {
         if (useHeroBg) {
@@ -237,12 +238,12 @@ fun PillSelectorButton(
     modifier: Modifier = Modifier,
 ) {
     val bgColor by animateColorAsState(
-        targetValue = if (selected) InstaColors.PrimaryNavy else InstaColors.White,
+        targetValue = if (selected) InstaColors.AccentOrange else InstaColors.White,
         animationSpec = tween(150),
         label = "pill_bg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) InstaColors.PrimaryNavy else InstaColors.Border,
+        targetValue = if (selected) InstaColors.AccentOrange else InstaColors.Border,
         animationSpec = tween(150),
         label = "pill_border"
     )
@@ -254,14 +255,14 @@ fun PillSelectorButton(
 
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(50),
         color = bgColor,
         border = BorderStroke(width = 1.dp, color = borderColor),
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -287,13 +288,13 @@ fun StatusPill(status: String, modifier: Modifier = Modifier) {
             InstaColors.ErrorSoft to InstaColors.Error
         else -> InstaColors.BlueSoft to InstaColors.PrimaryNavy
     }
-    Surface(shape = RoundedCornerShape(6.dp), color = bg, modifier = modifier) {
+    Surface(shape = RoundedCornerShape(50), color = bg, modifier = modifier) {
         Text(
             text = status.ifBlank { "In Progress" },
             color = fg,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
         )
     }
 }

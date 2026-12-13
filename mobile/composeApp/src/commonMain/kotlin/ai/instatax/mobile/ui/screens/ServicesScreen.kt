@@ -62,8 +62,8 @@ fun ServicesScreen(
     ) {
         InstaPageHeader(
             badge = "${filtered.size} SERVICES",
-            title = "All Services",
-            subtitle = "Business registration, GST, Income Tax, Trademark & Legal modules",
+            title = "Our Services",
+            subtitle = "Search business registration, GST, ITR & legal filings",
             useHeroBg = false,
             trailing = {
                 IconButton(
@@ -75,14 +75,14 @@ fun ServicesScreen(
             },
             bottomContent = {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = InstaColors.White,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     TextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Search Pvt Ltd, GST, ITR, Trademark, FSSAI...", fontSize = 13.sp, color = InstaColors.SecondaryText) },
+                        placeholder = { Text("Search services (e.g. GST, ITR, Company...)", fontSize = 13.sp, color = InstaColors.SecondaryText) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.PrimaryNavy, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
@@ -119,7 +119,7 @@ fun ServicesScreen(
 
         if (loading && services.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = InstaColors.PrimaryNavy)
+                CircularProgressIndicator(color = InstaColors.AccentOrange)
             }
         } else if (error != null && services.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(InstaSpacing.lg), contentAlignment = Alignment.Center) {
@@ -136,7 +136,7 @@ fun ServicesScreen(
                 EmptyStateCard(
                     icon = Icons.Rounded.SearchOff,
                     title = "No matching services",
-                    subtitle = "Try clearing your search or selecting the All category.",
+                    subtitle = "Try clearing your search or selecting All.",
                     ctaLabel = "Reset Filters",
                     onCta = {
                         query = ""
@@ -149,89 +149,58 @@ fun ServicesScreen(
                 contentPadding = PaddingValues(start = InstaSpacing.md, end = InstaSpacing.md, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                item {
-                    SectionHeader(
-                        overline = if (selectedCategory == "All") "CATALOG" else selectedCategory.uppercase(),
-                        title = "${filtered.size} Verified Services",
-                        actionLabel = if (query.isNotBlank() || selectedCategory != "All") "Reset" else null,
-                        onAction = {
-                            query = ""
-                            onSelectCategory("All")
-                        }
-                    )
-                }
                 items(filtered, key = { it.slug }) { svc ->
                     val (catIcon, catColor) = categoryVisuals(svc.category)
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .clickable { onSelectService(svc) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = InstaColors.White,
                         border = BorderStroke(1.dp, InstaColors.Border),
                     ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(catColor.copy(alpha = 0.12f)),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(catColor.copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(21.dp))
-                                }
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        text = svc.shortTitle.ifBlank { svc.title },
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = InstaColors.PrimaryText,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = svc.shortDescription,
-                                        fontSize = 12.sp,
-                                        color = InstaColors.SecondaryText,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                        lineHeight = 16.sp
-                                    )
-                                }
+                                Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(22.dp))
                             }
-                            HorizontalDivider(color = InstaColors.Border)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    if (svc.startingFeeDisplay.isNotBlank()) {
-                                        Text(
-                                            text = svc.startingFeeDisplay,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = InstaColors.PrimaryNavy
-                                        )
-                                    }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    text = svc.shortTitle.ifBlank { svc.title },
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = InstaColors.PrimaryText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = svc.shortDescription,
+                                    fontSize = 12.sp,
+                                    color = InstaColors.SecondaryText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (svc.timelineDisplay.isNotBlank()) {
+                                Surface(shape = RoundedCornerShape(50), color = InstaColors.NavySoft) {
                                     Text(
-                                        text = svc.timelineDisplay.ifBlank { "Online Process" },
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = InstaColors.Success
+                                        text = svc.timelineDisplay,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InstaColors.AccentOrange,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                                     )
                                 }
-                                Text(
-                                    text = "View Details",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = InstaColors.SecondaryBlue
-                                )
                             }
                         }
                     }
