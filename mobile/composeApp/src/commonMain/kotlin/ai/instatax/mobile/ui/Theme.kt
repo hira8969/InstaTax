@@ -49,17 +49,11 @@ object InstaColors {
 
     // Semantic Compatibility Aliases (Zero Breaking Churn Across Modules)
     val DeepNight = DeepNavy
-    val HeroMid = PrimaryNavy
-    val HeroGlow = PrimaryNavy
-    val CardDark = DeepNavy
     val ElectricViolet = AccentOrange
     val DeepViolet = SecondaryBlue
     val VioletSoft = NavySoft
     val VioletLightText = Color(0xFFC4B5FD)
     val EmeraldMint = Success
-    val WarmAmber = WarningAmber
-    val SkyBlue = SecondaryBlue
-    val SkySoft = BlueSoft
     val RoseAlert = Error
     val CanvasBg = Background
     val CardWhite = White
