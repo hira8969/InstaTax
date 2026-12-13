@@ -182,7 +182,7 @@ html {
 }
 
 .brand-logo-wrap:active {
-  transform: perspective(700px) rotateY(360deg) scale3d(1.06, 1.06, 1.06) !important;
+  transform: perspective(720px) rotateY(180deg) scale3d(1.1, 1.1, 1.1) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

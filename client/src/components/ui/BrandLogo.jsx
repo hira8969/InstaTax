@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 /**
- * Official InstaTax.ai logo with an expensive 3D Round-Spin + Zoom entrance on hover,
- * live cursor-tracking 3D holographic tilt while hovered, 3D extruded parallax echo,
- * and glossy prismatic sheen.
+ * Official InstaTax.ai logo with an interactive 180-degree 3D flip + zoom on hover.
+ * Uses true dual-sided 3D faces (`backface-visibility: hidden`) so at 180° the zoomed
+ * rear face displays cleanly with glowing 3D depth and is never mirrored.
  */
 export default function BrandLogo({
   variant = 'purple-on-light',
@@ -15,37 +15,18 @@ export default function BrandLogo({
   const isDarkBg = variant === 'white-on-dark' || variant === 'white-on-purple';
   const heightClass = size === 'sm' ? 'h-7' : 'h-8 sm:h-9';
   const wrapRef = useRef(null);
-  const spinTimerRef = useRef(null);
 
   const [hovered, setHovered] = useState(false);
-  const [spinning, setSpinning] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, dx: 2, dy: 2 });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [spot, setSpot] = useState({ x: 50, y: 50 });
-
-  useEffect(() => {
-    return () => {
-      if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
-    };
-  }, []);
-
-  const triggerSpin = () => {
-    if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
-    setSpinning(true);
-    spinTimerRef.current = window.setTimeout(() => {
-      setSpinning(false);
-    }, 760);
-  };
 
   const handleMouseEnter = () => {
     setHovered(true);
-    triggerSpin();
   };
 
   const handleMouseLeave = () => {
-    if (spinTimerRef.current) window.clearTimeout(spinTimerRef.current);
     setHovered(false);
-    setSpinning(false);
-    setTilt({ rx: 0, ry: 0, dx: 2, dy: 2 });
+    setTilt({ rx: 0, ry: 0 });
   };
 
   const handlePointerMove = (e) => {
@@ -56,30 +37,19 @@ export default function BrandLogo({
     const py = (e.clientY - rect.top) / rect.height;
     setSpot({ x: px * 100, y: py * 100 });
     setTilt({
-      rx: (0.5 - py) * 20,
-      ry: (px - 0.5) * 28,
-      dx: (px - 0.5) * -9,
-      dy: (py - 0.5) * -6,
+      rx: (0.5 - py) * 16,
+      ry: (px - 0.5) * 20,
     });
   };
 
   const handleClick = (e) => {
-    triggerSpin();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (onClick) onClick(e);
   };
 
   const stageTransform = hovered
-    ? spinning
-      ? 'perspective(700px) rotateY(360deg) rotateX(6deg) scale3d(1.22, 1.22, 1.22)'
-      : `perspective(700px) rotateY(${(360 + tilt.ry).toFixed(1)}deg) rotateX(${tilt.rx.toFixed(1)}deg) scale3d(1.18, 1.18, 1.18)`
+    ? `perspective(720px) rotateY(${(180 + tilt.ry).toFixed(1)}deg) rotateX(${tilt.rx.toFixed(1)}deg) scale3d(1.22, 1.22, 1.22)`
     : undefined;
-
-  const stageTransition = spinning
-    ? 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease'
-    : hovered
-      ? 'transform 160ms ease-out, filter 240ms ease'
-      : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease';
 
   return (
     <Link
@@ -92,48 +62,55 @@ export default function BrandLogo({
       aria-label="InstaTax.ai Home"
       style={{
         transform: stageTransform,
-        transition: stageTransition,
+        transition: hovered
+          ? 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease'
+          : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease',
         animation: hovered ? 'none' : undefined,
         zIndex: hovered ? 40 : undefined,
       }}
       className={`brand-logo-wrap ${hovered ? 'brand-logo-hovered' : ''} inline-flex items-center shrink-0 select-none rounded-xl px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#673EE4] ${className}`}
     >
-      {/* Interactive holographic cursor aura behind logo on hover */}
+      {/* Front Face (0 deg) */}
+      <span
+        style={{ backfaceVisibility: 'hidden', transform: 'translateZ(6px)' }}
+        className="relative inline-flex items-center"
+      >
+        <span
+          aria-hidden="true"
+          className="brand-logo-sheen-clip pointer-events-none absolute inset-0 rounded-xl overflow-hidden"
+        />
+        <img
+          src="/images/instatax-logo-purple.png"
+          alt="InstaTax.ai"
+          className={`${heightClass} w-auto object-contain ${isDarkBg ? 'brightness-0 invert' : ''}`}
+        />
+      </span>
+
+      {/* Rear Face (rotated 180 deg so text stays sharp & un-mirrored at 180 deg hover) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-2 rounded-2xl transition-opacity duration-300"
         style={{
-          opacity: hovered ? 1 : 0,
-          background: `radial-gradient(110px circle at ${spot.x}% ${spot.y}%, rgba(124, 92, 255, 0.36), rgba(34, 211, 238, 0.16) 52%, transparent 78%)`,
+          backfaceVisibility: 'hidden',
+          transform: 'rotateY(180deg) translateZ(10px)',
         }}
-      />
-
-      {/* Clipped inner sheen sweep so zoomed shadow/glow is never cut off */}
-      <span
-        aria-hidden="true"
-        className="brand-logo-sheen-clip pointer-events-none absolute inset-0 rounded-xl overflow-hidden"
-      />
-
-      {/* 3D Extruded Parallax Depth Echo Layer */}
-      <img
-        src="/images/instatax-logo-purple.png"
-        alt=""
-        aria-hidden="true"
-        style={{
-          transform: hovered
-            ? `translate3d(${tilt.dx.toFixed(1)}px, ${tilt.dy.toFixed(1)}px, -14px)`
-            : 'translate3d(2px, 2px, -10px)',
-        }}
-        className={`brand-logo-depth ${heightClass} w-auto object-contain pointer-events-none select-none`}
-      />
-
-      {/* Primary Foreground Logo Layer */}
-      <img
-        src="/images/instatax-logo-purple.png"
-        alt="InstaTax.ai"
-        style={{ transform: 'translateZ(18px)' }}
-        className={`relative z-10 ${heightClass} w-auto object-contain ${isDarkBg ? 'brightness-0 invert' : ''}`}
-      />
+        className={`absolute inset-0 inline-flex items-center justify-center rounded-xl px-2 py-1 overflow-hidden ${
+          isDarkBg
+            ? 'bg-[#221B42]/95 border border-[#8F6EF2]/60 shadow-lg'
+            : 'bg-gradient-to-r from-[#673EE4] to-[#4F2BC0] border border-[#8F6EF2]/50 shadow-lg'
+        }`}
+      >
+        <span
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(90px circle at ${(100 - spot.x).toFixed(0)}% ${spot.y.toFixed(0)}%, rgba(255,255,255,0.28), transparent 72%)`,
+          }}
+        />
+        <img
+          src="/images/instatax-logo-purple.png"
+          alt=""
+          className={`${heightClass} w-auto object-contain brightness-0 invert relative z-10`}
+        />
+      </span>
     </Link>
   );
 }
