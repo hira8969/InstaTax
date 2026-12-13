@@ -458,8 +458,9 @@ export default function SiteHeader() {
           {user ? (
             <div className="hidden sm:flex items-center gap-2">
               <Link
-                to="/dashboard"
+                to="/profile"
                 className="btn-tactile inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
+                title="View Profile & Purchased Services"
               >
                 <User className="w-4 h-4 text-[#673EE4]" />
                 <span>{user.name.split(' ')[0]}</span>
@@ -478,7 +479,7 @@ export default function SiteHeader() {
               to="/login"
               className="btn-tactile hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-white text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
             >
-              Login
+              Client OTP Login
             </Link>
           )}
 
@@ -683,6 +684,15 @@ export default function SiteHeader() {
           >
             Track Status &amp; Portal
           </Link>
+          {user && (
+            <Link
+              to="/profile"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-semibold text-[#673EE4] py-2 border-b border-[#EAE6F3]"
+            >
+              My Profile &amp; Purchases
+            </Link>
+          )}
           <Link
             to="/quote"
             onClick={() => setMobileOpen(false)}
@@ -695,11 +705,11 @@ export default function SiteHeader() {
             {user ? (
               <div className="flex items-center justify-between gap-2">
                 <Link
-                  to="/dashboard"
+                  to="/profile"
                   onClick={() => setMobileOpen(false)}
                   className="flex-1 py-2.5 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] text-sm font-semibold text-center"
                 >
-                  {user.name}
+                  {user.name} (Profile)
                 </Link>
                 <button
                   type="button"
@@ -718,7 +728,7 @@ export default function SiteHeader() {
                 onClick={() => setMobileOpen(false)}
                 className="w-full py-2.5 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] text-sm font-semibold text-center"
               >
-                Login / Register
+                Enter via Mobile OTP
               </Link>
             )}
           </div>

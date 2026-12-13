@@ -98,13 +98,22 @@ export default function DashboardPage() {
               className="hidden sm:block w-14 h-14 rounded-full object-cover border-2 border-[#673EE4] shrink-0"
             />
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl md:text-3xl font-bold text-white">
                   Track Your Application Status
                 </h1>
-                <span className="hidden sm:inline-flex px-3 py-0.5 rounded-full bg-[#673EE4]/25 border border-[#673EE4] text-[#EEE9FF] text-xs font-semibold">
-                  {user ? user.name : 'Client Portal'}
-                </span>
+                {user ? (
+                  <Link
+                    to="/profile"
+                    className="inline-flex px-3 py-1 rounded-full bg-[#673EE4]/35 hover:bg-[#673EE4] border border-[#673EE4] text-[#EEE9FF] text-xs font-semibold transition-colors"
+                  >
+                    {user.name} · View Profile &amp; Purchases
+                  </Link>
+                ) : (
+                  <span className="hidden sm:inline-flex px-3 py-0.5 rounded-full bg-[#673EE4]/25 border border-[#673EE4] text-[#EEE9FF] text-xs font-semibold">
+                    Client Portal
+                  </span>
+                )}
               </div>
               <p className="text-sm text-[#EEE9FF]/80 mt-1.5">
                 Real-time milestone progress, pending document uploads, and compliance filings in one view.

@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { useApp } from '../context/AppContext';
 import ServiceIcon from '../components/ui/ServiceIcon';
 import { serviceGroups } from '../data/serviceDirectory';
 import { filingBriefs } from '../data/filingBriefs';
@@ -34,6 +35,7 @@ export default function ServiceDetailPage() {
 
 function ServiceDetail({ slug }) {
   const navigate = useNavigate();
+  const { user } = useApp();
 
   const [service, setService] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,14 +43,25 @@ function ServiceDetail({ slug }) {
 
   // Quick estimate form
   const [estForm, setEstForm] = useState({
-    fullName: '',
+    fullName: user?.name || '',
     countryCode: '+91',
-    phone: '',
-    state: 'Maharashtra',
+    phone: (user?.phone || '').replace(/^\+91\s*/, ''),
+    state: user?.state || 'Maharashtra',
     directorsCount: '2 Directors',
   });
   const [estSubmitting, setEstSubmitting] = useState(false);
   const [estResult, setEstResult] = useState(null);
+
+  useEffect(() => {
+    if (user) {
+      setEstForm((f) => ({
+        ...f,
+        fullName: f.fullName || user.name || '',
+        phone: f.phone || (user.phone || '').replace(/^\+91\s*/, ''),
+        state: user.state || f.state,
+      }));
+    }
+  }, [user]);
 
   // Interactive document checklist state
   const { marked, toggle } = useFilingChecklist(slug);
@@ -94,8 +107,9 @@ function ServiceDetail({ slug }) {
       const res = await api.submitQuote({
         serviceSlug: service.slug,
         serviceTitle: service.shortTitle,
-        estimatedFeeDisplay: service.startingFeeDisplay,
+        estimatedFeeDisplay: service.startingFeeDisplay || 'Custom Quote',
         fullName: estForm.fullName,
+        email: user?.email || '',
         phone: `${estForm.countryCode} ${estForm.phone}`.trim(),
         cityState: estForm.state,
         directorsCount: estForm.directorsCount,
@@ -119,6 +133,7 @@ function ServiceDetail({ slug }) {
         serviceSlug: service.slug,
         packageName: pkg.name,
         applicantName: estForm.fullName.trim(),
+        applicantEmail: user?.email || '',
         applicantPhone: `${estForm.countryCode} ${estForm.phone}`.trim(),
         state: estForm.state,
         directorsCount: estForm.directorsCount,

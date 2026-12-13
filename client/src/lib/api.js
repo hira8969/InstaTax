@@ -69,11 +69,31 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }),
 
-  register: (payload) =>
-    request('/auth/register', {
+  sendOtp: (phone, countryCode = '+91') =>
+    request('/auth/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ phone, countryCode }),
+    }),
+
+  verifyOtp: (phone, otp) =>
+    request('/auth/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ phone, otp }),
+    }),
+
+  completeOtpProfile: (payload) =>
+    request('/auth/complete-otp-profile', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  updateProfile: (payload) =>
+    request('/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  getPurchases: () => request('/auth/purchases'),
 
   getMe: () => request('/auth/me'),
 

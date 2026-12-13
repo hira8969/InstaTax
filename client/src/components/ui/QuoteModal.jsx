@@ -6,7 +6,7 @@ import { useApp } from '../../context/AppContext';
 import { api } from '../../lib/api';
 
 export default function QuoteModal() {
-  const { quoteModalOpen, quotePreselect, closeQuoteModal, services, servicesStatus } = useApp();
+  const { user, quoteModalOpen, quotePreselect, closeQuoteModal, services, servicesStatus } = useApp();
   const [selectedSlug, setSelectedSlug] = useState('private-limited-company');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -20,9 +20,14 @@ export default function QuoteModal() {
       service.slug === quotePreselect || service.shortTitle === quotePreselect || service.title === quotePreselect
     );
     setSelectedSlug(match?.slug || services[0]?.slug || '');
+    if (user) {
+      setFullName((prev) => prev || user.name || '');
+      setPhone((prev) => prev || user.phone || '');
+      setEmail((prev) => prev || user.email || '');
+    }
     setResult(null);
     setError('');
-  }, [quotePreselect, quoteModalOpen, services]);
+  }, [quotePreselect, quoteModalOpen, services, user]);
 
   const currentOpt = services.find((service) => service.slug === selectedSlug);
 

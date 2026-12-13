@@ -18,6 +18,7 @@ const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const FilingPlannerPage = lazy(() => import('./pages/FilingPlannerPage'));
 const ComplianceCalendarPage = lazy(() => import('./pages/ComplianceCalendarPage'));
 const AdminPanelPage = lazy(() => import('./pages/AdminPanelPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const LocationPage = lazy(() => import('./pages/LocationPage'));
 const GuidesPage = lazy(() => import('./pages/GuidesPage'));
 const ConsultationPage = lazy(() => import('./pages/ConsultationPage'));
@@ -76,9 +77,10 @@ function AppShell() {
             <Route path="/pricing" element={<Navigate to="/quote" replace />} />
             <Route path="/quote" element={<QuotePage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/admin" element={<AdminPanelPage />} />
-            <Route path="/login" element={<AuthPage defaultMode="login" />} />
-            <Route path="/register" element={<AuthPage defaultMode="register" />} />
+            <Route path="/login" element={<AuthPage />} />
+            <Route path="/register" element={<AuthPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/privacy" element={<LegalPage docKey="privacy" />} />
             <Route path="/terms" element={<LegalPage docKey="terms" />} />
