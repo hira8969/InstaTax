@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -475,7 +476,7 @@ fun ApplicationsScreen(
                 if (filteredOrders.isEmpty() && quotes.isEmpty()) {
                     item {
                         EmptyStateCard(
-                            icon = Icons.Rounded.ReceiptLong,
+                            icon = Icons.AutoMirrored.Rounded.ReceiptLong,
                             title = if (authToken.isBlank()) "Sign in or search Reference ID" else "No orders found",
                             subtitle = "Start a service request or use Live Tracker with your Reference ID (e.g. ITX-2026-8492).",
                             ctaLabel = "Browse Services",

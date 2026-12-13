@@ -685,26 +685,35 @@ private fun SplashStage() {
             .fillMaxSize()
             .background(InstaColors.DeepNavy)
     ) {
-        Image(
-            painter = painterResource(Res.drawable.hero_tax_hologram),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.CenterEnd,
-            modifier = Modifier.fillMaxSize()
-        )
+        // Framed in natural 3:2 landscape ratio so the full laptop + TAX hologram graphic shows cleanly without harsh portrait cropping
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            InstaColors.DeepNavy.copy(alpha = 0.88f),
-                            InstaColors.PrimaryNavy.copy(alpha = 0.80f),
-                            InstaColors.DeepNavy.copy(alpha = 0.94f),
+                .fillMaxWidth()
+                .aspectRatio(1.45f)
+                .align(Alignment.Center)
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.hero_tax_hologram),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                InstaColors.DeepNavy,
+                                InstaColors.PrimaryNavy.copy(alpha = 0.68f),
+                                InstaColors.PrimaryNavy.copy(alpha = 0.72f),
+                                InstaColors.DeepNavy,
+                            )
                         )
                     )
-                )
-        )
+            )
+        }
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
@@ -715,7 +724,7 @@ private fun SplashStage() {
             InstaBrandLogo(onDarkBg = true, iconSize = 36.dp, wordmarkHeight = 32.dp)
             Text(
                 text = "Business Registration, Taxation,\nLegal & Compliance",
-                color = Color(0xFFD6E2F5),
+                color = Color(0xFFE0DCFA),
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
                 textAlign = TextAlign.Center
@@ -746,27 +755,35 @@ private fun WelcomeIntroStage(
             .fillMaxSize()
             .background(InstaColors.DeepNavy)
     ) {
-        // Exact original website background image (`hero_tax_hologram.jpg`) adapted for mobile viewport
-        Image(
-            painter = painterResource(Res.drawable.hero_tax_hologram),
-            contentDescription = "InstaTax.ai Workspace",
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.CenterEnd,
-            modifier = Modifier.fillMaxSize()
-        )
+        // Upper 3:2 visual band preserves the full website `hero_tax_hologram.jpg` subject and blends into DeepNavy below
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            InstaColors.DeepNavy.copy(alpha = 0.84f),
-                            InstaColors.PrimaryNavy.copy(alpha = 0.62f),
-                            InstaColors.DeepNavy.copy(alpha = 0.96f),
+                .fillMaxWidth()
+                .aspectRatio(1.38f)
+                .align(Alignment.TopCenter)
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.hero_tax_hologram),
+                contentDescription = "InstaTax.ai Workspace",
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                InstaColors.DeepNavy.copy(alpha = 0.80f),
+                                InstaColors.PrimaryNavy.copy(alpha = 0.42f),
+                                InstaColors.PrimaryNavy.copy(alpha = 0.56f),
+                                InstaColors.DeepNavy,
+                            )
                         )
                     )
-                )
-        )
+            )
+        }
 
         Column(
             modifier = Modifier

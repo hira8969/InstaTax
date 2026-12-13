@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -428,7 +428,7 @@ fun HomeScreen(
                         ) { onOpenSupportSection(1) }
                         HorizontalDivider(color = InstaColors.Border)
                         DashboardUtilityRow(
-                            icon = Icons.Rounded.HelpOutline,
+                            icon = Icons.AutoMirrored.Rounded.HelpOutline,
                             title = "Customer Support & Searchable FAQs",
                             subtitle = "Mon–Sat, 10 AM – 6 PM · 9090607089 · contact@instatax.ai",
                             ctaText = "Support",

@@ -54,8 +54,7 @@ fun InstaBrandLogo(
         animationSpec = tween(durationMillis = 620, easing = FastOutSlowInEasing),
         label = "brand_spin"
     )
-    val iconTint = if (onDarkBg) ColorFilter.tint(InstaColors.AccentOrange) else null
-    val wordTint = if (onDarkBg) ColorFilter.tint(Color.White) else ColorFilter.tint(InstaColors.PrimaryNavy)
+    val brandTint = if (onDarkBg) ColorFilter.tint(Color.White) else null
 
     Row(
         modifier = modifier
@@ -68,7 +67,7 @@ fun InstaBrandLogo(
         Image(
             painter = painterResource(Res.drawable.instatax_icon),
             contentDescription = null,
-            colorFilter = iconTint,
+            colorFilter = brandTint,
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .size(iconSize)
@@ -77,7 +76,7 @@ fun InstaBrandLogo(
         Image(
             painter = painterResource(Res.drawable.instatax_wordmark),
             contentDescription = "InstaTax.ai",
-            colorFilter = wordTint,
+            colorFilter = brandTint,
             contentScale = ContentScale.Fit,
             modifier = Modifier.height(wordmarkHeight)
         )
@@ -86,7 +85,7 @@ fun InstaBrandLogo(
 
 /**
  * Hero Header backed by the exact original website background image (`hero_tax_hologram.jpg`)
- * with high-contrast #061A38 -> #082653 FinTech gradient overlay so text & controls stay crisp.
+ * with high-contrast #171525 -> #0D0A1B Midnight Navy gradient overlay matching the website hero.
  */
 @Composable
 fun InstaPageHeader(
@@ -100,14 +99,14 @@ fun InstaPageHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(InstaColors.DeepNavy)
+            .background(InstaColors.PrimaryNavy)
     ) {
         if (useHeroBg) {
             Image(
                 painter = painterResource(Res.drawable.hero_tax_hologram),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alignment = Alignment.CenterEnd,
+                alignment = Alignment.Center,
                 modifier = Modifier.matchParentSize()
             )
             Box(
@@ -116,9 +115,9 @@ fun InstaPageHeader(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                InstaColors.DeepNavy.copy(alpha = 0.90f),
-                                InstaColors.PrimaryNavy.copy(alpha = 0.84f),
-                                InstaColors.DeepNavy.copy(alpha = 0.94f),
+                                InstaColors.DeepNavy.copy(alpha = 0.88f),
+                                InstaColors.PrimaryNavy.copy(alpha = 0.74f),
+                                InstaColors.DeepNavy.copy(alpha = 0.92f),
                             )
                         )
                     )

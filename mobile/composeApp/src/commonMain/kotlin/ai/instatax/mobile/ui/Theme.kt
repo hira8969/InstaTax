@@ -22,29 +22,29 @@ object InstaSpacing {
 }
 
 object InstaColors {
-    // Official Brand Palette (Phase 2)
-    val PrimaryNavy = Color(0xFF082653)
-    val DeepNavy = Color(0xFF061A38)
-    val AccentOrange = Color(0xFFFF7900)
-    val SecondaryBlue = Color(0xFF1769E8)
-    val Background = Color(0xFFF5F7FA)
+    // Official Website Brand Palette (client/src/index.css)
+    val PrimaryNavy = Color(0xFF171525)
+    val DeepNavy = Color(0xFF0D0A1B)
+    val AccentOrange = Color(0xFF673EE4) // Brand Electric Violet (kept property name for zero-break compatibility)
+    val SecondaryBlue = Color(0xFF4F2BC0) // Hover / Deep Violet
+    val Background = Color(0xFFF7F5FF)
     val White = Color(0xFFFFFFFF)
-    val PrimaryText = Color(0xFF17243A)
-    val SecondaryText = Color(0xFF667085)
+    val PrimaryText = Color(0xFF171525)
+    val SecondaryText = Color(0xFF5A566E)
 
     // Soft Brand Surfaces
-    val NavySoft = Color(0xFFEAF1FB)
-    val OrangeSoft = Color(0xFFFFF3E8)
-    val BlueSoft = Color(0xFFE8F1FD)
-    val SurfaceMuted = Color(0xFFEEF2F6)
-    val Border = Color(0xFFDDE3EC)
+    val NavySoft = Color(0xFFEEE9FF)
+    val OrangeSoft = Color(0xFFEEE9FF)
+    val BlueSoft = Color(0xFFF3EFFF)
+    val SurfaceMuted = Color(0xFFF1EEF9)
+    val Border = Color(0xFFEAE6F3)
 
     // Semantic Status
     val Success = Color(0xFF16A36A)
     val MintSoft = Color(0xFFDCFCE7)
     val WarningAmber = Color(0xFFD97706)
     val AmberSoft = Color(0xFFFEF3C7)
-    val Error = Color(0xFFDC3545)
+    val Error = Color(0xFFEF4444)
     val ErrorSoft = Color(0xFFFEE2E2)
 
     // Semantic Compatibility Aliases (Zero Breaking Churn Across Modules)
@@ -55,7 +55,7 @@ object InstaColors {
     val ElectricViolet = AccentOrange
     val DeepViolet = SecondaryBlue
     val VioletSoft = NavySoft
-    val VioletLightText = Color(0xFFC2D7F8)
+    val VioletLightText = Color(0xFFC4B5FD)
     val EmeraldMint = Success
     val WarmAmber = WarningAmber
     val SkyBlue = SecondaryBlue
