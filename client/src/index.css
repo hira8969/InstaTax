@@ -79,7 +79,7 @@ html {
 .masthead-utility .masthead-inner > div { gap: 24px; }
 .masthead-utility a, .masthead-utility span { gap: 6px; }
 .masthead-utility a:hover { color: #5933cd; }
-.masthead-main > a img { width: 158px; height: auto; }
+.masthead-main .brand-logo-stage img { width: auto; }
 @media (min-width: 1100px) {
   .masthead-main nav[aria-label="Main navigation"] { display: flex; }
   .masthead-main button[aria-label="Toggle mobile menu"] { display: none; }
@@ -87,7 +87,6 @@ html {
 }
 @media (max-width: 740px) {
   .masthead-main { height: 60px; gap: 8px; }
-  .masthead-main > a img { width: 124px; }
   .masthead-main > div.shrink-0 { gap: 6px; }
   .masthead-main button { font-size: 12px; }
   .masthead-utility .masthead-inner > div { gap: 12px; }
@@ -95,7 +94,6 @@ html {
 @media (max-width: 410px) {
   .masthead-utility .masthead-inner > span { display: none; }
   .masthead-utility .masthead-inner > div { width: 100%; justify-content: space-between; }
-  .masthead-main > a img { width: 108px; }
   .masthead-main button[aria-label="Search services"] { width: 30px; }
   .masthead-main button[aria-label="Toggle mobile menu"] { width: 32px; }
 }
