@@ -40,7 +40,6 @@ fun InstaTaxMobileApp() {
         var services by remember { mutableStateOf(DefaultServices.ITEMS) }
         var servicesLoading by remember { mutableStateOf(true) }
         var servicesError by remember { mutableStateOf<String?>(null) }
-        var backendConnected by remember { mutableStateOf(false) }
 
         var selectedCategory by remember { mutableStateOf("All") }
         var selectedToolTab by remember { mutableStateOf(0) }
@@ -58,7 +57,6 @@ fun InstaTaxMobileApp() {
             scope.launch {
                 servicesLoading = true
                 servicesError = null
-                InstaTaxApi.checkHealth().onSuccess { backendConnected = it.ok }
                 InstaTaxApi.getServices()
                     .onSuccess { remoteList ->
                         if (remoteList.isNotEmpty()) {
@@ -67,7 +65,6 @@ fun InstaTaxMobileApp() {
                             remoteList.forEach { mergedMap[it.slug] = it }
                             services = mergedMap.values.toList()
                         }
-                        backendConnected = true
                     }
                     .onFailure {
                         servicesError = it.message
@@ -124,8 +121,6 @@ fun InstaTaxMobileApp() {
                     0 -> HomeScreen(
                         user = user,
                         services = services,
-                        servicesLoading = servicesLoading,
-                        backendConnected = backendConnected,
                         onOpenService = { detailService = it },
                         onOpenQuickQuote = { slug, title -> quoteTarget = slug to title },
                         onNavigateTab = { currentTab = it },

@@ -47,8 +47,6 @@ private val PILLARS = listOf(
 fun HomeScreen(
     user: UserProfile?,
     services: List<ServiceItem>,
-    servicesLoading: Boolean,
-    backendConnected: Boolean,
     onOpenService: (ServiceItem) -> Unit,
     onOpenQuickQuote: (String, String) -> Unit,
     onNavigateTab: (Int) -> Unit,
@@ -79,7 +77,6 @@ fun HomeScreen(
                 badge = "LEGAL · TAX · COMPLIANCE",
                 title = if (user != null) "Namaste, ${user.name.substringBefore(' ')}" else "Simplify Business Legalities",
                 subtitle = "Incorporate companies, register trademarks, file GST & ROC returns, and track filings 100% online.",
-                trailing = { InstaTaxBrandPill(live = backendConnected) },
                 bottomContent = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -292,7 +289,7 @@ fun HomeScreen(
                 ) {
                     Text("Popular Compliance Filings", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
                     Text(
-                        text = if (servicesLoading) "Syncing…" else "View All →",
+                        text = "View All →",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = InstaColors.ElectricViolet,

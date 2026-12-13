@@ -61,35 +61,6 @@ fun InstaTaxChevronMark(
     }
 }
 
-@Composable
-fun InstaTaxBrandPill(
-    live: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.09f))
-            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(if (live) InstaColors.EmeraldMint else InstaColors.WarmAmber)
-        )
-        Text(
-            text = if (live) "API Live" else "Quick Mode",
-            color = Color.White,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
 /**
  * Shared dark indigo header band for consistent visual identity across all tabs.
  */
