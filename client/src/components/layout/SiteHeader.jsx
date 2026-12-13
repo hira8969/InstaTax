@@ -462,7 +462,15 @@ export default function SiteHeader() {
                 className="btn-tactile inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
                 title="View Profile & Purchased Services"
               >
-                <User className="w-4 h-4 text-[#673EE4]" />
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    className="w-5 h-5 rounded-full object-cover border border-[#673EE4]/40"
+                  />
+                ) : (
+                  <User className="w-4 h-4 text-[#673EE4]" />
+                )}
                 <span>{user.name.split(' ')[0]}</span>
               </Link>
               <button

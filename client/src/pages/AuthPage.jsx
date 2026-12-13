@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  Camera,
   CheckCircle2,
   FileCheck2,
   Headphones,
@@ -11,10 +12,13 @@ import {
   Phone,
   ShieldCheck,
   Smartphone,
+  Trash2,
+  Upload,
   User,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
+import { compressAvatarFile } from '../lib/avatarUpload';
 import { COUNTRY_CODES, INDIAN_STATES } from '../data/fullServiceCatalog';
 import BrandLogo from '../components/ui/BrandLogo';
 
@@ -45,6 +49,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState('');
   const [gender, setGender] = useState('Male');
   const [state, setState] = useState('Odisha');
+  const [avatarUrl, setAvatarUrl] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -179,6 +184,7 @@ export default function AuthPage() {
           email,
           gender,
           state,
+          avatarUrl,
         });
         loginSuccess(res.token, res.user);
         navigate('/', { replace: true });
@@ -197,6 +203,7 @@ export default function AuthPage() {
       phone: `${countryCode} ${targetPhone}`,
       gender,
       state,
+      avatarUrl,
       phoneVerified: true,
       clientId: `ITX-2026-${Math.floor(1000 + Math.random() * 8999)}`,
       role: 'client',
@@ -482,6 +489,56 @@ export default function AuthPage() {
                   <p className="text-sm text-[#5A566E] mt-1">
                     Looks like this is your first visit. Share your basic details to enter InstaTax.ai.
                   </p>
+                </div>
+
+                {/* Optional Profile Photo Upload */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-[#FAF9FF] border border-[#EAE6F3]">
+                  <div className="relative w-16 h-16 rounded-full bg-[#EEE9FF] border-2 border-[#673EE4]/30 flex items-center justify-center overflow-hidden shrink-0">
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt="Profile preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <Camera className="w-6 h-6 text-[#673EE4]" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-[#171525]">Profile Photo (Optional)</p>
+                    <p className="text-[11px] text-[#5A566E] mt-0.5">
+                      JPG, PNG or WebP · Displayed on your client profile pass
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D4CCE8] hover:border-[#673EE4] text-xs font-semibold text-[#171525] cursor-pointer transition-colors">
+                        <Upload className="w-3.5 h-3.5 text-[#673EE4]" />
+                        <span>{avatarUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              setError('');
+                              const compressed = await compressAvatarFile(file);
+                              setAvatarUrl(compressed);
+                            } catch (err) {
+                              setError(err.message || 'Could not process profile photo.');
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {avatarUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setAvatarUrl('')}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <div>

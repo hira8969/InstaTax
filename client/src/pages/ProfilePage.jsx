@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
+  Camera,
   CheckCircle2,
   ClipboardList,
   Edit3,
@@ -14,10 +15,13 @@ import {
   Phone,
   Save,
   ShieldCheck,
+  Trash2,
+  Upload,
   User,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
+import { compressAvatarFile } from '../lib/avatarUpload';
 import { INDIAN_STATES } from '../data/fullServiceCatalog';
 
 const STATUS_BADGES = {
@@ -44,6 +48,7 @@ export default function ProfilePage() {
     email: user?.email || '',
     gender: user?.gender || 'Male',
     state: user?.state || 'Odisha',
+    avatarUrl: user?.avatarUrl || '',
   });
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
@@ -59,6 +64,7 @@ export default function ProfilePage() {
       email: user.email || '',
       gender: user.gender || 'Male',
       state: user.state || 'Odisha',
+      avatarUrl: user.avatarUrl || '',
     });
 
     let active = true;
@@ -105,6 +111,7 @@ export default function ProfilePage() {
             email: res.user.email || '',
             gender: res.user.gender || 'Male',
             state: res.user.state || 'Odisha',
+            avatarUrl: res.user.avatarUrl || '',
           });
         }
       })
@@ -159,8 +166,12 @@ export default function ProfilePage() {
       <section className="bg-gradient-to-br from-[#110D22] via-[#1C153A] to-[#261B52] text-white border-b border-white/10">
         <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-10 md:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="flex items-start sm:items-center gap-5">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#673EE4] text-white font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-lg border border-white/20 shrink-0">
-              {initials}
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#673EE4] text-white font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-lg border border-white/20 shrink-0 overflow-hidden">
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
+              ) : (
+                initials
+              )}
             </div>
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -444,6 +455,57 @@ export default function ProfilePage() {
             )}
 
             <form onSubmit={handleSaveProfile} className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-[#FAF9FF] border border-[#EAE6F3]">
+                <div className="w-16 h-16 rounded-full bg-[#EEE9FF] border-2 border-[#673EE4]/30 flex items-center justify-center overflow-hidden shrink-0">
+                  {form.avatarUrl ? (
+                    <img src={form.avatarUrl} alt={form.name || 'Profile'} className="w-full h-full object-cover" />
+                  ) : (
+                    <Camera className="w-6 h-6 text-[#673EE4]" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-[#171525]">Profile Picture</p>
+                  <p className="text-[11px] text-[#5A566E] mt-0.5">
+                    {editing ? 'Upload or change your circular profile avatar.' : 'Click Edit Profile above to update your photo.'}
+                  </p>
+                  {editing && (
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D4CCE8] hover:border-[#673EE4] text-xs font-semibold text-[#171525] cursor-pointer">
+                        <Upload className="w-3.5 h-3.5 text-[#673EE4]" />
+                        <span>{form.avatarUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              setSaveErr('');
+                              const compressed = await compressAvatarFile(file);
+                              setForm((f) => ({ ...f, avatarUrl: compressed }));
+                            } catch (err) {
+                              setSaveErr(err.message || 'Could not process selected photo.');
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {form.avatarUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setForm((f) => ({ ...f, avatarUrl: '' }))}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-[#5A566E] mb-1">
                   Verified Mobile Number (Primary Login ID)
@@ -529,6 +591,7 @@ export default function ProfilePage() {
                         email: user.email || '',
                         gender: user.gender || 'Male',
                         state: user.state || 'Odisha',
+                        avatarUrl: user.avatarUrl || '',
                       });
                     }}
                     className="px-4 py-2.5 rounded-xl border border-[#EAE6F3] text-xs font-semibold text-[#5A566E] cursor-pointer"

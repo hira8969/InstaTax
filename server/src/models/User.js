@@ -17,6 +17,7 @@ const UserSchema = new mongoose.Schema(
     normalizedPhone: { type: String, default: '', index: true },
     gender: { type: String, enum: ['Male', 'Female', 'Other', ''], default: '' },
     state: { type: String, default: '' },
+    avatarUrl: { type: String, default: '' },
     phoneVerified: { type: Boolean, default: false },
     passwordHash: { type: String, default: '' },
     clientId: { type: String, required: true },

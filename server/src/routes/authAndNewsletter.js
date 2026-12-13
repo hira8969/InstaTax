@@ -26,9 +26,20 @@ function serializeUser(user) {
     phone: user.phone,
     gender: user.gender || '',
     state: user.state || '',
+    avatarUrl: user.avatarUrl || '',
     phoneVerified: !!user.phoneVerified,
     role: user.role || 'client',
   };
+}
+
+function sanitizeAvatar(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.length > 450_000) return '';
+  if (/^data:image\/(png|jpe?g|webp);base64,[a-z0-9+/=]+$/i.test(trimmed)) return trimmed;
+  if (/^https?:\/\/\S+$/i.test(trimmed)) return trimmed;
+  return '';
 }
 
 /**
@@ -192,7 +203,7 @@ router.post('/auth/verify-otp', async (req, res, next) => {
 // POST /api/auth/complete-otp-profile (First-time client onboarding)
 router.post('/auth/complete-otp-profile', async (req, res, next) => {
   try {
-    const { onboardingToken, name = '', email = '', gender = '', state = '' } = req.body;
+    const { onboardingToken, name = '', email = '', gender = '', state = '', avatarUrl = '' } = req.body;
     if (!onboardingToken) {
       return res.status(401).json({ error: 'OTP verification session missing. Please verify your number again.' });
     }
@@ -212,6 +223,7 @@ router.post('/auth/complete-otp-profile', async (req, res, next) => {
     const cleanEmail = String(email).trim().toLowerCase();
     const cleanGender = ['Male', 'Female', 'Other'].includes(gender) ? gender : 'Other';
     const cleanState = String(state).trim();
+    const cleanAvatar = sanitizeAvatar(avatarUrl);
 
     if (!cleanName || !cleanEmail.includes('@') || !cleanState) {
       return res.status(400).json({ error: 'Full name, valid email address, gender, and state are required.' });
@@ -232,6 +244,7 @@ router.post('/auth/complete-otp-profile', async (req, res, next) => {
       user.normalizedPhone = normalized;
       user.gender = cleanGender;
       user.state = cleanState;
+      if (cleanAvatar) user.avatarUrl = cleanAvatar;
       user.phoneVerified = true;
       await user.save();
     } else {
@@ -243,6 +256,7 @@ router.post('/auth/complete-otp-profile', async (req, res, next) => {
         normalizedPhone: normalized,
         gender: cleanGender,
         state: cleanState,
+        avatarUrl: cleanAvatar,
         phoneVerified: true,
         passwordHash: '',
         clientId,
@@ -266,7 +280,7 @@ router.patch('/auth/profile', requireAuth, async (req, res, next) => {
     const user = await User.findById(req.authPayload.id);
     if (!user) return res.status(404).json({ error: 'Account not found.' });
 
-    const { name, email, gender, state } = req.body;
+    const { name, email, gender, state, avatarUrl } = req.body;
     if (name && String(name).trim()) user.name = String(name).trim();
     if (email && String(email).includes('@')) {
       const nextEmail = String(email).trim().toLowerCase();
@@ -278,6 +292,7 @@ router.patch('/auth/profile', requireAuth, async (req, res, next) => {
     }
     if (['Male', 'Female', 'Other'].includes(gender)) user.gender = gender;
     if (state !== undefined) user.state = String(state).trim();
+    if (avatarUrl !== undefined) user.avatarUrl = sanitizeAvatar(avatarUrl);
 
     await user.save();
     const token = signToken(user);
