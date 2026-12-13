@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Verified
@@ -82,6 +83,13 @@ fun ServicesScreen(
                         onValueChange = { query = it },
                         placeholder = { Text("Search Pvt Ltd, GST, Trademark, FSSAI...", fontSize = 13.sp, color = InstaColors.Muted) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.ElectricViolet) },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = InstaColors.Muted, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        },
                         singleLine = true,
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.White,
@@ -126,6 +134,17 @@ fun ServicesScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item {
+                    SectionHeader(
+                        overline = if (selectedCategory == "All") "ALL MODULES" else selectedCategory.uppercase(),
+                        title = "${filtered.size} Filing Services Ready",
+                        actionLabel = if (query.isNotBlank() || selectedCategory != "All") "Reset Filters" else null,
+                        onAction = {
+                            query = ""
+                            onSelectCategory("All")
+                        }
+                    )
+                }
                 items(filtered, key = { it.slug }) { svc ->
                     val (catIcon, catColor) = categoryVisuals(svc.category)
                     Surface(
@@ -135,6 +154,7 @@ fun ServicesScreen(
                             .clickable { onSelectService(svc) },
                         shape = RoundedCornerShape(20.dp),
                         color = InstaColors.CardWhite,
+                        shadowElevation = 2.dp,
                         border = BorderStroke(1.dp, InstaColors.Border),
                     ) {
                         Column(

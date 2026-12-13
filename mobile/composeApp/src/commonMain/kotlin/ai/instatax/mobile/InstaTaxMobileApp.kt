@@ -1,5 +1,10 @@
 package ai.instatax.mobile
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -85,23 +91,39 @@ fun InstaTaxMobileApp() {
             bottomBar = {
                 Surface(
                     color = InstaColors.CardWhite,
-                    shadowElevation = 10.dp,
+                    shadowElevation = 14.dp,
                     border = BorderStroke(1.dp, InstaColors.Border),
                 ) {
                     NavigationBar(
                         containerColor = InstaColors.CardWhite,
                         tonalElevation = 0.dp,
+                        modifier = Modifier.navigationBarsPadding().height(68.dp)
                     ) {
                         TABS.forEachIndexed { index, tab ->
+                            val selected = currentTab == index
+                            val iconScale by animateFloatAsState(
+                                targetValue = if (selected) 1.14f else 1f,
+                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                                label = "nav_scale"
+                            )
                             NavigationBarItem(
-                                selected = currentTab == index,
+                                selected = selected,
                                 onClick = { currentTab = index },
-                                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                icon = {
+                                    Icon(
+                                        imageVector = tab.icon,
+                                        contentDescription = tab.label,
+                                        modifier = Modifier.graphicsLayer {
+                                            scaleX = iconScale
+                                            scaleY = iconScale
+                                        }
+                                    )
+                                },
                                 label = {
                                     Text(
                                         text = tab.label,
                                         fontSize = 11.sp,
-                                        fontWeight = if (currentTab == index) FontWeight.Bold else FontWeight.Medium,
+                                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                         maxLines = 1
                                     )
                                 },
@@ -119,60 +141,66 @@ fun InstaTaxMobileApp() {
             }
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize().padding(bottom = innerPadding.calculateBottomPadding())) {
-                when (currentTab) {
-                    0 -> HomeScreen(
-                        user = user,
-                        services = services,
-                        onOpenService = { detailService = it },
-                        onOpenQuickQuote = { slug, title -> quoteTarget = slug to title },
-                        onNavigateTab = { currentTab = it },
-                        onBrowseCategory = { cat ->
-                            selectedCategory = cat
-                            currentTab = 1
-                        },
-                        onOpenTool = { toolIdx ->
-                            selectedToolTab = toolIdx
-                            currentTab = 2
-                        }
-                    )
-                    1 -> ServicesScreen(
-                        services = services,
-                        loading = servicesLoading,
-                        error = servicesError,
-                        selectedCategory = selectedCategory,
-                        onSelectCategory = { selectedCategory = it },
-                        onRefresh = { refreshServices() },
-                        onSelectService = { detailService = it }
-                    )
-                    2 -> ToolsScreen(
-                        selectedToolIndex = selectedToolTab,
-                        onToolChange = { selectedToolTab = it },
-                        onRequestService = { slug, title -> quoteTarget = slug to title }
-                    )
-                    3 -> TrackScreen(initialRef = trackRef)
-                    4 -> AccountScreen(
-                        user = user,
-                        authToken = authToken,
-                        localRegisteredClients = localRegisteredClients,
-                        onRegisterLocalClient = { digits, profile ->
-                            localRegisteredClients = localRegisteredClients + (digits to profile)
-                        },
-                        onAuthSuccess = { token, u ->
-                            authToken = token
-                            user = u
-                        },
-                        onLogout = {
-                            authToken = ""
-                            user = null
-                        },
-                        onTrackApplication = { ref ->
-                            trackRef = ref
-                            currentTab = 3
-                        },
-                        onNavigateServices = {
-                            currentTab = 1
-                        }
-                    )
+                Crossfade(
+                    targetState = currentTab,
+                    animationSpec = tween(220),
+                    label = "tab_crossfade"
+                ) { tabIdx ->
+                    when (tabIdx) {
+                        0 -> HomeScreen(
+                            user = user,
+                            services = services,
+                            onOpenService = { detailService = it },
+                            onOpenQuickQuote = { slug, title -> quoteTarget = slug to title },
+                            onNavigateTab = { currentTab = it },
+                            onBrowseCategory = { cat ->
+                                selectedCategory = cat
+                                currentTab = 1
+                            },
+                            onOpenTool = { toolIdx ->
+                                selectedToolTab = toolIdx
+                                currentTab = 2
+                            }
+                        )
+                        1 -> ServicesScreen(
+                            services = services,
+                            loading = servicesLoading,
+                            error = servicesError,
+                            selectedCategory = selectedCategory,
+                            onSelectCategory = { selectedCategory = it },
+                            onRefresh = { refreshServices() },
+                            onSelectService = { detailService = it }
+                        )
+                        2 -> ToolsScreen(
+                            selectedToolIndex = selectedToolTab,
+                            onToolChange = { selectedToolTab = it },
+                            onRequestService = { slug, title -> quoteTarget = slug to title }
+                        )
+                        3 -> TrackScreen(initialRef = trackRef)
+                        4 -> AccountScreen(
+                            user = user,
+                            authToken = authToken,
+                            localRegisteredClients = localRegisteredClients,
+                            onRegisterLocalClient = { digits, profile ->
+                                localRegisteredClients = localRegisteredClients + (digits to profile)
+                            },
+                            onAuthSuccess = { token, u ->
+                                authToken = token
+                                user = u
+                            },
+                            onLogout = {
+                                authToken = ""
+                                user = null
+                            },
+                            onTrackApplication = { ref ->
+                                trackRef = ref
+                                currentTab = 3
+                            },
+                            onNavigateServices = {
+                                currentTab = 1
+                            }
+                        )
+                    }
                 }
             }
         }

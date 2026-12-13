@@ -1,7 +1,9 @@
 package ai.instatax.mobile.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -81,6 +83,32 @@ fun HomeScreen(
                 badge = "LEGAL · TAX · COMPLIANCE",
                 title = if (user != null) "Namaste, ${user.name.substringBefore(' ')}" else "Simplify Business Legalities",
                 subtitle = "Incorporate companies, register trademarks, file GST & ROC returns, and track filings 100% online.",
+                trailing = {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color.White.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(InstaColors.EmeraldMint)
+                            )
+                            Text(
+                                text = "CA Desk Live",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                },
                 bottomContent = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -116,12 +144,12 @@ fun HomeScreen(
 
         // 2. Startup Lifecycle Horizontal Strip (Start / Protect / Manage / Licenses)
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Explore by Lifecycle",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InstaColors.Ink,
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionHeader(
+                    overline = "LIFECYCLE",
+                    title = "Explore by Stage",
+                    actionLabel = "Directory",
+                    onAction = { onNavigateTab(1) },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 LazyRow(
@@ -131,28 +159,29 @@ fun HomeScreen(
                     items(PILLARS) { pillar ->
                         Surface(
                             modifier = Modifier
-                                .width(152.dp)
+                                .width(156.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .clickable { onBrowseCategory(pillar.categoryFilter) },
                             shape = RoundedCornerShape(18.dp),
                             color = InstaColors.CardWhite,
+                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, InstaColors.Border),
                         ) {
                             Column(
                                 modifier = Modifier.padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(11.dp))
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(pillar.color.copy(alpha = 0.12f)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(pillar.icon, contentDescription = null, tint = pillar.color, modifier = Modifier.size(20.dp))
+                                    Icon(pillar.icon, contentDescription = null, tint = pillar.color, modifier = Modifier.size(21.dp))
                                 }
-                                Column {
-                                    Text(pillar.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(pillar.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
                                     Text(pillar.subtitle, fontSize = 11.sp, color = InstaColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
@@ -165,26 +194,26 @@ fun HomeScreen(
         // 3. Quick Launch Calculators & Tools 2x2 Grid
         item {
             Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Quick Calculators & Desk",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InstaColors.Ink
+                SectionHeader(
+                    overline = "FOUNDER TOOLS",
+                    title = "Calculators & Desk",
+                    actionLabel = "All 6 Tools",
+                    onAction = { onNavigateTab(2) }
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     QuickActionTile("GST Calculator", "5% to 28% slabs", Icons.Rounded.Percent, InstaColors.ElectricViolet, Modifier.weight(1f)) {
                         onOpenTool(0)
                     }
-                    QuickActionTile("Stamp Duty", "State-wise ROC", Icons.Rounded.AccountBalance, InstaColors.EmeraldMint, Modifier.weight(1f)) {
+                    QuickActionTile("TDS Calculator", "194C / 194J / 194I", Icons.Rounded.Calculate, InstaColors.SkyBlue, Modifier.weight(1f)) {
                         onOpenTool(2)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    QuickActionTile("Income Tax", "FY 24-25 Regime", Icons.Rounded.Calculate, InstaColors.SkyBlue, Modifier.weight(1f)) {
-                        onOpenTool(1)
+                    QuickActionTile("Stamp Duty", "State-wise ROC", Icons.Rounded.AccountBalance, InstaColors.EmeraldMint, Modifier.weight(1f)) {
+                        onOpenTool(3)
                     }
-                    QuickActionTile("All Filings", "${services.size} modules", Icons.Rounded.GridView, InstaColors.WarmAmber, Modifier.weight(1f)) {
-                        onNavigateTab(1)
+                    QuickActionTile("Due Dates", "ROC & GST Calendar", Icons.Rounded.EventAvailable, InstaColors.WarmAmber, Modifier.weight(1f)) {
+                        onOpenTool(5)
                     }
                 }
             }
@@ -198,6 +227,7 @@ fun HomeScreen(
                     .padding(horizontal = 16.dp),
                 shape = RoundedCornerShape(22.dp),
                 color = InstaColors.CardWhite,
+                shadowElevation = 2.dp,
                 border = BorderStroke(1.dp, InstaColors.Border),
             ) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,8 +242,8 @@ fun HomeScreen(
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = InstaColors.ElectricViolet, modifier = Modifier.size(20.dp))
                         }
                         Column {
-                            Text("Smart Entity Finder", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = InstaColors.Ink)
-                            Text("Choose ownership & funding plans", fontSize = 11.sp, color = InstaColors.Muted)
+                            Text("Smart Entity Finder", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = InstaColors.Ink)
+                            Text("Toggle founders & funding to match your ideal structure", fontSize = 11.sp, color = InstaColors.Muted)
                         }
                     }
 
@@ -247,33 +277,38 @@ fun HomeScreen(
                         )
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Brush.horizontalGradient(listOf(InstaColors.DeepNight, InstaColors.HeroGlow)))
-                            .clickable { onOpenQuickQuote(recommendation.second, recommendation.first) }
-                            .padding(15.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                    AnimatedContent(targetState = recommendation, label = "entity_rec") { rec ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Brush.horizontalGradient(listOf(InstaColors.DeepNight, InstaColors.HeroGlow)))
+                                .clickable { onOpenQuickQuote(rec.second, rec.first) }
+                                .padding(15.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("RECOMMENDED STRUCTURE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = InstaColors.VioletLightText, letterSpacing = 0.6.sp)
-                                Text(recommendation.first, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                                Text(recommendation.third, fontSize = 11.sp, color = Color(0xFFD5D1E4), lineHeight = 15.sp)
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(InstaColors.ElectricViolet),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Icon(Icons.Rounded.ChevronRight, contentDescription = "Request Quote", tint = Color.White, modifier = Modifier.size(20.dp))
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("RECOMMENDED STRUCTURE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = InstaColors.VioletLightText, letterSpacing = 0.6.sp)
+                                    Text(rec.first, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                                    Text(rec.third, fontSize = 11.sp, color = Color(0xFFD5D1E4), lineHeight = 15.sp)
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = InstaColors.ElectricViolet,
+                                ) {
+                                    Text(
+                                        text = "Get Quote",
+                                        color = Color.White,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -283,23 +318,14 @@ fun HomeScreen(
 
         // 5. Horizontal Featured Services Carousel (Clean Scope & Timelines, Zero Clutter)
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Popular Compliance Filings", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                    Text(
-                        text = "View All",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = InstaColors.ElectricViolet,
-                        modifier = Modifier.clickable { onNavigateTab(1) }
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionHeader(
+                    overline = "POPULAR MODULES",
+                    title = "Compliance Filings",
+                    actionLabel = "View All (${services.size})",
+                    onAction = { onNavigateTab(1) },
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
 
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -309,11 +335,12 @@ fun HomeScreen(
                         val (catIcon, catColor) = categoryVisuals(svc.category)
                         Surface(
                             modifier = Modifier
-                                .width(248.dp)
+                                .width(250.dp)
                                 .clip(RoundedCornerShape(20.dp))
                                 .clickable { onOpenService(svc) },
                             shape = RoundedCornerShape(20.dp),
                             color = InstaColors.CardWhite,
+                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, InstaColors.Border),
                         ) {
                             Column(
@@ -393,11 +420,9 @@ fun HomeScreen(
         // 6. Founder Trust Metrics Strip
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Trusted Across India",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InstaColors.Ink,
+                SectionHeader(
+                    overline = "TRACK RECORD",
+                    title = "Trusted Across India",
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 LazyRow(
@@ -414,12 +439,20 @@ fun HomeScreen(
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = InstaColors.CardWhite,
+                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, InstaColors.Border),
-                            modifier = Modifier.width(138.dp)
+                            modifier = Modifier.width(142.dp)
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(stat, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = color)
-                                Text(label, fontSize = 11.sp, color = InstaColors.Muted, fontWeight = FontWeight.Medium)
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(28.dp)
+                                        .height(3.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(color)
+                                )
+                                Text(stat, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = color)
+                                Text(label, fontSize = 11.sp, color = InstaColors.Muted, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -477,11 +510,9 @@ fun HomeScreen(
         // 8. Founder Testimonials
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = "Founder Stories",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InstaColors.Ink,
+                SectionHeader(
+                    overline = "FOUNDER STORIES",
+                    title = "Verified Reviews",
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 LazyRow(
@@ -509,15 +540,24 @@ fun HomeScreen(
                         Surface(
                             shape = RoundedCornerShape(18.dp),
                             color = InstaColors.CardWhite,
+                            shadowElevation = 2.dp,
                             border = BorderStroke(1.dp, InstaColors.Border),
-                            modifier = Modifier.width(265.dp)
+                            modifier = Modifier.width(270.dp)
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    repeat(5) {
+                                        Icon(Icons.Rounded.Star, contentDescription = null, tint = InstaColors.WarmAmber, modifier = Modifier.size(14.dp))
+                                    }
+                                }
                                 Text("\"$quote\"", fontSize = 12.sp, color = InstaColors.Ink, lineHeight = 17.sp)
                                 HorizontalDivider(color = InstaColors.Border)
-                                Column {
-                                    Text(author, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                                    Text(company, fontSize = 11.sp, color = InstaColors.Muted)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                    Column {
+                                        Text(author, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                        Text(company, fontSize = 11.sp, color = InstaColors.Muted)
+                                    }
+                                    Icon(Icons.Rounded.Verified, contentDescription = null, tint = InstaColors.EmeraldMint, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -634,6 +674,7 @@ private fun QuickActionTile(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         color = InstaColors.CardWhite,
+        shadowElevation = 2.dp,
         border = BorderStroke(1.dp, InstaColors.Border),
     ) {
         Row(

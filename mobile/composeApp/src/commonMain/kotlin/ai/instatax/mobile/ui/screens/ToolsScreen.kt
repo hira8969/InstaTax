@@ -1,5 +1,7 @@
 package ai.instatax.mobile.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -154,6 +157,9 @@ private fun GstCalculatorCard(onAction: () -> Unit) {
             totalLabel = "Gross Invoice Value",
             totalValue = formatInr(gross),
             ctaText = "Request GST Registration / Filing Quote",
+            primaryShare = if (gross > 0) (net / gross).toFloat() else 0.85f,
+            primaryLegend = "Principal",
+            secondaryLegend = "GST Tax",
             onAction = onAction
         )
     }
@@ -198,6 +204,7 @@ private fun IncomeTaxCalculatorCard(onAction: () -> Unit) {
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = InstaColors.CardWhite,
+            shadowElevation = 2.dp,
             border = BorderStroke(1.dp, InstaColors.Border)
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -210,6 +217,16 @@ private fun IncomeTaxCalculatorCard(onAction: () -> Unit) {
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf("800000" to "8L", "1200000" to "12L", "1800000" to "18L", "2500000" to "25L").forEach { (valStr, lbl) ->
+                        PillSelectorButton(
+                            label = lbl,
+                            selected = incomeText == valStr,
+                            onClick = { incomeText = valStr },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     PillSelectorButton("Salaried (75K Ded.)", salaried, { salaried = true }, Modifier.weight(1f))
                     PillSelectorButton("Business / Freelance", !salaried, { salaried = false }, Modifier.weight(1f))
@@ -227,6 +244,9 @@ private fun IncomeTaxCalculatorCard(onAction: () -> Unit) {
             totalLabel = "Estimated Total Tax",
             totalValue = formatInr(total),
             ctaText = "Request CA ITR Filing Quote",
+            primaryShare = if (gross > 0) ((gross - total) / gross).toFloat() else 0.9f,
+            primaryLegend = "In-Hand Income",
+            secondaryLegend = "Total Tax",
             onAction = onAction
         )
     }
@@ -369,6 +389,7 @@ private fun TdsCalculatorCard(onRequestService: () -> Unit) {
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = InstaColors.CardWhite,
+            shadowElevation = 2.dp,
             border = BorderStroke(1.dp, InstaColors.Border),
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -381,6 +402,16 @@ private fun TdsCalculatorCard(onRequestService: () -> Unit) {
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf("25000" to "25K", "75000" to "75K", "200000" to "2L", "500000" to "5L").forEach { (valStr, lbl) ->
+                        PillSelectorButton(
+                            label = lbl,
+                            selected = paymentStr == valStr,
+                            onClick = { paymentStr = valStr },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
                 Text("Select TDS Section", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
                 TDS_SECTIONS.forEachIndexed { idx, opt ->
                     val active = selectedIdx == idx
@@ -412,6 +443,9 @@ private fun TdsCalculatorCard(onRequestService: () -> Unit) {
             totalLabel = "Net Vendor Payable",
             totalValue = formatInr(netPayable),
             ctaText = "Request Quarterly TDS Return (24Q/26Q)",
+            primaryShare = (1.0 - sec.rate).toFloat(),
+            primaryLegend = "Vendor Payout",
+            secondaryLegend = "TDS Held",
             onAction = onRequestService,
         )
     }
@@ -482,8 +516,16 @@ private fun SummaryDarkCard(
     totalLabel: String,
     totalValue: String,
     ctaText: String,
+    primaryShare: Float? = null,
+    primaryLegend: String = "",
+    secondaryLegend: String = "",
     onAction: () -> Unit,
 ) {
+    val animatedShare by animateFloatAsState(
+        targetValue = (primaryShare ?: 1f).coerceIn(0.05f, 0.98f),
+        animationSpec = tween(400),
+        label = "breakdown_bar"
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -494,6 +536,39 @@ private fun SummaryDarkCard(
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, color = InstaColors.VioletLightText, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+            if (primaryShare != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(InstaColors.ElectricViolet)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(animatedShare)
+                                .clip(RoundedCornerShape(50))
+                                .background(InstaColors.EmeraldMint)
+                        )
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(
+                            text = "$primaryLegend · ${(animatedShare * 100).toInt()}%",
+                            fontSize = 10.sp,
+                            color = Color(0xFF6EE7B7),
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "$secondaryLegend · ${100 - (animatedShare * 100).toInt()}%",
+                            fontSize = 10.sp,
+                            color = InstaColors.VioletLightText,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
             rows.forEach { (k, v) ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(k, color = Color(0xFFD5D1E4), fontSize = 12.sp, modifier = Modifier.weight(1f))

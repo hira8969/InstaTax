@@ -1,5 +1,11 @@
 package ai.instatax.mobile.ui.screens
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -34,6 +40,22 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
     var uploadedDocs by remember { mutableStateOf<Set<String>>(emptySet()) }
     var offlineSnapshot by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    val doneCount = application?.milestones?.count { it.status.equals("completed", ignoreCase = true) } ?: 0
+    val totalCount = application?.milestones?.size?.coerceAtLeast(1) ?: 1
+    val progressTarget = if (application != null) (doneCount.toFloat() / totalCount.toFloat()).coerceIn(0.08f, 1f) else 0f
+    val animatedProgress by animateFloatAsState(
+        targetValue = progressTarget,
+        animationSpec = tween(600),
+        label = "track_progress"
+    )
+    val pulseTransition = rememberInfiniteTransition(label = "stage_pulse")
+    val activePulse by pulseTransition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 0.72f,
+        animationSpec = infiniteRepeatable(animation = tween(900), repeatMode = RepeatMode.Reverse),
+        label = "pulse_alpha"
+    )
 
     fun fetchTrack(ref: String) {
         val cleanRef = ref.trim().uppercase()
@@ -160,16 +182,17 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
             }
         } else if (application != null) {
             val app = application!!
+
             item {
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(22.dp))
                         .background(Brush.horizontalGradient(listOf(InstaColors.DeepNight, InstaColors.HeroGlow)))
                         .padding(18.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,6 +213,34 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                         if (app.companyProposedName.isNotBlank()) {
                             Text(app.companyProposedName, color = Color(0xFFD5D1E4), fontSize = 13.sp)
                         }
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "$doneCount of $totalCount Stages Verified",
+                                    color = Color(0xFFCFCBE0),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = "${(progressTarget * 100).toInt()}%",
+                                    color = Color(0xFF34D399),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { animatedProgress },
+                                color = InstaColors.EmeraldMint,
+                                trackColor = Color.White.copy(alpha = 0.14f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(7.dp)
+                                    .clip(RoundedCornerShape(50))
+                            )
+                        }
                         HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Advisor: ${app.coordinator.name}", color = Color(0xFFCFCBE0), fontSize = 11.sp)
@@ -201,11 +252,9 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
 
             if (app.milestones.isNotEmpty()) {
                 item {
-                    Text(
-                        text = "Filing Timeline",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = InstaColors.Ink,
+                    SectionHeader(
+                        overline = "MILESTONES",
+                        title = "Filing Timeline",
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
@@ -227,13 +276,21 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.width(24.dp).fillMaxHeight()
+                            modifier = Modifier.width(26.dp).fillMaxHeight()
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(22.dp)
+                                    .size(24.dp)
                                     .clip(CircleShape)
-                                    .background(nodeColor.copy(alpha = if (done || active) 0.18f else 0.35f)),
+                                    .background(
+                                        nodeColor.copy(
+                                            alpha = when {
+                                                done -> 0.18f
+                                                active -> activePulse
+                                                else -> 0.35f
+                                            }
+                                        )
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -243,7 +300,7 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                                         else -> Icons.Rounded.RadioButtonUnchecked
                                     },
                                     contentDescription = null,
-                                    tint = nodeColor,
+                                    tint = if (active) Color.White else nodeColor,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -262,6 +319,7 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                             modifier = Modifier.weight(1f).padding(bottom = 10.dp),
                             shape = RoundedCornerShape(16.dp),
                             color = InstaColors.CardWhite,
+                            shadowElevation = if (active) 3.dp else 1.dp,
                             border = BorderStroke(
                                 1.dp,
                                 if (active) InstaColors.ElectricViolet.copy(alpha = 0.45f) else InstaColors.Border
