@@ -1,5 +1,6 @@
 package ai.instatax.mobile
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,10 +37,13 @@ private val TABS = listOf(
 fun InstaTaxMobileApp() {
     InstaTaxMobileTheme {
         var currentTab by remember { mutableStateOf(0) }
-        var services by remember { mutableStateOf<List<ServiceItem>>(emptyList()) }
+        var services by remember { mutableStateOf(DefaultServices.ITEMS) }
         var servicesLoading by remember { mutableStateOf(true) }
         var servicesError by remember { mutableStateOf<String?>(null) }
         var backendConnected by remember { mutableStateOf(false) }
+
+        var selectedCategory by remember { mutableStateOf("All") }
+        var selectedToolTab by remember { mutableStateOf(0) }
 
         var user by remember { mutableStateOf<UserProfile?>(null) }
         var trackRef by remember { mutableStateOf("ITX-2026-8492") }
@@ -55,12 +60,17 @@ fun InstaTaxMobileApp() {
                 servicesError = null
                 InstaTaxApi.checkHealth().onSuccess { backendConnected = it.ok }
                 InstaTaxApi.getServices()
-                    .onSuccess {
-                        services = it
+                    .onSuccess { remoteList ->
+                        if (remoteList.isNotEmpty()) {
+                            val mergedMap = LinkedHashMap<String, ServiceItem>()
+                            DefaultServices.ITEMS.forEach { mergedMap[it.slug] = it }
+                            remoteList.forEach { mergedMap[it.slug] = it }
+                            services = mergedMap.values.toList()
+                        }
                         backendConnected = true
                     }
                     .onFailure {
-                        servicesError = it.message ?: "Unable to connect to Render API"
+                        servicesError = it.message
                     }
                 servicesLoading = false
             }
@@ -72,27 +82,44 @@ fun InstaTaxMobileApp() {
 
         Scaffold(
             containerColor = InstaColors.CanvasBg,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                NavigationBar(containerColor = InstaColors.CardWhite, tonalElevation = 4.dp) {
-                    TABS.forEachIndexed { index, tab ->
-                        NavigationBarItem(
-                            selected = currentTab == index,
-                            onClick = { currentTab = index },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = InstaColors.ElectricViolet,
-                                selectedTextColor = InstaColors.ElectricViolet,
-                                indicatorColor = InstaColors.VioletSoft,
-                                unselectedIconColor = InstaColors.Muted,
-                                unselectedTextColor = InstaColors.Muted,
+                Surface(
+                    color = InstaColors.CardWhite,
+                    shadowElevation = 10.dp,
+                    border = BorderStroke(1.dp, InstaColors.Border),
+                ) {
+                    NavigationBar(
+                        containerColor = InstaColors.CardWhite,
+                        tonalElevation = 0.dp,
+                    ) {
+                        TABS.forEachIndexed { index, tab ->
+                            NavigationBarItem(
+                                selected = currentTab == index,
+                                onClick = { currentTab = index },
+                                icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                label = {
+                                    Text(
+                                        text = tab.label,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (currentTab == index) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = InstaColors.ElectricViolet,
+                                    selectedTextColor = InstaColors.ElectricViolet,
+                                    indicatorColor = InstaColors.VioletSoft,
+                                    unselectedIconColor = InstaColors.Muted,
+                                    unselectedTextColor = InstaColors.Muted,
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
         ) { innerPadding ->
-            Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            Box(modifier = Modifier.fillMaxSize().padding(bottom = innerPadding.calculateBottomPadding())) {
                 when (currentTab) {
                     0 -> HomeScreen(
                         user = user,
@@ -101,16 +128,28 @@ fun InstaTaxMobileApp() {
                         backendConnected = backendConnected,
                         onOpenService = { detailService = it },
                         onOpenQuickQuote = { slug, title -> quoteTarget = slug to title },
-                        onNavigateTab = { currentTab = it }
+                        onNavigateTab = { currentTab = it },
+                        onBrowseCategory = { cat ->
+                            selectedCategory = cat
+                            currentTab = 1
+                        },
+                        onOpenTool = { toolIdx ->
+                            selectedToolTab = toolIdx
+                            currentTab = 2
+                        }
                     )
                     1 -> ServicesScreen(
                         services = services,
                         loading = servicesLoading,
                         error = servicesError,
+                        selectedCategory = selectedCategory,
+                        onSelectCategory = { selectedCategory = it },
                         onRefresh = { refreshServices() },
                         onSelectService = { detailService = it }
                     )
                     2 -> ToolsScreen(
+                        selectedToolIndex = selectedToolTab,
+                        onToolChange = { selectedToolTab = it },
                         onRequestService = { slug, title -> quoteTarget = slug to title }
                     )
                     3 -> TrackScreen(initialRef = trackRef)
@@ -123,7 +162,7 @@ fun InstaTaxMobileApp() {
             }
         }
 
-        // Service Details Bottom Sheet
+        // Service Details Modal Sheet (Zero visible rupee clutter — Custom Itemized Scope)
         detailService?.let { svc ->
             ModalBottomSheet(
                 onDismissRequest = { detailService = null },
@@ -134,18 +173,36 @@ fun InstaTaxMobileApp() {
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Surface(shape = RoundedCornerShape(8.dp), color = InstaColors.VioletSoft) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(shape = RoundedCornerShape(8.dp), color = InstaColors.VioletSoft) {
+                            Text(
+                                text = svc.category.ifBlank { "Compliance" },
+                                color = InstaColors.ElectricViolet,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
                         Text(
-                            text = svc.category,
-                            color = InstaColors.ElectricViolet,
-                            fontSize = 11.sp,
+                            text = svc.timelineDisplay.ifBlank { "5–10 Days" },
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            color = InstaColors.EmeraldMint
                         )
                     }
-                    Text(svc.title.ifBlank { svc.shortTitle }, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
+
+                    Text(
+                        text = svc.title.ifBlank { svc.shortTitle },
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = InstaColors.Ink
+                    )
                     Text(
                         text = svc.fullDescription.ifBlank { svc.shortDescription },
                         fontSize = 13.sp,
@@ -153,34 +210,46 @@ fun InstaTaxMobileApp() {
                         lineHeight = 19.sp
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = InstaColors.CanvasBg,
+                        border = BorderStroke(1.dp, InstaColors.Border),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column {
-                            Text("Starting Fee", fontSize = 11.sp, color = InstaColors.Muted)
-                            Text(svc.startingFeeDisplay.ifBlank { "Custom" }, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.ElectricViolet)
-                        }
-                        Column {
-                            Text("Timeline", fontSize = 11.sp, color = InstaColors.Muted)
-                            Text(svc.timelineDisplay.ifBlank { "5–10 Days" }, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Filing Highlights", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                            listOf(
+                                "100% online document verification & e-filing",
+                                "Reviewed by qualified CA, CS, or legal experts",
+                                "Itemized custom quote & govt challans shared upfront",
+                            ).forEach { line ->
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = InstaColors.EmeraldMint, modifier = Modifier.size(16.dp))
+                                    Text(line, fontSize = 12.sp, color = InstaColors.Ink)
+                                }
+                            }
                         }
                     }
 
                     if (svc.packages.isNotEmpty()) {
-                        Text("Packages", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                        Text("Available Service Tiers", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
                         svc.packages.forEach { pkg ->
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = InstaColors.CanvasBg,
+                                color = if (pkg.popular) InstaColors.VioletSoft else InstaColors.CanvasBg,
+                                border = BorderStroke(1.dp, if (pkg.popular) InstaColors.ElectricViolet else InstaColors.Border),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
                                     modifier = Modifier.padding(12.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("${pkg.name} (${pkg.tierLabel})", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(pkg.feeDisplay, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.ElectricViolet)
+                                    Column {
+                                        Text(pkg.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                                        Text(pkg.tierLabel, fontSize = 11.sp, color = InstaColors.Muted)
+                                    }
+                                    Text("Request Quote", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.ElectricViolet)
                                 }
                             }
                         }
@@ -197,14 +266,14 @@ fun InstaTaxMobileApp() {
                         colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
                         modifier = Modifier.fillMaxWidth().height(50.dp)
                     ) {
-                        Text("Request Instant Quote", fontWeight = FontWeight.Bold)
+                        Text("Request Custom Quote & Checklist", fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(20.dp))
                 }
             }
         }
 
-        // Instant Quote Submission Bottom Sheet (Posts live to Render -> Admin Panel!)
+        // Instant Quote Submission Bottom Sheet
         quoteTarget?.let { (slug, title) ->
             var fullName by remember(user) { mutableStateOf(user?.name ?: "") }
             var phone by remember(user) { mutableStateOf(user?.phone ?: "") }
@@ -227,7 +296,7 @@ fun InstaTaxMobileApp() {
                         Surface(shape = RoundedCornerShape(14.dp), color = InstaColors.MintSoft, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("Quote Confirmed!", fontWeight = FontWeight.ExtraBold, color = Color(0xFF065F46))
-                                Text("Quote ID: ${result!!.referenceId}", fontSize = 13.sp, color = InstaColors.Ink)
+                                Text("Reference ID: ${result!!.referenceId}", fontSize = 13.sp, color = InstaColors.Ink)
                                 if (result!!.linkedApplicationRef.isNotBlank()) {
                                     Text("Tracking ID: ${result!!.linkedApplicationRef}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.ElectricViolet)
                                 }
@@ -253,13 +322,15 @@ fun InstaTaxMobileApp() {
                             onValueChange = { fullName = it },
                             label = { Text("Full Name *") },
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = phone,
                             onValueChange = { phone = it },
-                            label = { Text("Phone / WhatsApp *") },
+                            label = { Text("Mobile / WhatsApp *") },
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
@@ -267,6 +338,7 @@ fun InstaTaxMobileApp() {
                             onValueChange = { cityState = it },
                             label = { Text("City / State") },
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (errMsg != null) {
@@ -282,7 +354,7 @@ fun InstaTaxMobileApp() {
                                         QuoteSubmitRequest(
                                             serviceSlug = slug,
                                             serviceTitle = title,
-                                            estimatedFeeDisplay = "₹2,899*",
+                                            estimatedFeeDisplay = "Custom Quote",
                                             fullName = fullName,
                                             phone = phone,
                                             cityState = cityState,
@@ -299,7 +371,7 @@ fun InstaTaxMobileApp() {
                             colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
                             modifier = Modifier.fillMaxWidth().height(50.dp)
                         ) {
-                            Text(if (submitting) "Submitting..." else "Submit Quote Request", fontWeight = FontWeight.Bold)
+                            Text(if (submitting) "Submitting…" else "Request Custom Quote", fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(Modifier.height(20.dp))
@@ -308,4 +380,3 @@ fun InstaTaxMobileApp() {
         }
     }
 }
-

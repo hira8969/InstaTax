@@ -1,5 +1,6 @@
 package ai.instatax.mobile.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -10,28 +11,31 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.instatax.mobile.data.ServiceItem
-import ai.instatax.mobile.ui.InstaColors
+import ai.instatax.mobile.ui.*
 
 @Composable
 fun ServicesScreen(
     services: List<ServiceItem>,
     loading: Boolean,
     error: String?,
+    selectedCategory: String,
+    onSelectCategory: (String) -> Unit,
     onRefresh: () -> Unit,
     onSelectService: (ServiceItem) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("All") }
 
     val categories = remember(services) {
         listOf("All") + services.map { it.category }.filter { it.isNotBlank() }.distinct()
@@ -40,7 +44,7 @@ fun ServicesScreen(
     val filtered = remember(services, query, selectedCategory) {
         val q = query.trim().lowercase()
         services.filter { svc ->
-            val catOk = selectedCategory == "All" || svc.category == selectedCategory
+            val catOk = selectedCategory == "All" || svc.category.equals(selectedCategory, ignoreCase = true)
             val qOk = q.isEmpty() ||
                 svc.shortTitle.lowercase().contains(q) ||
                 svc.title.lowercase().contains(q) ||
@@ -55,108 +59,128 @@ fun ServicesScreen(
             .fillMaxSize()
             .background(InstaColors.CanvasBg)
     ) {
-        // Search Header
-        Surface(color = InstaColors.CardWhite, shadowElevation = 1.dp) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+        InstaPageHeader(
+            badge = "DIRECTORY · ${filtered.size} SERVICES",
+            title = "Compliance Directory",
+            subtitle = "Incorporation, GST, Trademark, Licenses & Secretarial Filings",
+            trailing = {
+                IconButton(
+                    onClick = onRefresh,
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.1f))
                 ) {
-                    Column {
-                        Text("Compliance Directory", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
-                        Text("${filtered.size} live filings synced with MongoDB", fontSize = 12.sp, color = InstaColors.Muted)
-                    }
-                    IconButton(onClick = onRefresh) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = InstaColors.ElectricViolet)
-                    }
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = Color.White)
                 }
-
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text("Search GST, Pvt Ltd, Trademark, ISO...", fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    singleLine = true,
+            },
+            bottomContent = {
+                Surface(
                     shape = RoundedCornerShape(14.dp),
+                    color = Color.White,
                     modifier = Modifier.fillMaxWidth()
-                )
-
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(categories) { cat ->
-                        FilterChip(
-                            selected = selectedCategory == cat,
-                            onClick = { selectedCategory = cat },
-                            label = { Text(cat, fontSize = 12.sp) }
-                        )
-                    }
+                ) {
+                    TextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text("Search Pvt Ltd, GST, Trademark, FSSAI...", fontSize = 13.sp, color = InstaColors.Muted) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.ElectricViolet) },
+                        singleLine = true,
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
+            }
+        )
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(categories) { cat ->
+                PillSelectorButton(
+                    label = cat,
+                    selected = selectedCategory.equals(cat, ignoreCase = true),
+                    onClick = { onSelectCategory(cat) }
+                )
             }
         }
 
         if (loading && services.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircularProgressIndicator(color = InstaColors.ElectricViolet)
-                    Text("Waking Render API & loading services...", fontSize = 12.sp, color = InstaColors.Muted)
-                }
+                CircularProgressIndicator(color = InstaColors.ElectricViolet)
             }
         } else if (error != null && services.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(error, color = InstaColors.RoseAlert, fontSize = 13.sp)
-                    Button(onClick = onRefresh) { Text("Retry") }
+                    Button(onClick = onRefresh, colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet)) {
+                        Text("Retry")
+                    }
                 }
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(filtered, key = { it.slug }) { svc ->
-                    Card(
+                    val (catIcon, catColor) = categoryVisuals(svc.category)
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
                             .clickable { onSelectService(svc) },
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = InstaColors.CardWhite),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        shape = RoundedCornerShape(20.dp),
+                        color = InstaColors.CardWhite,
+                        border = BorderStroke(1.dp, InstaColors.Border),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(catColor.copy(alpha = 0.12f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(16.dp))
+                                    }
+                                    Text(
+                                        text = svc.category.ifBlank { "Compliance" },
+                                        color = catColor,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
                                 Surface(shape = RoundedCornerShape(8.dp), color = InstaColors.VioletSoft) {
                                     Text(
-                                        text = svc.category.ifBlank { "Service" },
-                                        color = InstaColors.ElectricViolet,
+                                        text = svc.timelineDisplay.ifBlank { "5–10 Days" },
                                         fontSize = 10.sp,
+                                        color = InstaColors.DeepViolet,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
-                                Text(
-                                    text = svc.timelineDisplay.ifBlank { "5–10 Days" },
-                                    fontSize = 11.sp,
-                                    color = InstaColors.Muted,
-                                    fontWeight = FontWeight.SemiBold
-                                )
                             }
 
                             Text(
                                 text = svc.shortTitle.ifBlank { svc.title },
                                 fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = InstaColors.Ink
                             )
                             Text(
@@ -164,26 +188,32 @@ fun ServicesScreen(
                                 fontSize = 12.sp,
                                 color = InstaColors.Muted,
                                 maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                lineHeight = 17.sp
                             )
 
+                            HorizontalDivider(color = InstaColors.Border)
+
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "From ${svc.startingFeeDisplay.ifBlank { "Custom" }}",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = InstaColors.DeepNight
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(Icons.Rounded.Verified, contentDescription = null, tint = InstaColors.EmeraldMint, modifier = Modifier.size(14.dp))
+                                    Text(
+                                        text = "CA / CS Verified Scope",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = InstaColors.Muted
+                                    )
+                                }
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
                                     color = InstaColors.ElectricViolet
                                 ) {
                                     Text(
-                                        text = "Details & Quote",
+                                        text = "Scope & Quote",
                                         color = Color.White,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
@@ -198,4 +228,3 @@ fun ServicesScreen(
         }
     }
 }
-

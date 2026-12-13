@@ -1,7 +1,10 @@
 package ai.instatax.mobile.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -9,12 +12,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ai.instatax.mobile.ui.InstaColors
+import ai.instatax.mobile.ui.*
 import kotlin.math.ceil
 import kotlin.math.roundToLong
 
@@ -35,34 +39,46 @@ private val STATE_DUTIES = mapOf(
 )
 
 @Composable
-fun ToolsScreen(onRequestService: (String, String) -> Unit) {
-    var toolTab by remember { mutableStateOf(0) } // 0=GST, 1=Income Tax, 2=Stamp Duty
+fun ToolsScreen(
+    selectedToolIndex: Int = 0,
+    onToolChange: (Int) -> Unit = {},
+    onRequestService: (String, String) -> Unit,
+) {
+    val tabs = listOf("GST Calc", "Income Tax", "Stamp Duty", "GST Interest")
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(InstaColors.CanvasBg)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Business Calculators", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.Ink)
-        Text("Instant GST, Income Tax (FY 24-25), and State Stamp Duty estimates", fontSize = 12.sp, color = InstaColors.Muted)
+        InstaPageHeader(
+            badge = "FREE FOUNDER UTILITIES",
+            title = "Tax & ROC Calculators",
+            subtitle = "Compute GST billing slabs, FY 24–25 New Regime tax, Sec 50 interest, and state stamp duty instantly.",
+        )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("GST Calc", "Income Tax", "Stamp Duty").forEachIndexed { idx, label ->
-                FilterChip(
-                    selected = toolTab == idx,
-                    onClick = { toolTab = idx },
-                    label = { Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            itemsIndexed(tabs) { idx, label ->
+                PillSelectorButton(
+                    label = label,
+                    selected = selectedToolIndex == idx,
+                    onClick = { onToolChange(idx) }
                 )
             }
         }
 
-        when (toolTab) {
-            0 -> GstCalculatorCard { onRequestService("gst-registration", "GST Registration") }
-            1 -> IncomeTaxCalculatorCard { onRequestService("income-tax-return", "Income Tax Return (ITR)") }
-            else -> StampDutyCalculatorCard { onRequestService("private-limited-company", "Private Limited Company") }
+        Box(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 28.dp)) {
+            when (selectedToolIndex) {
+                0 -> GstCalculatorCard { onRequestService("gst-registration", "GST Registration") }
+                1 -> IncomeTaxCalculatorCard { onRequestService("income-tax-return", "Income Tax Return (ITR)") }
+                2 -> StampDutyCalculatorCard { onRequestService("private-limited-company", "Private Limited Company") }
+                else -> GstInterestCalculatorCard { onRequestService("gst-return-filing", "GST Return Filing") }
+            }
         }
     }
 }
@@ -78,44 +94,62 @@ private fun GstCalculatorCard(onAction: () -> Unit) {
     val gst = if (exclusive) raw * rate / 100.0 else raw - net
     val gross = if (exclusive) raw + gst else raw
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = InstaColors.CardWhite)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = InstaColors.CardWhite,
+            border = BorderStroke(1.dp, InstaColors.Border)
+        ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text("Amount (INR)") },
+                    label = { Text("Invoice Amount (INR)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("GST Slab", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(5, 12, 18, 28).forEach { slab ->
-                        FilterChip(
-                            selected = rate == slab,
-                            onClick = { rate = slab },
-                            label = { Text("$slab%") }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf("10000" to "10K", "50000" to "50K", "100000" to "1L", "500000" to "5L").forEach { (valStr, lbl) ->
+                        PillSelectorButton(
+                            label = lbl,
+                            selected = amountText == valStr,
+                            onClick = { amountText = valStr },
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = exclusive, onClick = { exclusive = true }, label = { Text("Exclusive (+GST)") })
-                    FilterChip(selected = !exclusive, onClick = { exclusive = false }, label = { Text("Inclusive") })
+
+                Text("GST Rate Slab", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(5, 12, 18, 28).forEach { slab ->
+                        PillSelectorButton(
+                            label = "$slab%",
+                            selected = rate == slab,
+                            onClick = { rate = slab },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    PillSelectorButton("Exclusive (+GST)", exclusive, { exclusive = true }, Modifier.weight(1f))
+                    PillSelectorButton("Inclusive", !exclusive, { exclusive = false }, Modifier.weight(1f))
                 }
             }
         }
 
         SummaryDarkCard(
-            title = "GST Breakdown ($rate%)",
+            title = "GST BREAKDOWN ($rate%)",
             rows = listOf(
-                "Taxable Value" to formatInr(net),
+                "Net Taxable Amount" to formatInr(net),
                 "CGST (${rate / 2.0}%)" to formatInr(gst / 2.0),
                 "SGST (${rate / 2.0}%)" to formatInr(gst / 2.0),
             ),
-            totalLabel = "Total Invoice",
+            totalLabel = "Gross Invoice Value",
             totalValue = formatInr(gross),
-            ctaText = "Book GST Registration / Filing",
+            ctaText = "Request GST Registration / Filing Quote",
             onAction = onAction
         )
     }
@@ -156,8 +190,12 @@ private fun IncomeTaxCalculatorCard(onAction: () -> Unit) {
     val cess = baseTax * 0.04
     val total = baseTax + cess
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = InstaColors.CardWhite)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = InstaColors.CardWhite,
+            border = BorderStroke(1.dp, InstaColors.Border)
+        ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = incomeText,
@@ -165,25 +203,26 @@ private fun IncomeTaxCalculatorCard(onAction: () -> Unit) {
                     label = { Text("Gross Annual Income (INR)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = salaried, onClick = { salaried = true }, label = { Text("Salaried (₹75k Ded.)") })
-                    FilterChip(selected = !salaried, onClick = { salaried = false }, label = { Text("Business / Freelance") })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    PillSelectorButton("Salaried (75K Ded.)", salaried, { salaried = true }, Modifier.weight(1f))
+                    PillSelectorButton("Business / Freelance", !salaried, { salaried = false }, Modifier.weight(1f))
                 }
             }
         }
 
         SummaryDarkCard(
-            title = "New Regime Tax (FY 2024–25)",
+            title = "NEW REGIME ESTIMATE (FY 2024–25)",
             rows = listOf(
                 "Standard Deduction" to formatInr(stdDed),
-                "Taxable Income" to formatInr(taxable),
+                "Net Taxable Income" to formatInr(taxable),
                 "Slab Tax + 4% Cess" to "${formatInr(baseTax)} + ${formatInr(cess)}"
             ),
-            totalLabel = "Estimated Tax",
+            totalLabel = "Estimated Total Tax",
             totalValue = formatInr(total),
-            ctaText = "File ITR with Qualified CA",
+            ctaText = "Request CA ITR Filing Quote",
             onAction = onAction
         )
     }
@@ -200,51 +239,105 @@ private fun StampDutyCalculatorCard(onAction: () -> Unit) {
     val stampDuty = cfg.moa + cfg.aoaBase + cfg.spice + extraLakhs * cfg.perLakh
     val dscCost = directors * 1500
     val statutoryRunPan = 1131
-    val profFee = 2899
-    val total = stampDuty + dscCost + statutoryRunPan + profFee
+    val statutoryTotal = stampDuty + dscCost + statutoryRunPan
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = InstaColors.CardWhite)) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Select State", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = InstaColors.CardWhite,
+            border = BorderStroke(1.dp, InstaColors.Border)
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Select State of Registration", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     STATE_DUTIES.keys.take(3).forEach { st ->
-                        FilterChip(selected = selectedState == st, onClick = { selectedState = st }, label = { Text(st, fontSize = 11.sp) })
+                        PillSelectorButton(st, selectedState == st, { selectedState = st }, Modifier.weight(1f))
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     STATE_DUTIES.keys.drop(3).forEach { st ->
-                        FilterChip(selected = selectedState == st, onClick = { selectedState = st }, label = { Text(st, fontSize = 11.sp) })
+                        PillSelectorButton(st, selectedState == st, { selectedState = st }, Modifier.weight(1f))
                     }
                 }
 
-                Text("Directors (DSC Tokens)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Directors (Class-3 DSC Tokens)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(2, 3, 4).forEach { d ->
-                        FilterChip(selected = directors == d, onClick = { directors = d }, label = { Text("$d Directors") })
+                        PillSelectorButton("$d Directors", directors == d, { directors = d }, Modifier.weight(1f))
                     }
                 }
 
-                Text("Authorized Capital", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(100_000 to "₹1L", 500_000 to "₹5L", 1_000_000 to "₹10L").forEach { (amt, lbl) ->
-                        FilterChip(selected = capital == amt, onClick = { capital = amt }, label = { Text(lbl) })
+                Text("Authorized Share Capital", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(100_000 to "1 Lakh", 500_000 to "5 Lakhs", 1_000_000 to "10 Lakhs").forEach { (amt, lbl) ->
+                        PillSelectorButton(lbl, capital == amt, { capital = amt }, Modifier.weight(1f))
                     }
                 }
             }
         }
 
         SummaryDarkCard(
-            title = "Pvt Ltd Cost ($selectedState)",
+            title = "STATUTORY GOVT COST ($selectedState)",
             rows = listOf(
-                "State Stamp Duty" to formatInr(stampDuty.toDouble()),
-                "${directors}x Class-3 DSC" to formatInr(dscCost.toDouble()),
-                "PAN / TAN / RUN" to formatInr(statutoryRunPan.toDouble()),
-                "InstaTax Facilitation" to formatInr(profFee.toDouble()),
+                "State Stamp Duty (MoA + AoA + SPICe+)" to formatInr(stampDuty.toDouble()),
+                "${directors}x Class-3 DSC Tokens" to formatInr(dscCost.toDouble()),
+                "RUN + PAN + TAN Govt Challan" to formatInr(statutoryRunPan.toDouble()),
             ),
-            totalLabel = "All-In Estimate",
-            totalValue = formatInr(total.toDouble()),
-            ctaText = "Start Pvt Ltd Incorporation",
+            totalLabel = "Estimated Statutory Total",
+            totalValue = formatInr(statutoryTotal.toDouble()),
+            ctaText = "Request Complete Incorporation Quote",
+            onAction = onAction
+        )
+    }
+}
+
+@Composable
+private fun GstInterestCalculatorCard(onAction: () -> Unit) {
+    var taxCash by remember { mutableStateOf("25000") }
+    var daysLate by remember { mutableStateOf("15") }
+
+    val amt = taxCash.toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
+    val days = daysLate.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    val interest = (amt * 0.18 * days) / 365.0
+
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = InstaColors.CardWhite,
+            border = BorderStroke(1.dp, InstaColors.Border)
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = taxCash,
+                    onValueChange = { taxCash = it },
+                    label = { Text("Net GST Tax Liability in Cash (INR)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = daysLate,
+                    onValueChange = { daysLate = it },
+                    label = { Text("Days Delayed After Due Date") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        SummaryDarkCard(
+            title = "SECTION 50(1) INTEREST @ 18% P.A.",
+            rows = listOf(
+                "Principal Net Tax" to formatInr(amt),
+                "Delay Duration" to "$days Days",
+                "Accrued Interest" to formatInr(interest),
+            ),
+            totalLabel = "Total Tax + Interest",
+            totalValue = formatInr(amt + interest),
+            ctaText = "File Pending GSTR-3B With Expert",
             onAction = onAction
         )
     }
@@ -259,29 +352,32 @@ private fun SummaryDarkCard(
     ctaText: String,
     onAction: () -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = InstaColors.DeepNight),
-        modifier = Modifier.fillMaxWidth()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.linearGradient(listOf(InstaColors.DeepNight, InstaColors.HeroGlow)),
+                shape = RoundedCornerShape(22.dp)
+            )
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, color = Color(0xFFB49DFF), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = InstaColors.VioletLightText, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
             rows.forEach { (k, v) ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(k, color = Color(0xFFCFCBE0), fontSize = 13.sp)
+                    Text(k, color = Color(0xFFD5D1E4), fontSize = 12.sp, modifier = Modifier.weight(1f))
                     Text(v, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(totalLabel, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(totalLabel, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(totalValue, color = Color(0xFF34D399), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             }
             Button(
                 onClick = onAction,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(46.dp)
             ) {
                 Text(ctaText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
@@ -292,10 +388,9 @@ private fun SummaryDarkCard(
 private fun formatInr(value: Double): String {
     val rounded = value.roundToLong()
     val s = rounded.toString()
-    if (s.length <= 3) return "₹$s"
+    if (s.length <= 3) return "INR $s"
     val lastThree = s.takeLast(3)
     val rest = s.dropLast(3)
     val grouped = rest.reversed().chunked(2).joinToString(",").reversed()
-    return "₹$grouped,$lastThree"
+    return "INR $grouped,$lastThree"
 }
-
