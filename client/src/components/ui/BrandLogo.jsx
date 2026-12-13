@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 
 /**
  * Official InstaTax.ai logo split into Icon Mark + Upright Wordmark:
- * - On hover, ONLY the chevron Icon Mark rotates 180° in 3D + zooms (1.24x) inside a
- *   180° Orbital View Arrow ring.
- * - The "InstaTax.ai" text wordmark NEVER flips or mirrors — it stays crisp & upright.
+ * - On hover, ONLY the chevron Icon Mark rotates 360° in 3D + zooms (1.24x) inside a
+ *   360° Orbital View Arrow ring.
+ * - The "InstaTax.ai" text wordmark NEVER rotates or mirrors — it stays crisp & upright.
  */
 export default function BrandLogo({
   variant = 'purple-on-light',
@@ -43,7 +43,7 @@ export default function BrandLogo({
   };
 
   const iconTransform = hovered
-    ? `perspective(420px) rotateY(${(180 + tilt.ry).toFixed(1)}deg) rotateX(${tilt.rx.toFixed(1)}deg) scale3d(1.24, 1.24, 1.24)`
+    ? `perspective(420px) rotateY(${(360 + tilt.ry).toFixed(1)}deg) rotateX(${tilt.rx.toFixed(1)}deg) scale3d(1.24, 1.24, 1.24)`
     : 'perspective(420px) rotateY(0deg) rotateX(0deg) scale3d(1, 1, 1)';
 
   return (
@@ -58,32 +58,32 @@ export default function BrandLogo({
       style={{ zIndex: hovered ? 40 : undefined }}
       className={`brand-logo-stage ${hovered ? 'is-hovered' : ''} relative inline-flex items-center gap-2 shrink-0 select-none rounded-xl px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#673EE4] ${className}`}
     >
-      {/* Left: 3D Rotating Chevron Icon + 180° Orbital View Arrow Ring */}
+      {/* Left: 360° 3D Rotating Chevron Icon + Orbital View Arrow Ring */}
       <span className="relative inline-flex items-center justify-center">
-        {/* 180-Degree Orbital View Arc + Rotate Arrow SVG around ONLY the icon */}
+        {/* 360-Degree Orbital View Ring + Rotate Arrow SVG around ONLY the icon */}
         <svg
-          viewBox="0 0 64 36"
+          viewBox="0 0 64 42"
           aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-[150%] h-5 transition-all duration-300 ${
+          className={`pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-[155%] h-6 transition-all duration-300 ${
             hovered ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
           }`}
         >
           <defs>
             <linearGradient id="instataxIconOrbit" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={isDarkBg ? '#C4B5FD' : '#673EE4'} stopOpacity="0.2" />
+              <stop offset="0%" stopColor={isDarkBg ? '#C4B5FD' : '#673EE4'} stopOpacity="0.25" />
               <stop offset="60%" stopColor={isDarkBg ? '#A78BFA' : '#7C3AED'} stopOpacity="0.95" />
               <stop offset="100%" stopColor="#22D3EE" stopOpacity="1" />
             </linearGradient>
           </defs>
           <path
-            d="M 8 15 C 8 4, 56 4, 56 15"
+            d="M 56 20 C 56 8, 8 8, 8 20"
             fill="none"
-            stroke={isDarkBg ? 'rgba(196,181,253,0.22)' : 'rgba(103,62,228,0.2)'}
-            strokeWidth="1.4"
+            stroke={isDarkBg ? 'rgba(196,181,253,0.35)' : 'rgba(103,62,228,0.28)'}
+            strokeWidth="1.5"
             strokeDasharray="3 3"
           />
           <path
-            d="M 8 16 C 8 30, 56 30, 56 16"
+            d="M 8 21 C 8 35, 56 35, 56 21"
             fill="none"
             stroke="url(#instataxIconOrbit)"
             strokeWidth="2.1"
@@ -92,13 +92,13 @@ export default function BrandLogo({
           />
           <g className="brand-orbit-arrow">
             <polygon
-              points="51,12 60,15.5 52.5,20.5"
+              points="51,17 60,20.5 52.5,25.5"
               fill={isDarkBg ? '#22D3EE' : '#673EE4'}
             />
           </g>
         </svg>
 
-        {/* Icon Mark rotates 180° in 3D + zooms on hover */}
+        {/* Icon Mark rotates 360° in 3D + zooms on hover */}
         <img
           src="/images/instatax-icon.png"
           alt=""
@@ -106,8 +106,8 @@ export default function BrandLogo({
           style={{
             transform: iconTransform,
             transition: hovered
-              ? 'transform 580ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease'
-              : 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease',
+              ? 'transform 720ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease'
+              : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease',
             filter: hovered
               ? `${isDarkBg ? 'brightness(0) invert(1) ' : ''}drop-shadow(0 8px 16px rgba(103, 62, 228, 0.45))`
               : isDarkBg
