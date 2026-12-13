@@ -9,4 +9,16 @@ expect fun rememberAvatarPickerLauncher(
     onError: (String) -> Unit = {},
 ): () -> Unit
 
+@Composable
+expect fun rememberDocumentPickerLauncher(
+    onDocumentSelected: (fileName: String, sizeBytes: Long) -> Unit,
+    onError: (String) -> Unit = {},
+): () -> Unit
+
+@Composable
+expect fun PlatformBackHandler(
+    enabled: Boolean = true,
+    onBack: () -> Unit,
+)
+
 expect fun decodeAvatarImageBitmap(dataUrl: String): ImageBitmap?

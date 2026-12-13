@@ -12,7 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -58,42 +58,43 @@ fun ServicesScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(InstaColors.CanvasBg)
+            .background(InstaColors.Background)
     ) {
         InstaPageHeader(
             badge = "${filtered.size} SERVICES",
-            title = "Our Services",
-            subtitle = "Company incorporation, GST, ITR, Trademark & Compliance",
+            title = "All Services",
+            subtitle = "Business registration, GST, Income Tax, Trademark & Legal modules",
+            useHeroBg = false,
             trailing = {
                 IconButton(
                     onClick = onRefresh,
-                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.12f))
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.14f))
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = Color.White, modifier = Modifier.size(19.dp))
                 }
             },
             bottomContent = {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color.White,
+                    shape = RoundedCornerShape(8.dp),
+                    color = InstaColors.White,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     TextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Search services (e.g. GST, ITR, Company...)", fontSize = 13.sp, color = InstaColors.Muted) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.ElectricViolet, modifier = Modifier.size(18.dp)) },
+                        placeholder = { Text("Search Pvt Ltd, GST, ITR, Trademark, FSSAI...", fontSize = 13.sp, color = InstaColors.SecondaryText) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.PrimaryNavy, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { query = "" }) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = InstaColors.Muted, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = InstaColors.SecondaryText, modifier = Modifier.size(18.dp))
                                 }
                             }
                         },
                         singleLine = true,
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
+                            focusedContainerColor = InstaColors.White,
+                            unfocusedContainerColor = InstaColors.White,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                         ),
@@ -104,7 +105,7 @@ fun ServicesScreen(
         )
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            contentPadding = PaddingValues(horizontal = InstaSpacing.md, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(categories) { cat ->
@@ -118,27 +119,41 @@ fun ServicesScreen(
 
         if (loading && services.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = InstaColors.ElectricViolet)
+                CircularProgressIndicator(color = InstaColors.PrimaryNavy)
             }
         } else if (error != null && services.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(error, color = InstaColors.RoseAlert, fontSize = 13.sp)
-                    Button(onClick = onRefresh, colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet)) {
-                        Text("Retry")
+            Box(modifier = Modifier.fillMaxSize().padding(InstaSpacing.lg), contentAlignment = Alignment.Center) {
+                EmptyStateCard(
+                    icon = Icons.Rounded.SearchOff,
+                    title = "Unable to load services",
+                    subtitle = error,
+                    ctaLabel = "Retry",
+                    onCta = onRefresh
+                )
+            }
+        } else if (filtered.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().padding(InstaSpacing.lg), contentAlignment = Alignment.Center) {
+                EmptyStateCard(
+                    icon = Icons.Rounded.SearchOff,
+                    title = "No matching services",
+                    subtitle = "Try clearing your search or selecting the All category.",
+                    ctaLabel = "Reset Filters",
+                    onCta = {
+                        query = ""
+                        onSelectCategory("All")
                     }
-                }
+                )
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(start = InstaSpacing.md, end = InstaSpacing.md, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 item {
                     SectionHeader(
-                        overline = if (selectedCategory == "All") "ALL MODULES" else selectedCategory.uppercase(),
-                        title = "${filtered.size} Filing Services Ready",
-                        actionLabel = if (query.isNotBlank() || selectedCategory != "All") "Reset Filters" else null,
+                        overline = if (selectedCategory == "All") "CATALOG" else selectedCategory.uppercase(),
+                        title = "${filtered.size} Verified Services",
+                        actionLabel = if (query.isNotBlank() || selectedCategory != "All") "Reset" else null,
                         onAction = {
                             query = ""
                             onSelectCategory("All")
@@ -150,50 +165,72 @@ fun ServicesScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { onSelectService(svc) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = InstaColors.CardWhite,
+                        shape = RoundedCornerShape(12.dp),
+                        color = InstaColors.White,
                         border = BorderStroke(1.dp, InstaColors.Border),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(catColor.copy(alpha = 0.14f)),
-                                contentAlignment = Alignment.Center
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(22.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(catColor.copy(alpha = 0.12f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(21.dp))
+                                }
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = svc.shortTitle.ifBlank { svc.title },
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InstaColors.PrimaryText,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = svc.shortDescription,
+                                        fontSize = 12.sp,
+                                        color = InstaColors.SecondaryText,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        lineHeight = 16.sp
+                                    )
+                                }
                             }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            HorizontalDivider(color = InstaColors.Border)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    if (svc.startingFeeDisplay.isNotBlank()) {
+                                        Text(
+                                            text = svc.startingFeeDisplay,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = InstaColors.PrimaryNavy
+                                        )
+                                    }
+                                    Text(
+                                        text = svc.timelineDisplay.ifBlank { "Online Process" },
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = InstaColors.Success
+                                    )
+                                }
                                 Text(
-                                    text = svc.shortTitle.ifBlank { svc.title },
-                                    fontSize = 14.sp,
+                                    text = "View Details",
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = InstaColors.Ink,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = svc.shortDescription,
-                                    fontSize = 11.sp,
-                                    color = InstaColors.Muted,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Surface(shape = RoundedCornerShape(50), color = InstaColors.VioletSoft) {
-                                Text(
-                                    text = svc.timelineDisplay.ifBlank { "Online" },
-                                    fontSize = 10.sp,
-                                    color = InstaColors.ElectricViolet,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                    color = InstaColors.SecondaryBlue
                                 )
                             }
                         }

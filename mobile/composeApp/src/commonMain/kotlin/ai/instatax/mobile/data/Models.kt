@@ -1,5 +1,6 @@
 package ai.instatax.mobile.data
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -10,13 +11,55 @@ data class HealthResponse(
 )
 
 @Serializable
+data class PackageFeature(
+    val label: String = "",
+    val included: Boolean = true
+)
+
+@Serializable
 data class ServicePackage(
     val id: String = "",
     val tierLabel: String = "",
     val name: String = "",
     val fee: Double = 0.0,
     val feeDisplay: String = "",
-    val popular: Boolean = false
+    val disclaimer: String = "",
+    val popular: Boolean = false,
+    val features: List<PackageFeature> = emptyList()
+)
+
+@Serializable
+data class ServiceBenefit(
+    val title: String = "",
+    val description: String = ""
+)
+
+@Serializable
+data class ServiceEligibility(
+    val title: String = "",
+    val description: String = "",
+    val icon: String = ""
+)
+
+@Serializable
+data class ServiceDocItem(
+    val id: String = "",
+    val label: String = "",
+    val required: Boolean = true
+)
+
+@Serializable
+data class ServiceDocGroup(
+    val groupTitle: String = "",
+    val icon: String = "",
+    val items: List<ServiceDocItem> = emptyList()
+)
+
+@Serializable
+data class ServiceProcessStep(
+    val stepLabel: String = "",
+    val title: String = "",
+    val description: String = ""
 )
 
 @Serializable
@@ -30,14 +73,26 @@ data class ServiceItem(
     val fullDescription: String = "",
     val startingFee: Double = 0.0,
     val startingFeeDisplay: String = "",
+    val feeFootnote: String = "",
     val timelineDisplay: String = "",
     val timelineNote: String = "",
+    val processType: String = "100% Online",
+    val benefits: List<ServiceBenefit> = emptyList(),
+    val eligibility: List<ServiceEligibility> = emptyList(),
+    val documentGroups: List<ServiceDocGroup> = emptyList(),
+    val processSteps: List<ServiceProcessStep> = emptyList(),
     val packages: List<ServicePackage> = emptyList()
 )
 
 @Serializable
 data class ServicesResponse(
     val services: List<ServiceItem> = emptyList()
+)
+
+@Serializable
+data class SingleServiceResponse(
+    val service: ServiceItem? = null,
+    val error: String? = null
 )
 
 @Serializable
@@ -58,7 +113,10 @@ data class QuoteResult(
     val referenceId: String = "",
     val serviceTitle: String = "",
     val status: String = "",
-    val linkedApplicationRef: String = ""
+    val cityState: String = "",
+    val estimatedFeeDisplay: String = "",
+    val linkedApplicationRef: String = "",
+    val createdAt: String = ""
 )
 
 @Serializable
@@ -77,8 +135,10 @@ data class MilestoneItem(
 
 @Serializable
 data class DocumentItem(
+    @SerialName("_id") val id: String = "",
     val docKey: String = "",
     val title: String = "",
+    val fileName: String = "",
     val status: String = "pending_upload",
     val notes: String = ""
 )
@@ -95,13 +155,40 @@ data class ApplicationItem(
     val serviceSlug: String = "",
     val serviceTitle: String = "",
     val companyProposedName: String = "",
+    val packageName: String = "",
     val status: String = "",
     val applicantName: String = "",
     val state: String = "",
+    val directorsCount: String = "",
+    val estimatedFeeDisplay: String = "",
     val nextComplianceDue: String = "",
+    val createdAt: String = "",
     val coordinator: CoordinatorInfo = CoordinatorInfo(),
     val milestones: List<MilestoneItem> = emptyList(),
     val documents: List<DocumentItem> = emptyList()
+)
+
+@Serializable
+data class ApplicationsListResponse(
+    val applications: List<ApplicationItem> = emptyList(),
+    val error: String? = null
+)
+
+@Serializable
+data class CreateApplicationRequest(
+    val serviceSlug: String,
+    val packageName: String = "Standard",
+    val companyProposedName: String = "",
+    val applicantName: String,
+    val applicantEmail: String,
+    val applicantPhone: String,
+    val state: String = "Odisha",
+    val directorsCount: String = "2 Directors"
+)
+
+@Serializable
+data class DocumentUploadRequest(
+    val fileName: String
 )
 
 @Serializable
@@ -202,4 +289,3 @@ data class PurchasesResponse(
     val quotes: List<QuoteResult> = emptyList(),
     val error: String? = null
 )
-

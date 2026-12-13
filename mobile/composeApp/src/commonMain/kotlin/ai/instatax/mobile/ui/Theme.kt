@@ -7,56 +7,94 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * Official InstaTax.ai Mobile FinTech Design System (8pt Grid + Section 4 Palette).
+ */
+object InstaSpacing {
+    val xxs = 4.dp
+    val sm = 8.dp
+    val md = 16.dp
+    val lg = 24.dp
+    val xl = 32.dp
+}
+
 object InstaColors {
-    val DeepNight = Color(0xFF171525)
-    val HeroMid = Color(0xFF1F1B33)
-    val HeroGlow = Color(0xFF2B234A)
-    val CardDark = Color(0xFF171525)
+    // Official Brand Palette (Phase 2)
+    val PrimaryNavy = Color(0xFF082653)
+    val DeepNavy = Color(0xFF061A38)
+    val AccentOrange = Color(0xFFFF7900)
+    val SecondaryBlue = Color(0xFF1769E8)
+    val Background = Color(0xFFF5F7FA)
+    val White = Color(0xFFFFFFFF)
+    val PrimaryText = Color(0xFF17243A)
+    val SecondaryText = Color(0xFF667085)
 
-    val ElectricViolet = Color(0xFF673EE4)
-    val DeepViolet = Color(0xFF4F2BC0)
-    val VioletSoft = Color(0xFFEEE9FF)
-    val VioletLightText = Color(0xFFC4B5FD)
+    // Soft Brand Surfaces
+    val NavySoft = Color(0xFFEAF1FB)
+    val OrangeSoft = Color(0xFFFFF3E8)
+    val BlueSoft = Color(0xFFE8F1FD)
+    val SurfaceMuted = Color(0xFFEEF2F6)
+    val Border = Color(0xFFDDE3EC)
 
-    val EmeraldMint = Color(0xFF16A36A)
+    // Semantic Status
+    val Success = Color(0xFF16A36A)
     val MintSoft = Color(0xFFDCFCE7)
-    val WarmAmber = Color(0xFFF59E0B)
+    val WarningAmber = Color(0xFFD97706)
     val AmberSoft = Color(0xFFFEF3C7)
-    val SkyBlue = Color(0xFF2563EB)
-    val SkySoft = Color(0xFFDBEAFE)
-    val RoseAlert = Color(0xFFEF4444)
+    val Error = Color(0xFFDC3545)
+    val ErrorSoft = Color(0xFFFEE2E2)
 
-    val CanvasBg = Color(0xFFF7F5FF)
-    val SurfaceMuted = Color(0xFFF1EEF9)
-    val CardWhite = Color(0xFFFFFFFF)
-    val Ink = Color(0xFF171525)
-    val Muted = Color(0xFF5A566E)
-    val Border = Color(0xFFEAE6F3)
+    // Semantic Compatibility Aliases (Zero Breaking Churn Across Modules)
+    val DeepNight = DeepNavy
+    val HeroMid = PrimaryNavy
+    val HeroGlow = PrimaryNavy
+    val CardDark = DeepNavy
+    val ElectricViolet = AccentOrange
+    val DeepViolet = SecondaryBlue
+    val VioletSoft = NavySoft
+    val VioletLightText = Color(0xFFC2D7F8)
+    val EmeraldMint = Success
+    val WarmAmber = WarningAmber
+    val SkyBlue = SecondaryBlue
+    val SkySoft = BlueSoft
+    val RoseAlert = Error
+    val CanvasBg = Background
+    val CardWhite = White
+    val Ink = PrimaryText
+    val Muted = SecondaryText
 }
 
 private val LightPalette = lightColorScheme(
-    primary = InstaColors.ElectricViolet,
-    onPrimary = Color.White,
-    primaryContainer = InstaColors.VioletSoft,
-    onPrimaryContainer = InstaColors.DeepNight,
-    secondary = InstaColors.EmeraldMint,
-    onSecondary = Color.White,
-    background = InstaColors.CanvasBg,
-    onBackground = InstaColors.Ink,
-    surface = InstaColors.CardWhite,
-    onSurface = InstaColors.Ink,
+    primary = InstaColors.PrimaryNavy,
+    onPrimary = InstaColors.White,
+    primaryContainer = InstaColors.NavySoft,
+    onPrimaryContainer = InstaColors.DeepNavy,
+    secondary = InstaColors.SecondaryBlue,
+    onSecondary = InstaColors.White,
+    tertiary = InstaColors.AccentOrange,
+    onTertiary = InstaColors.White,
+    background = InstaColors.Background,
+    onBackground = InstaColors.PrimaryText,
+    surface = InstaColors.White,
+    onSurface = InstaColors.PrimaryText,
     surfaceVariant = InstaColors.SurfaceMuted,
-    onSurfaceVariant = InstaColors.Muted,
+    onSurfaceVariant = InstaColors.SecondaryText,
     outline = InstaColors.Border,
+    error = InstaColors.Error,
 )
 
 private val AppTypography = Typography(
-    headlineSmall = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, letterSpacing = (-0.4).sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = (-0.2).sp),
+    displaySmall = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.6).sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.4).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = (-0.2).sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (-0.1).sp),
     bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.2.sp),
+    bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 17.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.3.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.5.sp),
 )
 
 @Composable

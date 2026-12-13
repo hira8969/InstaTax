@@ -47,6 +47,7 @@ private val STATE_DUTIES = mapOf(
 fun ToolsScreen(
     selectedToolIndex: Int = 0,
     onToolChange: (Int) -> Unit = {},
+    showHeader: Boolean = true,
     onRequestService: (String, String) -> Unit,
 ) {
     val tabs = listOf("GST Calc", "Income Tax", "TDS Calc", "Stamp Duty", "GST Interest", "Due Dates")
@@ -58,11 +59,16 @@ fun ToolsScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        InstaPageHeader(
-            badge = "UTILITIES",
-            title = "Tax & ROC Calculators",
-            subtitle = "Compute GST billing slabs, FY 24–25 tax, TDS, stamp duty & due dates.",
-        )
+        if (showHeader) {
+            InstaPageHeader(
+                badge = "UTILITIES",
+                title = "Tax & ROC Calculators",
+                subtitle = "Compute GST billing slabs, FY 24–25 tax, TDS, stamp duty & due dates.",
+                useHeroBg = false,
+            )
+        } else {
+            Spacer(Modifier.height(4.dp))
+        }
 
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),

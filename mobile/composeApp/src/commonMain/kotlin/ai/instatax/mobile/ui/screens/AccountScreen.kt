@@ -58,6 +58,7 @@ fun AccountScreen(
     onNavigateServices: () -> Unit,
     onNavigateTools: () -> Unit = {},
     onOpenConsultation: () -> Unit = {},
+    onOrdersSynced: (List<ApplicationItem>, List<QuoteResult>) -> Unit = { _, _ -> },
 ) {
     // OTP Flow State: "phone" | "otp" | "onboarding"
     var step by remember { mutableStateOf("phone") }
@@ -81,6 +82,10 @@ fun AccountScreen(
     var purchasesLoading by remember { mutableStateOf(false) }
     var editingProfile by remember { mutableStateOf(false) }
     var showSupportCard by remember { mutableStateOf(false) }
+    var showSettingsCard by remember { mutableStateOf(false) }
+    var activeLegalDoc by remember { mutableStateOf<String?>(null) }
+    var notifyMilestones by remember { mutableStateOf(true) }
+    var notifyDueDates by remember { mutableStateOf(true) }
     var profileMsg by remember { mutableStateOf<String?>(null) }
 
     var loading by remember { mutableStateOf(false) }
@@ -135,18 +140,25 @@ fun AccountScreen(
 
             if (authToken.startsWith("demo-otp:")) {
                 val isSeededDemo = user.phone.contains("9810000000") || user.clientId == "ITX-2026-8492"
-                purchasesApps = if (isSeededDemo) DefaultServices.DEMO_APPLICATIONS.values.toList() else emptyList()
+                val demoApps = if (isSeededDemo) DefaultServices.DEMO_APPLICATIONS.values.toList() else emptyList()
+                purchasesApps = demoApps
                 purchasesQuotes = emptyList()
+                onOrdersSynced(demoApps, emptyList())
             } else if (authToken.isNotBlank()) {
                 purchasesLoading = true
                 InstaTaxApi.getPurchases(authToken)
                     .onSuccess { resp ->
                         purchasesApps = resp.applications
                         purchasesQuotes = resp.quotes
+                        onOrdersSynced(resp.applications, resp.quotes)
                     }
                     .onFailure {
                         val isSeededDemo = user.phone.contains("9810000000") || user.clientId == "ITX-2026-8492"
-                        if (isSeededDemo) purchasesApps = DefaultServices.DEMO_APPLICATIONS.values.toList()
+                        if (isSeededDemo) {
+                            val demoApps = DefaultServices.DEMO_APPLICATIONS.values.toList()
+                            purchasesApps = demoApps
+                            onOrdersSynced(demoApps, emptyList())
+                        }
                     }
                 purchasesLoading = false
             }
@@ -518,6 +530,12 @@ fun AccountScreen(
                         )
                         HorizontalDivider(color = InstaColors.Border)
                         ProfileMenuRow(
+                            icon = Icons.Rounded.Security,
+                            title = "Settings, Security & Privacy",
+                            onClick = { showSettingsCard = !showSettingsCard }
+                        )
+                        HorizontalDivider(color = InstaColors.Border)
+                        ProfileMenuRow(
                             icon = Icons.AutoMirrored.Rounded.Logout,
                             title = "Sign Out",
                             tint = InstaColors.RoseAlert,
@@ -527,6 +545,53 @@ fun AccountScreen(
                                 onLogout()
                             }
                         )
+                    }
+                }
+
+                if (showSettingsCard) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = InstaColors.CardWhite,
+                        border = BorderStroke(1.dp, InstaColors.Border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Settings & Security", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Application Milestone Alerts", fontSize = 12.sp, color = InstaColors.Ink)
+                                Switch(checked = notifyMilestones, onCheckedChange = { notifyMilestones = it })
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Statutory Due Date Reminders", fontSize = 12.sp, color = InstaColors.Ink)
+                                Switch(checked = notifyDueDates, onCheckedChange = { notifyDueDates = it })
+                            }
+                            Text(
+                                text = "Protected by OTP verification & encrypted HTTPS transport in compliance with IT Act 2000 & DPDPA 2023.",
+                                fontSize = 11.sp,
+                                color = InstaColors.Muted,
+                                lineHeight = 15.sp
+                            )
+                            HorizontalDivider(color = InstaColors.Border)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { activeLegalDoc = "Privacy Policy" }, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
+                                    Text("Privacy", fontSize = 11.sp)
+                                }
+                                OutlinedButton(onClick = { activeLegalDoc = "Terms & Conditions" }, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
+                                    Text("Terms", fontSize = 11.sp)
+                                }
+                                OutlinedButton(onClick = { activeLegalDoc = "Refund Policy" }, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
+                                    Text("Refunds", fontSize = 11.sp)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -1018,7 +1083,33 @@ fun AccountScreen(
             }
         }
     }
-}
+
+    activeLegalDoc?.let { docTitle ->
+            AlertDialog(
+                onDismissRequest = { activeLegalDoc = null },
+                containerColor = InstaColors.CardWhite,
+                title = { Text(docTitle, fontWeight = FontWeight.Bold, color = InstaColors.Ink) },
+                text = {
+                    Text(
+                        text = when (docTitle) {
+                            "Privacy Policy" -> "TSMTX Solutions Private Limited (InstaTax.ai) protects personal, PAN, GSTIN & uploaded KYC data under the Information Technology Act, 2000 and DPDPA 2023. Data is used strictly for requested statutory filings and never sold."
+                            "Terms & Conditions" -> "InstaTax.ai is a technology-enabled business facilitation platform connecting founders with independent qualified CAs, CSs & legal professionals. Filings remain subject to regulatory timelines of MCA, GSTN, Income Tax & IP India."
+                            else -> "Cancellation & Refund Policy: Refunds are eligible within 24 hours of payment if filing/document processing has not begun. Contact refund@instatax.ai with order ID for review."
+                        },
+                        fontSize = 12.sp,
+                        color = InstaColors.Muted,
+                        lineHeight = 18.sp
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = { activeLegalDoc = null },
+                        colors = ButtonDefaults.buttonColors(containerColor = InstaColors.PrimaryNavy)
+                    ) { Text("Close") }
+                }
+            )
+        }
+    }
 
 @Composable
 private fun ProfileMenuRow(

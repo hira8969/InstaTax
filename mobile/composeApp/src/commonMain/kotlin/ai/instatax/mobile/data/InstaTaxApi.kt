@@ -42,6 +42,11 @@ object InstaTaxApi {
         resp.services
     }
 
+    suspend fun getServiceBySlug(slug: String): Result<ServiceItem> = runCatching {
+        val resp = client.get("$BASE_URL/services/${slug.trim()}").body<SingleServiceResponse>()
+        resp.service ?: throw IllegalStateException(resp.error ?: "Service details unavailable")
+    }
+
     suspend fun submitQuote(req: QuoteSubmitRequest): Result<QuoteResult> = runCatching {
         val resp = client.post("$BASE_URL/quotes") {
             contentType(ContentType.Application.Json)
@@ -50,10 +55,37 @@ object InstaTaxApi {
         resp.quote ?: throw IllegalStateException(resp.error ?: "Unable to submit quote")
     }
 
+    suspend fun getApplications(): Result<List<ApplicationItem>> = runCatching {
+        val resp = client.get("$BASE_URL/applications").body<ApplicationsListResponse>()
+        if (resp.error != null) throw IllegalStateException(resp.error)
+        resp.applications
+    }
+
     suspend fun trackApplication(referenceId: String): Result<ApplicationItem> = runCatching {
         val cleanRef = referenceId.trim().uppercase()
         val resp = client.get("$BASE_URL/applications/track/$cleanRef").body<TrackResponse>()
         resp.application ?: throw IllegalStateException(resp.error ?: "Application not found")
+    }
+
+    suspend fun createApplication(req: CreateApplicationRequest): Result<ApplicationItem> = runCatching {
+        val resp = client.post("$BASE_URL/applications") {
+            contentType(ContentType.Application.Json)
+            setBody(req)
+        }.body<TrackResponse>()
+        resp.application ?: throw IllegalStateException(resp.error ?: "Unable to initialize application")
+    }
+
+    suspend fun uploadApplicationDocument(
+        referenceId: String,
+        docId: String,
+        fileName: String,
+    ): Result<ApplicationItem> = runCatching {
+        val cleanRef = referenceId.trim().uppercase()
+        val resp = client.patch("$BASE_URL/applications/$cleanRef/documents/$docId") {
+            contentType(ContentType.Application.Json)
+            setBody(DocumentUploadRequest(fileName = fileName))
+        }.body<TrackResponse>()
+        resp.application ?: throw IllegalStateException(resp.error ?: "Unable to upload document")
     }
 
     suspend fun login(email: String, password: String): Result<AuthResponse> = runCatching {
@@ -134,4 +166,3 @@ object InstaTaxApi {
         resp
     }
 }
-

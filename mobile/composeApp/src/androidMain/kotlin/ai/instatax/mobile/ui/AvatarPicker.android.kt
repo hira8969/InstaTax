@@ -2,7 +2,9 @@ package ai.instatax.mobile.ui
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.provider.OpenableColumns
 import android.util.Base64
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -68,6 +70,55 @@ actual fun rememberAvatarPickerLauncher(
         }
     }
     return { launcher.launch("image/*") }
+}
+
+@Composable
+actual fun rememberDocumentPickerLauncher(
+    onDocumentSelected: (fileName: String, sizeBytes: Long) -> Unit,
+    onError: (String) -> Unit,
+): () -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    var displayName = "Compliance_Document.pdf"
+                    var size = 0L
+                    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                        val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        val sizeIdx = cursor.getColumnIndex(OpenableColumns.SIZE)
+                        if (cursor.moveToFirst()) {
+                            if (nameIdx >= 0) {
+                                displayName = cursor.getString(nameIdx) ?: displayName
+                            }
+                            if (sizeIdx >= 0) {
+                                size = cursor.getLong(sizeIdx)
+                            }
+                        }
+                    }
+                    if (size > 10L * 1024L * 1024L) {
+                        throw IllegalArgumentException("Document must be smaller than 10 MB.")
+                    }
+                    displayName to size
+                }
+            }.onSuccess { (name, size) ->
+                onDocumentSelected(name, size)
+            }.onFailure { err ->
+                onError(err.message ?: "Unable to open selected document.")
+            }
+        }
+    }
+    return { launcher.launch(arrayOf("application/pdf", "image/*")) }
+}
+
+@Composable
+actual fun PlatformBackHandler(
+    enabled: Boolean,
+    onBack: () -> Unit,
+) {
+    BackHandler(enabled = enabled, onBack = onBack)
 }
 
 actual fun decodeAvatarImageBitmap(dataUrl: String): ImageBitmap? {
