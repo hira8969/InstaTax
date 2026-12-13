@@ -185,6 +185,60 @@ fun InstaPageHeader(
 }
 
 @Composable
+fun InstaLightHeader(
+    title: String,
+    subtitle: String = "",
+    trailing: (@Composable () -> Unit)? = null,
+    bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    Surface(
+        color = InstaColors.White,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = InstaSpacing.md, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = title,
+                            color = InstaColors.PrimaryText,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = (-0.3).sp
+                        )
+                        if (subtitle.isNotBlank()) {
+                            Text(
+                                text = subtitle,
+                                color = InstaColors.SecondaryText,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
+                            )
+                        }
+                    }
+                    if (trailing != null) {
+                        trailing()
+                    }
+                }
+                if (bottomContent != null) {
+                    bottomContent()
+                }
+            }
+            HorizontalDivider(thickness = 1.dp, color = InstaColors.Border)
+        }
+    }
+}
+
+@Composable
 fun SectionHeader(
     overline: String = "",
     title: String,

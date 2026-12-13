@@ -135,15 +135,13 @@ fun ApplicationsScreen(
             .fillMaxSize()
             .background(InstaColors.Background)
     ) {
-        InstaPageHeader(
-            badge = "APPLICATIONS & ORDERS",
+        InstaLightHeader(
             title = "My Applications",
-            subtitle = "Track real-time filing status, upload KYC documents & inspect orders",
-            useHeroBg = false,
+            subtitle = "Track filing stages, upload KYC docs & inspect orders",
             bottomContent = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     PillSelectorButton(
-                        label = "Live Tracker",
+                        label = "Track Status",
                         selected = subTab == 0,
                         onClick = { subTab = 0 },
                         modifier = Modifier.weight(1f)

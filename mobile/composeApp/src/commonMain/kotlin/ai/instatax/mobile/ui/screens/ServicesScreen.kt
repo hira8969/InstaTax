@@ -60,30 +60,30 @@ fun ServicesScreen(
             .fillMaxSize()
             .background(InstaColors.Background)
     ) {
-        InstaPageHeader(
-            badge = "${filtered.size} SERVICES",
+        InstaLightHeader(
             title = "Our Services",
-            subtitle = "Search business registration, GST, ITR & legal filings",
-            useHeroBg = false,
+            subtitle = "${filtered.size} verified registrations, tax & legal filings",
             trailing = {
                 IconButton(
                     onClick = onRefresh,
-                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.14f))
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = InstaColors.Background),
+                    modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = Color.White, modifier = Modifier.size(19.dp))
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = InstaColors.PrimaryNavy, modifier = Modifier.size(18.dp))
                 }
             },
             bottomContent = {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = InstaColors.White,
+                    color = InstaColors.Background,
+                    border = BorderStroke(1.dp, InstaColors.Border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     TextField(
                         value = query,
                         onValueChange = { query = it },
                         placeholder = { Text("Search services (e.g. GST, ITR, Company...)", fontSize = 13.sp, color = InstaColors.SecondaryText) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.PrimaryNavy, modifier = Modifier.size(18.dp)) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.AccentOrange, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { query = "" }) {
@@ -93,8 +93,8 @@ fun ServicesScreen(
                         },
                         singleLine = true,
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = InstaColors.White,
-                            unfocusedContainerColor = InstaColors.White,
+                            focusedContainerColor = InstaColors.Background,
+                            unfocusedContainerColor = InstaColors.Background,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                         ),

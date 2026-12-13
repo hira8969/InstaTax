@@ -78,11 +78,9 @@ fun SupportScreen(
             .fillMaxSize()
             .background(InstaColors.Background)
     ) {
-        InstaPageHeader(
-            badge = "SUPPORT & TOOLS",
+        InstaLightHeader(
             title = "Expert Support",
-            subtitle = "Book consultations, compute taxes, read alerts & browse FAQs",
-            useHeroBg = false,
+            subtitle = "Consultations, tax calculators, alerts & FAQs",
             bottomContent = {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(subTabs.indices.toList()) { idx ->

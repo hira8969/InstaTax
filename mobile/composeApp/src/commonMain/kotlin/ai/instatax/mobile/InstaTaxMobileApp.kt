@@ -73,7 +73,9 @@ private val ONBOARDING_SLIDES = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InstaTaxMobileApp() {
+fun InstaTaxMobileApp(
+    onLightStatusBarChange: (Boolean) -> Unit = {},
+) {
     InstaTaxMobileTheme {
         var appStage by remember { mutableStateOf("splash") }
 
@@ -143,6 +145,12 @@ fun InstaTaxMobileApp() {
             appStage = "welcome"
         }
 
+        val isLightStatusTop = (appStage == "welcome") ||
+            (appStage == "main" && (currentTab in listOf(1, 2, 3) || (currentTab == 4 && user == null)))
+        LaunchedEffect(isLightStatusTop) {
+            onLightStatusBarChange(isLightStatusTop)
+        }
+
         // Handle Android Hardware Back Navigation cleanly
         PlatformBackHandler(enabled = detailService != null || quoteTarget != null || (appStage == "main" && currentTab != 0)) {
             when {
@@ -197,26 +205,24 @@ fun InstaTaxMobileApp() {
                                         ) {
                                             Box(
                                                 modifier = Modifier
-                                                    .width(24.dp)
-                                                    .height(2.5.dp)
-                                                    .background(
-                                                        color = if (selected) InstaColors.AccentOrange else Color.Transparent,
-                                                        shape = RoundedCornerShape(50)
-                                                    )
-                                            )
-                                            Spacer(Modifier.height(5.dp))
-                                            Icon(
-                                                imageVector = tab.icon,
-                                                contentDescription = tab.label,
-                                                tint = if (selected) InstaColors.PrimaryNavy else InstaColors.SecondaryText,
-                                                modifier = Modifier.size(21.dp)
-                                            )
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(if (selected) InstaColors.NavySoft else Color.Transparent)
+                                                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = tab.icon,
+                                                    contentDescription = tab.label,
+                                                    tint = if (selected) InstaColors.AccentOrange else InstaColors.SecondaryText,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
                                             Spacer(Modifier.height(2.dp))
                                             Text(
                                                 text = tab.label,
                                                 fontSize = 10.sp,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selected) InstaColors.PrimaryNavy else InstaColors.SecondaryText,
+                                                color = if (selected) InstaColors.AccentOrange else InstaColors.SecondaryText,
                                                 maxLines = 1
                                             )
                                         }
@@ -750,17 +756,35 @@ private fun WelcomeIntroStage(
     val pagerState = rememberPagerState(pageCount = { ONBOARDING_SLIDES.size })
     val scope = rememberCoroutineScope()
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(InstaColors.DeepNavy)
+            .background(InstaColors.White)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 22.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Upper 3:2 visual band preserves the full website `hero_tax_hologram.jpg` subject and blends into DeepNavy below
-        Box(
+        // Top bar: Original purple InstaTax logo on crisp white + clean Skip button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            InstaBrandLogo(onDarkBg = false, iconSize = 24.dp, wordmarkHeight = 22.dp)
+            TextButton(onClick = onSkip) {
+                Text("Skip", color = InstaColors.SecondaryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+
+        // Crisp 3:2 Product Showcase Card with exact website `hero_tax_hologram.jpg` (zero muddy overlay)
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(1.dp, InstaColors.Border),
+            shadowElevation = 2.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1.38f)
-                .align(Alignment.TopCenter)
+                .aspectRatio(1.48f)
         ) {
             Image(
                 painter = painterResource(Res.drawable.hero_tax_hologram),
@@ -769,138 +793,93 @@ private fun WelcomeIntroStage(
                 alignment = Alignment.Center,
                 modifier = Modifier.fillMaxSize()
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                InstaColors.DeepNavy.copy(alpha = 0.80f),
-                                InstaColors.PrimaryNavy.copy(alpha = 0.42f),
-                                InstaColors.PrimaryNavy.copy(alpha = 0.56f),
-                                InstaColors.DeepNavy,
-                            )
-                        )
-                    )
-            )
         }
 
+        // Clean Airy Copy, Indicators & Primary Violet CTA
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Top bar: Original InstaTax logo + clean Skip button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                InstaBrandLogo(onDarkBg = true, iconSize = 24.dp, wordmarkHeight = 22.dp)
-                TextButton(onClick = onSkip) {
-                    Text("Skip", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { pageIdx ->
+                val slide = ONBOARDING_SLIDES[pageIdx]
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = slide.eyebrow,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InstaColors.AccentOrange,
+                        letterSpacing = 0.8.sp
+                    )
+                    Text(
+                        text = slide.title,
+                        fontSize = 23.sp,
+                        lineHeight = 29.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = InstaColors.PrimaryText
+                    )
+                    Text(
+                        text = slide.subtitle,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                        color = InstaColors.SecondaryText
+                    )
                 }
             }
 
-            // Middle space lets the website background image breathe clearly above the crisp bottom panel
-            Spacer(Modifier.weight(1f))
-
-            // Crisp Bottom Content Card with Slide Switcher + Indicators + Get Started + Sign In
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = InstaColors.White,
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth()) { pageIdx ->
-                        val slide = ONBOARDING_SLIDES[pageIdx]
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = slide.eyebrow,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = InstaColors.SecondaryBlue,
-                                letterSpacing = 0.8.sp
-                            )
-                            Text(
-                                text = slide.title,
-                                fontSize = 22.sp,
-                                lineHeight = 28.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = InstaColors.PrimaryText
-                            )
-                            Text(
-                                text = slide.subtitle,
-                                fontSize = 13.sp,
-                                lineHeight = 19.sp,
-                                color = InstaColors.SecondaryText
-                            )
-                        }
-                    }
-
-                    // 3-dot slide indicators
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        repeat(ONBOARDING_SLIDES.size) { idx ->
-                            val selected = pagerState.currentPage == idx
-                            Box(
-                                modifier = Modifier
-                                    .width(if (selected) 24.dp else 8.dp)
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(if (selected) InstaColors.AccentOrange else InstaColors.Border)
-                                    .clickable {
-                                        scope.launch { pagerState.animateScrollToPage(idx) }
-                                    }
-                            )
-                        }
-                    }
-
-                    Button(
-                        onClick = {
-                            if (pagerState.currentPage < ONBOARDING_SLIDES.lastIndex) {
-                                scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                            } else {
-                                onGetStarted()
+                repeat(ONBOARDING_SLIDES.size) { idx ->
+                    val selected = pagerState.currentPage == idx
+                    Box(
+                        modifier = Modifier
+                            .width(if (selected) 24.dp else 8.dp)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(if (selected) InstaColors.AccentOrange else InstaColors.Border)
+                            .clickable {
+                                scope.launch { pagerState.animateScrollToPage(idx) }
                             }
-                        },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = InstaColors.AccentOrange),
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
-                    ) {
-                        Text(
-                            text = if (pagerState.currentPage < ONBOARDING_SLIDES.lastIndex) "Next" else "Get Started",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Existing client? ", fontSize = 12.sp, color = InstaColors.SecondaryText)
-                        Text(
-                            text = "Sign In",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = InstaColors.PrimaryNavy,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
-                                .clickable(onClick = onSignIn)
-                                .padding(horizontal = 4.dp, vertical = 2.dp)
-                        )
-                    }
+                    )
                 }
+            }
+
+            Button(
+                onClick = {
+                    if (pagerState.currentPage < ONBOARDING_SLIDES.lastIndex) {
+                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                    } else {
+                        onGetStarted()
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = InstaColors.AccentOrange),
+                modifier = Modifier.fillMaxWidth().height(50.dp)
+            ) {
+                Text(
+                    text = if (pagerState.currentPage < ONBOARDING_SLIDES.lastIndex) "Next" else "Get Started",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Existing client? ", fontSize = 13.sp, color = InstaColors.SecondaryText)
+                Text(
+                    text = "Sign In",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InstaColors.AccentOrange,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = onSignIn)
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                )
             }
         }
     }

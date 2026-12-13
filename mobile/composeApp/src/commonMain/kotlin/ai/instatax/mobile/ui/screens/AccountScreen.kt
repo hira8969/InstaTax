@@ -172,95 +172,101 @@ fun AccountScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        InstaPageHeader(
-            badge = if (user != null) "CLIENT PROFILE & PURCHASES" else "CLIENT PORTAL ACCESS",
-            title = if (user != null) user.name else "Sign In with Mobile",
-            subtitle = if (user != null) "Manage personal details and view all purchased filings" else "Enter your 10-digit mobile number and verify with Demo OTP 123456",
-        )
+        if (user == null) {
+            InstaLightHeader(
+                title = "Client Login",
+                subtitle = "Sign in cleanly with your 10-digit mobile number & OTP",
+                trailing = { InstaBrandLogo(onDarkBg = false, iconSize = 20.dp, wordmarkHeight = 18.dp) }
+            )
+        } else {
+            // Single Unified Midnight Navy Profile Header (Screen 10 Clean Style — no double header)
+            Surface(
+                shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
+                color = InstaColors.PrimaryNavy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    val avatarBmp = remember(user.avatarUrl) { decodeAvatarImageBitmap(user.avatarUrl) }
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clickable { pickAvatar() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(60.dp)
+                                .clip(CircleShape)
+                                .background(InstaColors.ElectricViolet),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (avatarBmp != null) {
+                                Image(
+                                    bitmap = avatarBmp,
+                                    contentDescription = user.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Text(
+                                    text = user.name.take(1).uppercase().ifBlank { "I" },
+                                    color = Color.White,
+                                    fontSize = 22.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(22.dp)
+                                .clip(CircleShape)
+                                .background(InstaColors.DeepNight),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PhotoCamera,
+                                contentDescription = "Change Photo",
+                                tint = Color.White,
+                                modifier = Modifier.size(12.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(user.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(user.email, fontSize = 12.sp, color = Color(0xFFD5D1E4))
+                        Text(
+                            text = "${user.phone.ifBlank { "Linked" }} · ${user.state.ifBlank { "India" }}",
+                            fontSize = 11.sp,
+                            color = InstaColors.VioletLightText
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            editingProfile = !editingProfile
+                            profileMsg = null
+                        },
+                        colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.14f)),
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(Icons.Rounded.Edit, contentDescription = "Edit Profile", tint = Color.White, modifier = Modifier.size(17.dp))
+                    }
+                }
+            }
+        }
 
         Column(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (user != null) {
-                // 1. Clean Compact Profile Summary Card (Screen 10 Style)
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = InstaColors.PrimaryNavy,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        val avatarBmp = remember(user.avatarUrl) { decodeAvatarImageBitmap(user.avatarUrl) }
-                        Box(
-                            modifier = Modifier
-                                .size(60.dp)
-                                .clickable { pickAvatar() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(CircleShape)
-                                    .background(InstaColors.ElectricViolet),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (avatarBmp != null) {
-                                    Image(
-                                        bitmap = avatarBmp,
-                                        contentDescription = user.name,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                } else {
-                                    Text(
-                                        text = user.name.take(1).uppercase().ifBlank { "I" },
-                                        color = Color.White,
-                                        fontSize = 20.sp,
-                                        fontWeight = FontWeight.ExtraBold
-                                    )
-                                }
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(InstaColors.DeepNight),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PhotoCamera,
-                                    contentDescription = "Change Photo",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(user.name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text(user.email, fontSize = 12.sp, color = Color(0xFFD5D1E4))
-                            Text(
-                                text = "${user.phone.ifBlank { "Linked" }} · ${user.state.ifBlank { "India" }}",
-                                fontSize = 11.sp,
-                                color = InstaColors.VioletLightText
-                            )
-                        }
-                        IconButton(
-                            onClick = {
-                                editingProfile = !editingProfile
-                                profileMsg = null
-                            },
-                            colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.14f)),
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit Profile", tint = Color.White, modifier = Modifier.size(17.dp))
-                        }
-                    }
-                }
 
                 // Status feedback banner for instant photo upload / edits
                 profileMsg?.let { msg ->
