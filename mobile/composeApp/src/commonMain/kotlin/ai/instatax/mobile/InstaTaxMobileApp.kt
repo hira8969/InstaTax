@@ -146,7 +146,7 @@ fun InstaTaxMobileApp(
         }
 
         val isLightStatusTop = (appStage == "welcome") ||
-            (appStage == "main" && (currentTab in listOf(1, 2, 3) || (currentTab == 4 && user == null)))
+            (appStage == "main" && currentTab in listOf(1, 2, 3))
         LaunchedEffect(isLightStatusTop) {
             onLightStatusBarChange(isLightStatusTop)
         }
