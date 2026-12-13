@@ -182,12 +182,55 @@ html {
 }
 
 .brand-logo-wrap:active {
-  transform: perspective(720px) rotateY(180deg) scale3d(1.1, 1.1, 1.1) !important;
+  transform: perspective(760px) rotateY(180deg) scale3d(1.1, 1.1, 1.1) !important;
+}
+
+/* 180-Degree View Orbit Arc + Rotating Arrow Animation */
+@keyframes instataxOrbitSweep {
+  0% {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+  }
+  100% {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes instataxOrbitArrowPop {
+  0% {
+    opacity: 0;
+    transform: translate(-18px, 6px) scale(0.7);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.brand-orbit-arc {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+}
+
+.brand-logo-stage.is-hovered .brand-orbit-arc {
+  animation: instataxOrbitSweep 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.brand-logo-stage.is-hovered .brand-orbit-arrow {
+  transform-origin: 182px 24px;
+  animation: instataxOrbitArrowPop 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .brand-logo-wrap,
-  .brand-logo-sheen-clip::after {
+  .brand-logo-sheen-clip::after,
+  .brand-orbit-arc,
+  .brand-orbit-arrow {
     animation: none !important;
   }
 }
