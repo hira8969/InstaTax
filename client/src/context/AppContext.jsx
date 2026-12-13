@@ -38,11 +38,20 @@ export function AppProvider({ children }) {
 
     const token = localStorage.getItem('instatax_token');
     if (token) {
-      api.getMe()
-        .then((res) => setUser(res.user))
-        .catch(() => {
+      if (token.startsWith('demo-otp:')) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('instatax_demo_user') || 'null');
+          if (saved) setUser(saved);
+        } catch {
           localStorage.removeItem('instatax_token');
-        });
+        }
+      } else {
+        api.getMe()
+          .then((res) => setUser(res.user))
+          .catch(() => {
+            localStorage.removeItem('instatax_token');
+          });
+      }
     }
     return () => { active = false; };
   }, []);
@@ -56,11 +65,15 @@ export function AppProvider({ children }) {
 
   const loginSuccess = (token, userObj) => {
     localStorage.setItem('instatax_token', token);
+    if (String(token).startsWith('demo-otp:')) {
+      localStorage.setItem('instatax_demo_user', JSON.stringify(userObj));
+    }
     setUser(userObj);
   };
 
   const logout = () => {
     localStorage.removeItem('instatax_token');
+    localStorage.removeItem('instatax_demo_user');
     setUser(null);
   };
 

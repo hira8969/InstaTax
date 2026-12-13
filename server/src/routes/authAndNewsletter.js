@@ -86,7 +86,8 @@ router.post('/auth/send-otp', async (req, res, next) => {
       return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number.' });
     }
 
-    const otp = String(crypto.randomInt(100000, 1000000));
+    const isDemoMode = !process.env.SMS_WEBHOOK_URL && process.env.OTP_DEMO_MODE !== 'false';
+    const otp = isDemoMode ? '123456' : String(crypto.randomInt(100000, 1000000));
     const otpHash = await bcrypt.hash(otp, 8);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
@@ -105,12 +106,11 @@ router.post('/auth/send-otp', async (req, res, next) => {
       }).catch(() => {});
     }
 
-    const includeDemoOtp = !process.env.SMS_WEBHOOK_URL && process.env.OTP_DEMO_MODE !== 'false';
     res.json({
       sent: true,
       phone: normalized,
       displayPhone: `${countryCode} ${normalized}`,
-      ...(includeDemoOtp ? { demoOtp: otp } : {}),
+      ...(isDemoMode ? { demoOtp: otp } : {}),
     });
   } catch (err) {
     next(err);
@@ -128,27 +128,31 @@ router.post('/auth/verify-otp', async (req, res, next) => {
       return res.status(400).json({ error: 'Enter the 6-digit OTP sent to your mobile number.' });
     }
 
+    const isDemoMode = !process.env.SMS_WEBHOOK_URL && process.env.OTP_DEMO_MODE !== 'false';
     const session = await OtpSession.findOne({ phone: normalized });
-    if (!session || session.expiresAt.getTime() < Date.now()) {
-      return res.status(401).json({ error: 'OTP expired or not found. Please request a new OTP.' });
+
+    if (isDemoMode && cleanedOtp === '123456') {
+      if (session) await OtpSession.deleteOne({ _id: session._id });
+    } else {
+      if (!session || session.expiresAt.getTime() < Date.now()) {
+        return res.status(401).json({ error: 'OTP expired or not found. Please request a new OTP.' });
+      }
+      if (session.attempts >= 5) {
+        return res.status(429).json({ error: 'Too many invalid OTP attempts. Please request a fresh OTP.' });
+      }
+      const valid = await bcrypt.compare(cleanedOtp, session.otpHash);
+      if (!valid) {
+        session.attempts += 1;
+        await session.save();
+        return res.status(401).json({ error: 'Incorrect OTP. Use 123456 in Demo Mode.' });
+      }
+      await OtpSession.deleteOne({ _id: session._id });
     }
 
-    if (session.attempts >= 5) {
-      return res.status(429).json({ error: 'Too many invalid OTP attempts. Please request a fresh OTP.' });
-    }
-
-    const valid = await bcrypt.compare(cleanedOtp, session.otpHash);
-    if (!valid) {
-      session.attempts += 1;
-      await session.save();
-      return res.status(401).json({ error: 'Incorrect OTP. Please double-check and try again.' });
-    }
-
-    await OtpSession.deleteOne({ _id: session._id });
-
-    // Look up existing client account matching this phone
+    // Look up existing non-admin client account matching this phone
     const suffixRegex = new RegExp(`${normalized.slice(-10)}$`);
     const existingUser = await User.findOne({
+      role: { $ne: 'admin' },
       $or: [{ normalizedPhone: normalized }, { phone: suffixRegex }],
     });
 

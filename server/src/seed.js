@@ -856,11 +856,21 @@ export async function ensureSeedData() {
       name: 'Aarav Mehta',
       email: 'founder@technova.in',
       phone: '+91 98100 00000',
+      normalizedPhone: '9810000000',
+      gender: 'Male',
+      state: 'Karnataka',
+      phoneVerified: true,
       passwordHash,
       clientId: 'ITX-2026-8492',
       role: 'client',
     });
     console.log('[SEED] Inserted demo client user (founder@technova.in).');
+  } else if (!demoUser.normalizedPhone) {
+    demoUser.normalizedPhone = '9810000000';
+    demoUser.gender = demoUser.gender || 'Male';
+    demoUser.state = demoUser.state || 'Karnataka';
+    demoUser.phoneVerified = true;
+    await demoUser.save();
   }
 
   const adminEmail = (process.env.ADMIN_EMAIL || 'admin@instatax.ai').toLowerCase().trim();

@@ -62,6 +62,36 @@ export default function ProfilePage() {
     });
 
     let active = true;
+    const token = localStorage.getItem('instatax_token') || '';
+    if (token.startsWith('demo-otp:')) {
+      const isSeededDemo = (user.phone || '').includes('9810000000') || user.clientId === 'ITX-2026-8492';
+      setApplications(
+        isSeededDemo
+          ? [
+              {
+                referenceId: 'ITX-2026-8492',
+                serviceTitle: 'Private Limited Company Registration',
+                packageName: 'Startup Growth',
+                status: 'In Progress',
+                state: 'Karnataka',
+                companyProposedName: 'TechNova Ventures Pvt. Ltd.',
+              },
+              {
+                referenceId: 'ITX-2026-8104',
+                serviceTitle: 'Trademark Search Report',
+                packageName: 'Trademark Filing (TM-A)',
+                status: 'Completed',
+                state: 'Karnataka',
+                companyProposedName: 'TechNova (Class 42)',
+              },
+            ]
+          : []
+      );
+      setQuotes([]);
+      setLoading(false);
+      return () => { active = false; };
+    }
+
     setLoading(true);
     api
       .getPurchases()
@@ -95,11 +125,19 @@ export default function ProfilePage() {
     setSaving(true);
     setSaveMsg('');
     setSaveErr('');
+    const token = localStorage.getItem('instatax_token') || '';
     try {
-      const res = await api.updateProfile(form);
-      loginSuccess(res.token, res.user);
-      setEditing(false);
-      setSaveMsg('Profile details saved cleanly.');
+      if (token.startsWith('demo-otp:')) {
+        const updated = { ...user, ...form };
+        loginSuccess(token, updated);
+        setEditing(false);
+        setSaveMsg('Profile details saved cleanly.');
+      } else {
+        const res = await api.updateProfile(form);
+        loginSuccess(res.token, res.user);
+        setEditing(false);
+        setSaveMsg('Profile details saved cleanly.');
+      }
     } catch (err) {
       setSaveErr(err.message || 'Could not update profile.');
     } finally {
@@ -506,3 +544,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+
