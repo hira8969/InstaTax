@@ -108,13 +108,13 @@ export default function QuotePage() {
                 </p>
                 <p className="text-base font-bold text-white">{selectedService.shortTitle}</p>
                 <div className="flex items-baseline justify-between pt-2.5 border-t border-white/15">
-                  <span className="text-sm text-[#EEE9FF]/80">Facilitation Fee</span>
-                  <span className="text-2xl font-bold text-[#9F85F7] tabular-nums">
-                    {selectedService.startingFeeDisplay}
+                  <span className="text-sm text-[#EEE9FF]/80">Quote Format</span>
+                  <span className="text-base font-bold text-[#9F85F7]">
+                    Custom Itemized Estimate
                   </span>
                 </div>
                 <p className="font-mono text-[11px] text-[#EEE9FF]/70">
-                  *Professional fee. Govt. charges &amp; stamp duty calculated per state.
+                  Shared clearly after reviewing your entity details &amp; state scope.
                 </p>
               </div>
             </div>

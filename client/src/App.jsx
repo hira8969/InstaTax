@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Headphones } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import SiteHeader from './components/layout/SiteHeader';
@@ -14,7 +14,6 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
-const PricingPage = lazy(() => import('./pages/PricingPage'));
 const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const FilingPlannerPage = lazy(() => import('./pages/FilingPlannerPage'));
 const ComplianceCalendarPage = lazy(() => import('./pages/ComplianceCalendarPage'));
@@ -74,7 +73,7 @@ function AppShell() {
             <Route path="/tools" element={<ToolsPage />} />
             <Route path="/planner" element={<FilingPlannerPage />} />
             <Route path="/compliance-calendar" element={<ComplianceCalendarPage />} />
-            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/pricing" element={<Navigate to="/quote" replace />} />
             <Route path="/quote" element={<QuotePage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/admin" element={<AdminPanelPage />} />

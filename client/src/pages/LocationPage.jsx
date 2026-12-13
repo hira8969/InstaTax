@@ -92,7 +92,7 @@ export default function LocationPage() {
       const res = await api.submitQuote({
         serviceSlug: targetServiceSlug,
         serviceTitle: headlineMap[mode],
-        estimatedFeeDisplay: mode === 'virtual-office' ? '₹4,999*' : '₹1,499*',
+        estimatedFeeDisplay: 'Custom Quote',
         fullName: form.fullName,
         phone: `${form.countryCode} ${form.phone}`.trim(),
         email: form.email,
@@ -306,3 +306,4 @@ export default function LocationPage() {
     </div>
   );
 }
+

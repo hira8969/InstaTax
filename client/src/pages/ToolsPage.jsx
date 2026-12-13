@@ -166,8 +166,7 @@ export default function ToolsPage() {
   const rocFilingFee = authCapital <= 1500000 ? 0 : 2000 + Math.ceil((authCapital - 1500000) / 100000) * 400;
   const panTanRunFee = 1131; // RUN + PAN + TAN statutory charges
   const dscTokenCost = directorsCount * 1500;
-  const profFee = 2899;
-  const totalIncCost = stateStampDuty + rocFilingFee + panTanRunFee + dscTokenCost + profFee;
+  const totalStatutoryCost = stateStampDuty + rocFilingFee + panTanRunFee + dscTokenCost;
 
   // GST Sec 50(1) Interest Calculation (18% p.a.)
   const lateDays = Math.max(0, Number(gstDaysLate) || 0);
@@ -767,16 +766,15 @@ export default function ToolsPage() {
                   <span className="text-slate-300">{directorsCount}× Class-3 DSC &amp; Token</span>
                   <span className="font-semibold tabular-nums">{formatINR(dscTokenCost)}</span>
                 </div>
-                <div className="flex justify-between text-sm py-1.5 border-b border-white/10">
-                  <span className="text-slate-300">InstaTax.ai Professional Fee</span>
-                  <span className="font-semibold tabular-nums">{formatINR(profFee)}</span>
-                </div>
                 <div className="flex justify-between text-base pt-2">
-                  <span className="font-bold">Estimated All-In Total</span>
+                  <span className="font-bold">Estimated Statutory Total</span>
                   <span className="text-xl font-extrabold text-[#B49DFF] tabular-nums">
-                    {formatINR(totalIncCost)}
+                    {formatINR(totalStatutoryCost)}
                   </span>
                 </div>
+                <p className="text-[11px] text-slate-300">
+                  Covers statutory MCA, stamp duty, and DSC charges. Request a custom quote for end-to-end assisted filing.
+                </p>
               </div>
 
               <button

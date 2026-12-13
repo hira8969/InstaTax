@@ -212,11 +212,11 @@ function ServiceDetail({ slug }) {
               {/* Key Highlights */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                 <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
-                  <p className="text-xs font-semibold text-[#5A566E]">Starting Facilitation Fee</p>
-                  <p className="text-2xl font-bold text-[#4F2BC0] tabular-nums mt-1">
-                    {service.startingFeeDisplay}
+                  <p className="text-xs font-semibold text-[#5A566E]">Expert Filing Desk</p>
+                  <p className="text-xl font-bold text-[#4F2BC0] mt-1">
+                    CA / CS Verified
                   </p>
-                  <p className="text-xs text-[#5A566E] mt-1">{service.feeFootnote}</p>
+                  <p className="text-xs text-[#5A566E] mt-1">Itemized custom quote on request</p>
                 </div>
                 <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
                   <p className="text-xs font-semibold text-[#5A566E]">Estimated Timeline</p>
@@ -234,10 +234,10 @@ function ServiceDetail({ slug }) {
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <a
-                  href="#pricing"
+                  href="#packages"
                   className="btn-tactile inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] font-semibold text-sm shadow-sm"
                 >
-                  <span>Compare Packages</span>
+                  <span>Compare Tiers &amp; Scope</span>
                   <ArrowDown className="w-4 h-4" />
                 </a>
                 <Link
@@ -254,7 +254,7 @@ function ServiceDetail({ slug }) {
             <div className="lg:col-span-5 bg-[#F7F5FF] rounded-2xl border border-[#EAE6F3] p-6 md:p-8 shadow-sm">
               <h2 className="text-2xl font-bold text-[#171525]">{selectedPackage ? 'Start your application' : 'Request a filing estimate'}</h2>
               <p className="text-sm text-[#5A566E] mt-1 mb-5">
-                {selectedPackage ? selectedPackage.name + ' · ' + selectedPackage.feeDisplay : 'Share your details to request a quote and a checklist for this filing.'}
+                {selectedPackage ? `${selectedPackage.name} · Custom Quote & Checklist` : 'Share your details to request a tailored quote and checklist for this filing.'}
               </p>
 
               <form onSubmit={handleEstimateSubmit} className="flex flex-col gap-4">
@@ -453,16 +453,16 @@ function ServiceDetail({ slug }) {
         </section>
       )}
 
-      {/* PRICING PACKAGES */}
+      {/* SERVICE PACKAGES & SCOPE TIERS */}
       {service.packages?.length > 0 && (
-        <section id="pricing" className="py-16 md:py-20 bg-white border-y border-[#EAE6F3]">
+        <section id="packages" className="py-16 md:py-20 bg-white border-y border-[#EAE6F3]">
           <div className="max-w-[1440px] mx-auto px-4 md:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <h2 className="text-3xl md:text-4xl font-bold text-[#171525]">
-                Transparent Packages
+                Service Packages &amp; Scope
               </h2>
               <p className="text-base text-[#5A566E] mt-2">
-                Professional facilitation fees are listed separately from statutory government charges and state stamp duty.
+                Select a tier matching your deliverables to request an itemized custom quote and statutory fee breakdown.
               </p>
             </div>
 
@@ -487,13 +487,9 @@ function ServiceDetail({ slug }) {
                       {pkg.tierLabel}
                     </span>
                     <h3 className="text-2xl font-bold text-[#171525] mt-2">{pkg.name}</h3>
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-4xl font-extrabold text-[#4F2BC0] tabular-nums">
-                        {pkg.feeDisplay}
-                      </span>
-                      <span className="text-sm text-[#5A566E]">+ Govt. Fees</span>
-                    </div>
-                    <p className="font-mono text-[11px] text-[#5A566E] mt-1">{pkg.disclaimer}</p>
+                    <p className="text-xs font-semibold text-[#4F2BC0] mt-2">
+                      Custom itemized quote sent on request
+                    </p>
 
                     <ul className="mt-6 flex flex-col gap-2.5 border-t border-[#EAE6F3] pt-5">
                       {pkg.features.map((feat) => (

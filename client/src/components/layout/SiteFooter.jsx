@@ -99,7 +99,6 @@ const LEGAL_LINKS = [
   { label: 'Guides', to: '/guides' },
   { label: '21 Legal Templates', to: '/legal-agreements-library' },
   { label: 'Consultation', to: '/consultation' },
-  { label: 'Pricing', to: '/pricing' },
   { label: 'Contact Us', to: '/quote' },
   { label: 'Privacy Policy', to: '/privacy' },
   { label: 'Terms & Conditions', to: '/terms' },

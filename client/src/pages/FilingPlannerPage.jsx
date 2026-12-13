@@ -49,7 +49,7 @@ export default function FilingPlannerPage() {
         </label>)}</div>
         <div className="plan-table-wrap" tabIndex={0} role="region" aria-label="Service comparison">
           <table><thead><tr><th scope="col">Filing details</th>{selections.map(s => <th scope="col" key={s.slug}>{s.shortTitle}</th>)}</tr></thead>
-            <tbody>{[['Starting fee', 'startingFeeDisplay'], ['Fee notes', 'feeFootnote'], ['Estimated timing', 'timelineDisplay'], ['Scope', 'shortDescription']].map(([label, key]) => <tr key={key}><th scope="row">{label}</th>{selections.map(s => <td key={s.slug}>{s[key] || 'Confirm with your advisor'}</td>)}</tr>)}
+            <tbody>{[['Category', 'category'], ['Process mode', 'processType'], ['Estimated timing', 'timelineDisplay'], ['Scope', 'shortDescription']].map(([label, key]) => <tr key={key}><th scope="row">{label}</th>{selections.map(s => <td key={s.slug}>{s[key] || 'Confirm with your advisor'}</td>)}</tr>)}
             <tr><th scope="row">Explore</th>{selections.map(s => <td key={s.slug}><Link className="desk-text-link" to={'/services/' + s.slug}>Service details</Link></td>)}</tr></tbody>
           </table>
         </div>

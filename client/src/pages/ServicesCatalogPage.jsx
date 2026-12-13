@@ -60,8 +60,8 @@ export default function ServicesCatalogPage() {
               <h3><Link to={`/services/${service.slug}`}>{service.shortTitle}</Link></h3>
               <p>{service.shortDescription}</p>
               <div className="directory-facts">
-                {service.startingFeeDisplay && <span>Starting fee <strong>{service.startingFeeDisplay}</strong></span>}
                 {service.timelineDisplay && <span>Timeline <strong>{service.timelineDisplay}</strong></span>}
+                <span>Mode <strong>{service.processType || '100% Online'}</strong></span>
               </div>
               <div className="directory-card-actions">
                 <Link className="desk-text-link" to={`/services/${service.slug}`}>View details</Link>

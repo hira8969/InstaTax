@@ -61,7 +61,7 @@ const INSTATAX_METRICS = [
 ];
 
 const quickTools = [
-  { title: 'Fee schedule', detail: 'Compare starting fees', to: '/pricing', Icon: Wallet },
+  { title: 'Filing planner', detail: 'Compare scope & checklists', to: '/planner', Icon: Wallet },
   { title: 'Compliance calendar', detail: 'Plan your next filing', to: '/compliance-calendar', Icon: CalendarDays },
   { title: 'Business calculators', detail: 'Estimate GST and tax', to: '/tools', Icon: Calculator },
   { title: 'Application tracker', detail: 'Check your filing status', to: '/dashboard', Icon: FileCheck2 },
@@ -315,10 +315,9 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-4 border-t border-[#EAE6F3] flex items-center justify-between gap-3">
-                <div>
-                  <span className="text-[11px] text-[#5A566E] block">Facilitation Fee</span>
-                  <strong className="text-lg font-extrabold text-[#171525] tabular-nums">{svc.startingFeeDisplay}</strong>
-                </div>
+                <span className="text-xs font-semibold text-[#5A566E]">
+                  {svc.processType || '100% Online'}
+                </span>
                 <Link
                   to={`/services/${svc.slug}`}
                   className="btn-tactile px-4 py-2 rounded-lg bg-[#673EE4] hover:bg-[#4F2BC0] text-white text-xs font-semibold"

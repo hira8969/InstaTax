@@ -277,7 +277,6 @@ const SPLIT_MEGA_MENUS = [
           { label: 'Careers at InstaTax.ai', to: '/careers' },
           { label: 'Statutory Compliance Calendar', to: '/compliance-calendar' },
           { label: 'About InstaTax.ai', to: '/about' },
-          { label: 'Transparent Pricing', to: '/pricing' },
           { label: 'Track Application Status', to: '/dashboard' },
         ],
       },
@@ -425,14 +424,14 @@ export default function SiteHeader() {
           </Link>
 
           <Link
-            to="/pricing"
+            to="/services"
             className={`px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-              location.pathname === '/pricing'
+              location.pathname === '/services'
                 ? 'bg-[#F7F5FF] text-[#673EE4]'
                 : 'text-[#171525] hover:bg-[#F7F5FF] hover:text-[#673EE4]'
             }`}
           >
-            Pricing
+            All Services
           </Link>
         </nav>
 
@@ -676,13 +675,6 @@ export default function SiteHeader() {
             className="text-sm font-semibold text-[#171525] py-2 border-b border-[#EAE6F3]"
           >
             All Services Directory
-          </Link>
-          <Link
-            to="/pricing"
-            onClick={() => setMobileOpen(false)}
-            className="text-sm font-semibold text-[#171525] py-2 border-b border-[#EAE6F3]"
-          >
-            Pricing
           </Link>
           <Link
             to="/dashboard"
