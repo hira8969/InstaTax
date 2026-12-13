@@ -11,24 +11,21 @@ import {
   Loader2,
   Scale,
   ShieldCheck,
+  Star,
   X,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import ServiceIcon from '../components/ui/ServiceIcon';
 import { serviceGroups } from '../data/serviceDirectory';
 import { filingBriefs } from '../data/filingBriefs';
+import {
+  COUNTRY_CODES,
+  FOUNDER_REVIEWS,
+  FULL_SERVICE_MAP,
+  INDIAN_STATES,
+  WHY_INSTATAX_PILLARS,
+} from '../data/fullServiceCatalog';
 import { useFilingChecklist } from '../lib/useFilingChecklist';
-
-const STATES = [
-  'Maharashtra',
-  'Karnataka',
-  'Delhi NCR',
-  'Tamil Nadu',
-  'Gujarat',
-  'Telangana',
-  'Uttar Pradesh',
-  'Other State / UT',
-];
 
 export default function ServiceDetailPage() {
   const { slug = 'private-limited-company' } = useParams();
@@ -45,6 +42,7 @@ function ServiceDetail({ slug }) {
   // Quick estimate form
   const [estForm, setEstForm] = useState({
     fullName: '',
+    countryCode: '+91',
     phone: '',
     state: 'Maharashtra',
     directorsCount: '2 Directors',
@@ -65,10 +63,21 @@ function ServiceDetail({ slug }) {
     setLoading(true);
     setError('');
     setEstResult(null);
+    const localRich = FULL_SERVICE_MAP[slug] || null;
     api
       .getServiceBySlug(slug)
-      .then((res) => setService(res.service))
-      .catch((err) => setError(err.message || 'Service not found'))
+      .then((res) => {
+        const remote = res?.service || {};
+        setService(localRich ? { ...remote, ...localRich, packages: localRich.packages?.length ? localRich.packages : remote.packages } : remote);
+      })
+      .catch((err) => {
+        if (localRich) {
+          setService(localRich);
+          setError('');
+        } else {
+          setError(err.message || 'Service not found');
+        }
+      })
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -87,7 +96,7 @@ function ServiceDetail({ slug }) {
         serviceTitle: service.shortTitle,
         estimatedFeeDisplay: service.startingFeeDisplay,
         fullName: estForm.fullName,
-        phone: estForm.phone,
+        phone: `${estForm.countryCode} ${estForm.phone}`.trim(),
         cityState: estForm.state,
         directorsCount: estForm.directorsCount,
         preferredChannel: 'whatsapp',
@@ -110,7 +119,7 @@ function ServiceDetail({ slug }) {
         serviceSlug: service.slug,
         packageName: pkg.name,
         applicantName: estForm.fullName.trim(),
-        applicantPhone: estForm.phone.trim(),
+        applicantPhone: `${estForm.countryCode} ${estForm.phone}`.trim(),
         state: estForm.state,
         directorsCount: estForm.directorsCount,
       });
@@ -181,6 +190,25 @@ function ServiceDetail({ slug }) {
                 {service.fullDescription}
               </p>
 
+              {service.inclusions?.length > 0 && (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  {service.inclusions.map((inc) => (
+                    <li key={inc} className="flex items-start gap-2 text-xs sm:text-sm font-medium text-[#171525]">
+                      <CheckCircle2 className="w-4 h-4 text-[#16A36A] shrink-0 mt-0.5" />
+                      <span>{inc}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Rating & Trust Strip */}
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#171525]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFBEB] border border-amber-200 text-amber-900">
+                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  <span>4.8 / 5 Founder Rating · Verified CA &amp; CS Review</span>
+                </span>
+              </div>
+
               {/* Key Highlights */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                 <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
@@ -248,15 +276,29 @@ function ServiceDetail({ slug }) {
                   <label htmlFor="sd-phone" className="block text-xs font-semibold text-[#171525] mb-1">
                     Mobile / WhatsApp Number *
                   </label>
-                  <input
-                    id="sd-phone"
-                    type="tel"
-                    required
-                    value={estForm.phone}
-                    onChange={(e) => setEstForm((f) => ({ ...f, phone: e.target.value }))}
-                    placeholder="+91 98XXX XXXXX"
-                    className="w-full rounded-lg border border-[#D4CCE8] bg-white px-3.5 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
-                  />
+                  <div className="flex gap-2">
+                    <select
+                      aria-label="Country code"
+                      value={estForm.countryCode}
+                      onChange={(e) => setEstForm((f) => ({ ...f, countryCode: e.target.value }))}
+                      className="w-24 rounded-lg border border-[#D4CCE8] bg-white px-2 py-2.5 text-xs text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                    >
+                      {COUNTRY_CODES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.code}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      id="sd-phone"
+                      type="tel"
+                      required
+                      value={estForm.phone}
+                      onChange={(e) => setEstForm((f) => ({ ...f, phone: e.target.value }))}
+                      placeholder="98XXX XXXXX"
+                      className="flex-1 min-w-0 rounded-lg border border-[#D4CCE8] bg-white px-3.5 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
@@ -269,7 +311,7 @@ function ServiceDetail({ slug }) {
                       onChange={(e) => setEstForm((f) => ({ ...f, state: e.target.value }))}
                       className="w-full rounded-lg border border-[#D4CCE8] bg-white px-3 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
                     >
-                      {STATES.map((st) => (
+                      {INDIAN_STATES.map((st) => (
                         <option key={st}>{st}</option>
                       ))}
                     </select>
@@ -659,6 +701,62 @@ function ServiceDetail({ slug }) {
         </div>
       </section>
 
+      {/* WHY CHOOSE INSTATAX + VERIFIED REVIEWS */}
+      <section className="py-14 md:py-16 bg-[#F7F5FF] border-t border-[#EAE6F3]">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 space-y-12">
+          <div>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171525]">
+                Why Founders Choose InstaTax.ai
+              </h2>
+              <p className="text-sm text-[#5A566E] mt-1">
+                Built to deliver clear communication, vetted legal drafting, and transparent statutory billing.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {WHY_INSTATAX_PILLARS.map((pillar) => (
+                <div key={pillar.title} className="bg-white rounded-xl border border-[#EAE6F3] p-5 shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#673EE4]">{pillar.metric}</p>
+                  <h3 className="text-base font-bold text-[#171525] mt-1">{pillar.title}</h3>
+                  <p className="text-xs text-[#5A566E] mt-1.5 leading-relaxed">{pillar.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171525]">
+                What Indian Entrepreneurs Say
+              </h2>
+              <p className="text-sm text-[#5A566E] mt-1">
+                Real compliance outcomes from incorporated startups, exporters, and social enterprises across India.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {FOUNDER_REVIEWS.slice(0, 3).map((rev) => (
+                <article key={rev.name} className="bg-white rounded-2xl border border-[#EAE6F3] p-6 shadow-sm flex flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center justify-between text-xs mb-3">
+                      <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
+                        <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                        <span>5.0 Verified</span>
+                      </span>
+                      <span className="text-[#5A566E]">{rev.city}</span>
+                    </div>
+                    <p className="text-sm text-[#171525] leading-relaxed">&ldquo;{rev.quote}&rdquo;</p>
+                  </div>
+                  <div className="pt-3 border-t border-[#EAE6F3]">
+                    <p className="text-xs font-bold text-[#171525]">{rev.name}</p>
+                    <p className="text-[11px] text-[#5A566E]">{rev.company} · {rev.service}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* EXPANDABLE SERVICE FAQs */}
       <section id="service-faqs" className="py-14 md:py-16 bg-white border-t border-slate-200">
         <div className="max-w-4xl mx-auto px-4 md:px-8">
@@ -671,24 +769,27 @@ function ServiceDetail({ slug }) {
             </p>
           </div>
           <div className="space-y-3">
-            {[
-              {
-                q: `Is physical presence required for ${service.shortTitle}?`,
-                a: 'No. InstaTax.ai executes the entire filing 100% online. You can upload KYC documents securely from anywhere in India and track every milestone on your client dashboard.',
-              },
-              {
-                q: `What is the typical timeline for ${service.shortTitle}?`,
-                a: `Most applications are processed within ${service.timelineDisplay || '5–10 working days'}, subject to MCA/GST/IP India portal verification timelines.`,
-              },
-              {
-                q: 'Are government fees and stamp duty included in the professional fee?',
-                a: 'Professional facilitation fees are listed separately from statutory government fees and state stamp duties so you always have 100% transparent itemized billing.',
-              },
-              {
-                q: 'Who handles my application after payment?',
-                a: 'A dedicated Chartered Accountant (CA), Company Secretary (CS), or IP Attorney is assigned to verify your documents, draft legal forms, and file directly on the government portal.',
-              },
-            ].map((item, idx) => {
+            {(service.faqs?.length
+              ? service.faqs
+              : [
+                  {
+                    q: `Is physical presence required for ${service.shortTitle}?`,
+                    a: 'No. InstaTax.ai executes the entire filing 100% online. You can upload KYC documents securely from anywhere in India and track every milestone on your client dashboard.',
+                  },
+                  {
+                    q: `What is the typical timeline for ${service.shortTitle}?`,
+                    a: `Most applications are processed within ${service.timelineDisplay || '5–10 working days'}, subject to MCA/GST/IP India portal verification timelines.`,
+                  },
+                  {
+                    q: 'Are government fees and stamp duty included in the professional fee?',
+                    a: 'Professional facilitation fees are listed separately from statutory government fees and state stamp duties so you always have 100% transparent itemized billing.',
+                  },
+                  {
+                    q: 'Who handles my application after payment?',
+                    a: 'A dedicated Chartered Accountant (CA), Company Secretary (CS), or IP Attorney is assigned to verify your documents, draft legal forms, and file directly on the government portal.',
+                  },
+                ]
+            ).map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div

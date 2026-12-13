@@ -57,9 +57,22 @@ export default function ToolsPage() {
   const { openQuoteModal } = useApp();
   const [params, setParams] = useSearchParams();
   const requestedTool = params.get('tool');
-  const activeTool = ['itr', 'tds', 'name', 'cost', 'gst-interest'].includes(requestedTool)
+  const activeTool = [
+    'itr',
+    'tds',
+    'name',
+    'cost',
+    'gst-interest',
+    'hsn',
+    'trademark-search',
+    'company-details',
+  ].includes(requestedTool)
     ? requestedTool
     : 'gst';
+
+  const [hsnQuery, setHsnQuery] = useState('');
+  const [tmQuery, setTmQuery] = useState('');
+  const [cinQuery, setCinQuery] = useState('');
 
   // GST State
   const [gstAmount, setGstAmount] = useState('10000');
@@ -206,6 +219,9 @@ export default function ToolsPage() {
             { id: 'itr', label: 'Income Tax Estimator', icon: Calculator },
             { id: 'tds', label: 'TDS Calculator', icon: FileSpreadsheet },
             { id: 'name', label: 'Company Name & NIC Lookup', icon: Search },
+            { id: 'hsn', label: 'HSN / SAC Finder', icon: Search },
+            { id: 'trademark-search', label: 'Trademark Search Guide', icon: Building2 },
+            { id: 'company-details', label: 'MCA Company Check', icon: Building2 },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTool === tab.id;
@@ -771,6 +787,136 @@ export default function ToolsPage() {
                 Lock This Estimate &amp; Start Incorporation
               </button>
             </div>
+          </div>
+        )}
+
+        {/* HSN & SAC Code Finder */}
+        {activeTool === 'hsn' && (
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+            <div>
+              <h2 className="text-xl font-bold text-[#171525]">GST HSN &amp; SAC Code Finder</h2>
+              <p className="text-xs text-[#5A566E] mt-1">
+                Look up common GST goods HSN codes and services SAC codes alongside standard tax rates.
+              </p>
+            </div>
+            <input
+              type="search"
+              value={hsnQuery}
+              onChange={(e) => setHsnQuery(e.target.value)}
+              placeholder="Filter by product, service, or code (e.g. SaaS, 9983, consulting, food, apparel)..."
+              className="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-[#171525]"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                { code: 'SAC 998314', gst: '18%', title: 'IT Design, SaaS Software & Web Application Development' },
+                { code: 'SAC 998311', gst: '18%', title: 'Management Consulting & Business Strategy Advisory' },
+                { code: 'SAC 998221', gst: '18%', title: 'Accounting, Audit, Bookkeeping & Tax Return Services' },
+                { code: 'SAC 998361', gst: '18%', title: 'Digital Marketing, Branding & Advertising Agency Services' },
+                { code: 'SAC 996331', gst: '5%', title: 'Restaurants, Cloud Kitchens & Takeaway Food Services' },
+                { code: 'HSN 6109', gst: '5% / 12%', title: 'Knitted T-Shirts & Casual Apparel D2C Retail' },
+                { code: 'HSN 2106', gst: '18%', title: 'Nutraceuticals, Health Supplements & Packaged Food Mixes' },
+                { code: 'HSN 8517', gst: '18%', title: 'Electronic Communication & Smart Consumer Devices' },
+              ]
+                .filter(
+                  (row) =>
+                    row.code.toLowerCase().includes(hsnQuery.toLowerCase()) ||
+                    row.title.toLowerCase().includes(hsnQuery.toLowerCase())
+                )
+                .map((row) => (
+                  <div key={row.code} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-mono font-bold text-[#673EE4]">{row.code}</p>
+                      <p className="text-sm font-medium text-[#171525] mt-1">{row.title}</p>
+                    </div>
+                    <span className="shrink-0 h-fit px-2.5 py-1 rounded-full bg-[#EEE9FF] text-[#4F2BC0] text-xs font-bold">
+                      GST {row.gst}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* Trademark Search & Nice Class Guide */}
+        {activeTool === 'trademark-search' && (
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+            <div>
+              <h2 className="text-xl font-bold text-[#171525]">Trademark Class &amp; Conflict Readiness Check</h2>
+              <p className="text-xs text-[#5A566E] mt-1">
+                Identify the right Nice Trademark Classes before requesting an IP India public search &amp; TM-A filing.
+              </p>
+            </div>
+            <input
+              type="text"
+              value={tmQuery}
+              onChange={(e) => setTmQuery(e.target.value)}
+              placeholder="Enter brand name or industry (e.g. FinSpark, clothing, software, food)..."
+              className="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-[#171525]"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                { cls: 'Class 9 & 42', desc: 'Mobile apps, SaaS platforms, AI software, electronics & cloud APIs' },
+                { cls: 'Class 35', desc: 'E-commerce marketplaces, retail stores, B2B trading & marketing agencies' },
+                { cls: 'Class 25', desc: 'Apparel, footwear, D2C fashion labels & sportswear merchandise' },
+                { cls: 'Class 30 & 43', desc: 'Packaged foods, snacks, spices, restaurants, cafes & cloud kitchens' },
+                { cls: 'Class 5 & 44', desc: 'Pharmaceuticals, Ayurveda, cosmetics & healthcare/telemedicine clinics' },
+                { cls: 'Class 36 & 41', desc: 'Fintech, NBFC finance, EdTech courses, coaching & media publications' },
+              ].map((item) => (
+                <div key={item.cls} className="p-4 rounded-xl border border-slate-200 bg-[#F7F5FF]">
+                  <p className="text-sm font-bold text-[#673EE4]">{item.cls}</p>
+                  <p className="text-xs text-[#5A566E] mt-1.5 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+            <Link
+              to="/services/trademark-registration"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#673EE4] text-white text-sm font-semibold"
+            >
+              <span>Request Official Public Clearance Search</span>
+            </Link>
+          </div>
+        )}
+
+        {/* Registered Company / CIN Lookup Checklist */}
+        {activeTool === 'company-details' && (
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
+            <div>
+              <h2 className="text-xl font-bold text-[#171525]">MCA Registered Company &amp; CIN Format Validator</h2>
+              <p className="text-xs text-[#5A566E] mt-1">
+                Validate a 21-character Indian Corporate Identification Number (CIN) or request full MCA master-data &amp; charge verification.
+              </p>
+            </div>
+            <input
+              type="text"
+              value={cinQuery}
+              onChange={(e) => setCinQuery(e.target.value.toUpperCase())}
+              placeholder="Paste 21-char CIN (e.g. U72900OR2024PTC045123) or Company Name..."
+              className="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-mono text-[#171525]"
+            />
+            {cinQuery.trim().length > 0 && (
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 text-sm">
+                {/^[LU]\d{5}[A-Z]{2}\d{4}(PTC|PLC|OPC|NPL|FTC)\d{6}$/.test(cinQuery.trim()) ? (
+                  <p className="text-emerald-700 font-semibold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>
+                      Valid MCA CIN structure detected (Listing: {cinQuery[0] === 'L' ? 'Listed' : 'Unlisted'}, State: {cinQuery.slice(6, 8)}, Year: {cinQuery.slice(8, 12)}, Type: {cinQuery.slice(12, 15)}).
+                    </span>
+                  </p>
+                ) : (
+                  <p className="text-amber-700 font-semibold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4" />
+                    <span>Enter a 21-character CIN or submit the company name below for full ROC master data &amp; compliance report.</span>
+                  </p>
+                )}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => openQuoteModal('annual-roc-tax-compliance')}
+              className="px-5 py-2.5 rounded-lg bg-[#673EE4] text-white text-sm font-semibold cursor-pointer"
+            >
+              Request MCA Due-Diligence &amp; Director Report
+            </button>
           </div>
         )}
       </section>

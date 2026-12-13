@@ -11,28 +11,96 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../ui/BrandLogo';
 
-const COMPANY_LINKS = [
-  { label: 'About Us', to: '/about' },
-  { label: 'Business Tools', to: '/tools' },
-  { label: 'Compliance Calendar', to: '/compliance-calendar' },
-  { label: 'Track Application', to: '/dashboard' },
-  { label: 'Contact Us', to: '/quote' },
+const DIRECTORY_COLUMNS = [
+  {
+    heading: 'Registrations',
+    links: [
+      { label: 'Company Incorporation', to: '/services/company-registration' },
+      { label: 'Private Limited Company', to: '/services/private-limited-company' },
+      { label: 'LLP Registration', to: '/services/llp-registration' },
+      { label: 'OPC Registration', to: '/services/one-person-company' },
+      { label: 'Sole Proprietorship', to: '/services/sole-proprietorship' },
+      { label: 'Section 8 Company', to: '/services/section-8-company' },
+      { label: 'Partnership Firm', to: '/services/partnership-firm' },
+      { label: 'Virtual Office', to: '/services/virtual-office' },
+    ],
+  },
+  {
+    heading: 'Compliance & Taxation',
+    links: [
+      { label: 'Private Limited Compliance', to: '/services/annual-roc-tax-compliance' },
+      { label: 'LLP Compliance', to: '/services/llp-compliance' },
+      { label: 'Winding Up / Strike Off', to: '/services/company-closure-strike-off' },
+      { label: 'Bookkeeping & Accounting', to: '/services/accounting-payroll' },
+      { label: 'Change Company Name', to: '/services/change-company-name' },
+      { label: 'Income Tax Return Filing', to: '/services/income-tax-return' },
+      { label: 'GST Registration', to: '/services/gst-registration' },
+      { label: 'GST Return Filing', to: '/services/gst-return-filing' },
+    ],
+  },
+  {
+    heading: 'Business Licenses',
+    links: [
+      { label: 'Shop & Establishment', to: '/services/trade-shop-establishment-license' },
+      { label: 'Gumasta License', to: '/services/trade-shop-establishment-license' },
+      { label: 'BIS Registration', to: '/services/bis-isi-certification' },
+      { label: 'Import Export Code', to: '/services/import-export-code' },
+      { label: 'CDSCO Registration', to: '/services/cdsco-registration' },
+      { label: 'ISO Certification', to: '/services/iso-certification' },
+      { label: 'RERA Registration', to: '/services/rera-registration' },
+      { label: 'RCMC & RNI Registration', to: '/services/rcmc-registration' },
+    ],
+  },
+  {
+    heading: 'IPR & Tools',
+    links: [
+      { label: 'Trademark Registration', to: '/services/trademark-registration' },
+      { label: 'Copyright Registration', to: '/services/copyright-registration' },
+      { label: 'Patent Registration', to: '/services/patent-registration' },
+      { label: 'Trademark Objection', to: '/services/trademark-objection' },
+      { label: 'Design Registration', to: '/services/design-registration' },
+      { label: 'NIC & Company Check', to: '/tools?tool=name' },
+      { label: 'GST Interest Calculator', to: '/tools?tool=gst-interest' },
+      { label: 'HSN Code Finder', to: '/tools?tool=hsn' },
+    ],
+  },
+  {
+    heading: 'Registration Across India',
+    links: [
+      { label: 'Ahmedabad', to: '/locations/company-registration-ahmedabad' },
+      { label: 'Delhi NCR', to: '/locations/company-registration-delhi' },
+      { label: 'Bangalore', to: '/locations/company-registration-bangalore' },
+      { label: 'Hyderabad', to: '/locations/company-registration-hyderabad' },
+      { label: 'Chennai', to: '/locations/company-registration-chennai' },
+      { label: 'Mumbai', to: '/locations/company-registration-mumbai' },
+      { label: 'Kolkata', to: '/locations/company-registration-kolkata' },
+      { label: 'Pune & Bhubaneswar', to: '/locations/company-registration-bhubaneswar' },
+    ],
+  },
+  {
+    heading: 'Virtual Office & CA Desk',
+    links: [
+      { label: 'Virtual Office Bangalore', to: '/locations/virtual-office-bangalore' },
+      { label: 'Virtual Office Delhi', to: '/locations/virtual-office-delhi' },
+      { label: 'Virtual Office Mumbai', to: '/locations/virtual-office-mumbai' },
+      { label: 'Virtual Office Gurgaon', to: '/locations/virtual-office-gurgaon' },
+      { label: 'CA Services Delhi', to: '/locations/ca-services-delhi' },
+      { label: 'CA Services Mumbai', to: '/locations/ca-services-mumbai' },
+      { label: 'CA Services Bangalore', to: '/locations/ca-services-bangalore' },
+      { label: 'CA Services Bhubaneswar', to: '/locations/ca-services-bhubaneswar' },
+    ],
+  },
 ];
 
 const LEGAL_LINKS = [
+  { label: 'About Us', to: '/about' },
+  { label: 'Guides', to: '/guides' },
+  { label: 'Consultation', to: '/consultation' },
+  { label: 'Contact Us', to: '/quote' },
   { label: 'Privacy Policy', to: '/privacy' },
   { label: 'Terms & Conditions', to: '/terms' },
   { label: 'Refund Policy', to: '/refund' },
   { label: 'Disclaimer', to: '/disclaimer' },
-];
-
-const SERVICE_LINKS = [
-  { label: 'Private Limited Co.', to: '/services/private-limited-company' },
-  { label: 'GST Registration', to: '/services/gst-registration' },
-  { label: 'Trademark & IP', to: '/services/trademark-registration' },
-  { label: 'LLP Registration', to: '/services/llp-registration' },
-  { label: 'Accounting & Payroll', to: '/services/accounting-payroll' },
-  { label: 'All Services Directory', to: '/services' },
 ];
 
 const SOCIAL_LINKS = [
@@ -97,9 +165,8 @@ export default function SiteFooter() {
   return (
     <footer
       id="footer"
-      className="relative bg-[#0E0C1A] text-slate-200 pt-12 pb-24 border-t border-white/10 overflow-hidden"
+      className="relative bg-[#0E0C1A] text-slate-200 pt-12 pb-20 border-t border-white/10 overflow-hidden"
     >
-      {/* Subtle top purple accent hairline */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#7C5AF0]/70 to-transparent"
@@ -107,7 +174,7 @@ export default function SiteFooter() {
 
       <div className="site-footer-inner">
         {/* Top Action Banner */}
-        <div className="mb-12 rounded-2xl bg-gradient-to-r from-[#1D163B] via-[#17132D] to-[#131024] border border-white/10 px-6 py-6 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="mb-10 rounded-2xl bg-gradient-to-r from-[#1D163B] via-[#17132D] to-[#131024] border border-white/10 px-6 py-6 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-[#B49DFF] mb-1">
               Start Your Filing Online
@@ -135,25 +202,19 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        {/* Main 5-Column Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.75fr_0.85fr_0.8fr_1.55fr] gap-10 pb-12 border-b border-white/10">
-          {/* Col 1: Brand + Initiative + Newsletter */}
-          <div className="sm:col-span-2 lg:col-span-1 flex flex-col gap-5">
-            <div>
-              <BrandLogo variant="white-on-dark" size="md" className="w-fit mb-3" />
-              <p className="text-sm text-slate-300/85 leading-relaxed max-w-sm">
-                Your trusted partner for legal, tax, and compliance services across India.
-              </p>
-              <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                <Building2 className="w-3.5 h-3.5 text-[#9F85F7] shrink-0" />
-                <span>An initiative of TSMTX Solutions Private Limited</span>
-              </div>
+        {/* Brand + Newsletter + Office Contact Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <BrandLogo variant="white-on-dark" size="md" className="w-fit" />
+            <p className="text-sm text-slate-300/85 leading-relaxed max-w-md">
+              Your trusted digital partner for incorporation, taxation, licensing, IPR, and regulatory compliance across India.
+            </p>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+              <Building2 className="w-3.5 h-3.5 text-[#9F85F7] shrink-0" />
+              <span>An initiative of TSMTX Solutions Private Limited</span>
             </div>
 
             <div className="pt-1 max-w-sm">
-              <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2.5">
-                Compliance Due-Date Alerts
-              </h3>
               {subscribed ? (
                 <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 text-xs text-emerald-300">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -169,7 +230,7 @@ export default function SiteFooter() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your work email"
+                    placeholder="Subscribe for compliance alerts"
                     aria-label="Email address for compliance updates"
                     className="w-full min-w-0 bg-transparent px-2.5 py-1.5 text-sm text-white placeholder:text-slate-400 focus:outline-none"
                   />
@@ -185,129 +246,111 @@ export default function SiteFooter() {
             </div>
           </div>
 
-          {/* Col 2: Company */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-4">
-              Company
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {COMPANY_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    to={item.to}
-                    className="inline-block text-slate-300/80 hover:text-white hover:translate-x-0.5 transition-all"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 3: Services */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-4">
-              Services
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {SERVICE_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    to={item.to}
-                    className="inline-block text-slate-300/80 hover:text-white hover:translate-x-0.5 transition-all"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 4: Legal */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-4">
-              Legal
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {LEGAL_LINKS.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    to={item.to}
-                    className="inline-block text-slate-300/80 hover:text-white hover:translate-x-0.5 transition-all"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 5: Get In Touch Card */}
-          <div className="sm:col-span-2 lg:col-span-1">
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-5 h-full">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-4">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-5">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-3.5">
                 Get In Touch
               </h3>
-              <ul className="space-y-3.5 text-sm text-slate-300/90">
+              <ul className="space-y-3 text-xs sm:text-sm text-slate-300/90">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-[#9F85F7] shrink-0 mt-0.5" />
-                  <span className="leading-relaxed text-xs sm:text-sm">
-                    Mallick Complex, Plot No. A/69, Kharavela Nagar, Unit 3, Bhubaneswar, Odisha, 751001
-                  </span>
+                  <span>Mallick Complex, Plot No. A/69, Kharavela Nagar, Unit 3, Bhubaneswar, Odisha, 751001</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Phone className="w-4 h-4 text-[#9F85F7] shrink-0 mt-0.5" />
-                  <div className="leading-relaxed">
-                    <div className="flex flex-wrap gap-x-2 text-xs sm:text-sm">
-                      <a href="tel:+919090607089" className="hover:text-white transition-colors">
-                        9090607089
-                      </a>
+                  <div>
+                    <div className="flex flex-wrap gap-x-2">
+                      <a href="tel:+919090607089" className="hover:text-white transition-colors">9090607089</a>
                       <span className="text-slate-500">·</span>
-                      <a href="tel:+919583958999" className="hover:text-white transition-colors">
-                        9583958999
-                      </a>
+                      <a href="tel:+919583958999" className="hover:text-white transition-colors">9583958999</a>
                     </div>
                     <div className="text-xs text-slate-400 mt-0.5">Tel: 0674-2917699</div>
                   </div>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[#9F85F7] shrink-0" />
-                  <a
-                    href="mailto:contact@instatax.ai"
-                    className="text-xs sm:text-sm hover:text-white transition-colors"
-                  >
+                  <a href="mailto:contact@instatax.ai" className="hover:text-white transition-colors">
                     contact@instatax.ai
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Clock className="w-4 h-4 text-[#9F85F7] shrink-0" />
-                  <span className="text-xs sm:text-sm whitespace-nowrap">Mon - Sat, 10 AM - 6 PM</span>
+                  <span>Mon - Sat, 10 AM - 6 PM</span>
                 </li>
               </ul>
+            </div>
+
+            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-5">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-3.5">
+                Company &amp; Policies
+              </h3>
+              <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                {LEGAL_LINKS.map((item) => (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    className="text-slate-300/80 hover:text-white transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright & Social Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs sm:text-sm text-slate-300 font-medium">
-            © 2024 InstaTax.ai. All rights reserved.
+        {/* Full Website Directory Grid */}
+        <div className="py-10 border-b border-white/10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8">
+          {DIRECTORY_COLUMNS.map((col) => (
+            <div key={col.heading}>
+              <h3 className="text-[11px] font-bold uppercase tracking-widest text-[#B49DFF] mb-3.5">
+                {col.heading}
+              </h3>
+              <ul className="space-y-2 text-xs">
+                {col.links.map((item) => (
+                  <li key={`${col.heading}-${item.label}`}>
+                    <Link
+                      to={item.to}
+                      className="inline-block text-slate-300/80 hover:text-white transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Disclaimer + Copyright & Social Bar */}
+        <div className="pt-7 flex flex-col gap-5">
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            <strong className="text-slate-300">Disclaimer:</strong> InstaTax.ai is a technology-enabled business facilitation platform connecting founders with independent qualified Chartered Accountants, Company Secretaries, and legal professionals. Not affiliated with any government authority.{' '}
+            <Link to="/disclaimer" className="text-[#B49DFF] hover:underline">
+              Full Disclaimer
+            </Link>
           </p>
 
-          <div className="flex items-center gap-2">
-            {SOCIAL_LINKS.map((social) => (
-              <a
-                key={social.name}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`InstaTax.ai on ${social.name}`}
-                title={social.name}
-                className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-300 hover:bg-[#673EE4] hover:border-[#673EE4] hover:text-white hover:-translate-y-0.5 transition-all"
-              >
-                {social.icon}
-              </a>
-            ))}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs sm:text-sm text-slate-300 font-medium">
+              © 2024 InstaTax.ai. All rights reserved.
+            </p>
+
+            <div className="flex items-center gap-2">
+              {SOCIAL_LINKS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`InstaTax.ai on ${social.name}`}
+                  title={social.name}
+                  className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-300 hover:bg-[#673EE4] hover:border-[#673EE4] hover:text-white hover:-translate-y-0.5 transition-all"
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

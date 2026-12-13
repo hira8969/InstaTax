@@ -1,24 +1,40 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api';
+import { FULL_SERVICE_LIST } from '../data/fullServiceCatalog';
 
 const AppContext = createContext(null);
+
+function mergeWithCatalog(remoteServices = []) {
+  const map = new Map();
+  FULL_SERVICE_LIST.forEach((item) => map.set(item.slug, item));
+  remoteServices.forEach((remote) => {
+    const existing = map.get(remote.slug) || {};
+    map.set(remote.slug, { ...existing, ...remote });
+  });
+  return Array.from(map.values());
+}
 
 export function AppProvider({ children }) {
   const [user, setUser] = useState(null);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quotePreselect, setQuotePreselect] = useState('Private Limited Company Registration');
-  const [services, setServices] = useState([]);
-  const [servicesStatus, setServicesStatus] = useState('loading');
+  const [services, setServices] = useState(() => FULL_SERVICE_LIST);
+  const [servicesStatus, setServicesStatus] = useState('ready');
 
   useEffect(() => {
     let active = true;
     api.getServices()
       .then((res) => {
         if (!active) return;
-        setServices(res.services || []);
+        setServices(mergeWithCatalog(res.services || []));
         setServicesStatus('ready');
       })
-      .catch(() => { if (active) setServicesStatus('error'); });
+      .catch(() => {
+        if (active) {
+          setServices(FULL_SERVICE_LIST);
+          setServicesStatus('ready');
+        }
+      });
 
     const token = localStorage.getItem('instatax_token');
     if (token) {

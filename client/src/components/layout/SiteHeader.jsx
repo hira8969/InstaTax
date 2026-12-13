@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
+  ChevronRight,
   LogOut,
   Menu,
   Search,
@@ -9,49 +10,120 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { FULL_SERVICE_LIST } from '../../data/fullServiceCatalog';
 import BrandLogo from '../ui/BrandLogo';
 
-const MEGA_MENUS = [
+const SPLIT_MEGA_MENUS = [
   {
     key: 'registrations',
     label: 'Registrations',
-    columns: [
+    tabs: [
       {
-        heading: 'Company & Startup',
-        links: [
+        key: 'company-registration',
+        label: 'Company Registration',
+        items: [
+          { label: 'Company Incorporation', to: '/services/company-registration' },
           { label: 'Private Limited Company', to: '/services/private-limited-company' },
-          { label: 'One Person Company (OPC)', to: '/services/one-person-company' },
           { label: 'LLP Registration', to: '/services/llp-registration' },
+          { label: 'Public Limited Company', to: '/services/public-limited-company' },
           { label: 'Partnership Firm', to: '/services/partnership-firm' },
           { label: 'Sole Proprietorship', to: '/services/sole-proprietorship' },
-          { label: 'Public Limited Company', to: '/services/public-limited-company' },
+          { label: 'One Person Company', to: '/services/one-person-company' },
+          { label: 'Startup India (DPIIT)', to: '/services/startup-india-registration' },
+          { label: 'Virtual Office', to: '/services/virtual-office' },
+          { label: 'Nidhi Company', to: '/services/nidhi-company' },
+          { label: 'Microfinance Company', to: '/services/microfinance-company' },
+          { label: 'Producer Company', to: '/services/producer-company' },
+          { label: 'Indian Subsidiary', to: '/services/indian-subsidiary-registration' },
+          { label: 'Foreign Subsidiary Company', to: '/services/foreign-subsidiary-company' },
+          { label: 'Foreign Company Setup', to: '/services/international-business-setup' },
         ],
       },
       {
-        heading: 'Specialized & NGO',
-        links: [
-          { label: 'DPIIT Startup India', to: '/services/startup-india-registration' },
-          { label: 'Section 8 NGO Company', to: '/services/section-8-company' },
-          { label: 'Indian Subsidiary (FDI)', to: '/services/indian-subsidiary-registration' },
-          { label: 'Nidhi / Producer Company', to: '/services/nidhi-producer-company' },
-          { label: 'Global Setup (UAE/US/UK)', to: '/services/international-business-setup' },
+        key: 'ngo',
+        label: 'NGO',
+        items: [
+          { label: 'Section 8 Company', to: '/services/section-8-company' },
+          { label: 'Trust Registration', to: '/services/trust-registration' },
+          { label: 'Society Registration', to: '/services/society-registration' },
+          { label: 'Section 8 Microfinance', to: '/services/microfinance-company' },
+          { label: 'NGO Darpan', to: '/services/ngo-darpan' },
+          { label: '12A and 80G', to: '/services/12a-80g-registration' },
+          { label: 'FCRA Registration', to: '/services/fcra-registration' },
+          { label: 'CSR Registration', to: '/services/csr-1-registration' },
         ],
       },
       {
-        heading: 'Licenses & Standards',
-        links: [
+        key: 'licenses-certifications',
+        label: 'Licenses & Certifications',
+        items: [
           { label: 'MSME / Udyam Registration', to: '/services/udyam-registration' },
-          { label: 'FSSAI Food License', to: '/services/fssai-registration' },
-          { label: 'Trade & Shop Act (Gumasta)', to: '/services/trade-shop-establishment-license' },
-          { label: 'BIS, ISI Mark & Hallmark', to: '/services/bis-isi-certification' },
+          { label: 'Professional Tax / PTEC', to: '/services/professional-tax-registration' },
+          { label: 'PSARA License', to: '/services/psara-license' },
+          { label: 'IEC Registration', to: '/services/import-export-code' },
+          { label: 'AD Code Registration', to: '/services/ad-code-registration' },
+          { label: 'CDSCO Registration', to: '/services/cdsco-registration' },
+          { label: 'Drug License', to: '/services/drug-license' },
+          { label: 'Medical Device Registration', to: '/services/medical-device-registration' },
           { label: 'ISO Certification', to: '/services/iso-certification' },
+          { label: 'RERA Registration', to: '/services/rera-registration' },
+          { label: 'ZED Certification', to: '/services/zed-certification' },
+          { label: 'CMMI Certification', to: '/services/cmmi-certification' },
+          { label: 'RCMC Registration', to: '/services/rcmc-registration' },
+          { label: 'ICEGATE Registration', to: '/services/icegate-registration' },
+          { label: 'CE Certification', to: '/services/ce-certification' },
         ],
       },
       {
-        heading: 'Trade & Sectoral',
-        links: [
-          { label: 'Import Export Code (IEC)', to: '/services/import-export-code' },
+        key: 'fssai',
+        label: 'FSSAI Registration',
+        items: [
+          { label: 'FSSAI Basic Registration', to: '/services/fssai-registration' },
+          { label: 'FSSAI State & Central License', to: '/services/fssai-registration' },
+          { label: 'APEDA Food Export', to: '/services/apeda-registration' },
+          { label: 'Spice Board CRES', to: '/services/spice-board-registration' },
+          { label: 'Tea Board License', to: '/services/tea-board-registration' },
+          { label: 'Halal Certification', to: '/services/halal-certification' },
+        ],
+      },
+      {
+        key: 'trade-license',
+        label: 'Trade License',
+        items: [
+          { label: 'Shop & Establishment License', to: '/services/trade-shop-establishment-license' },
+          { label: 'Gumasta License', to: '/services/trade-shop-establishment-license' },
           { label: 'Digital Signature (DSC)', to: '/services/digital-signature-certificate' },
+          { label: 'EPF & ESIC Registration', to: '/services/pf-esic-registration' },
+        ],
+      },
+      {
+        key: 'bis',
+        label: 'BIS Registration',
+        items: [
+          { label: 'BIS CRS Registration', to: '/services/bis-isi-certification' },
+          { label: 'ISI Mark Certification', to: '/services/isi-mark-certification' },
+          { label: 'GMP Certification', to: '/services/gmp-certification' },
+        ],
+      },
+      {
+        key: 'international-setup',
+        label: 'International Business Setup',
+        items: [
+          { label: 'Indian Subsidiary (FDI)', to: '/services/indian-subsidiary-registration' },
+          { label: 'Foreign Subsidiary Company', to: '/services/foreign-subsidiary-company' },
+          { label: 'UAE / US / UK / SG Setup', to: '/services/international-business-setup' },
+          { label: 'SEPC Export License', to: '/services/sepc-license' },
+          { label: 'SAFTA Certificate', to: '/services/safta-license' },
+          { label: 'TEXPROCIL Registration', to: '/services/texprocil-registration' },
+        ],
+      },
+      {
+        key: 'other-services',
+        label: 'Other Services',
+        items: [
+          { label: 'RNI Registration', to: '/services/rni-registration' },
+          { label: 'ISSN / ISBN Registration', to: '/services/issn-isbn-registration' },
+          { label: 'Tobacco Board License', to: '/services/tobacco-license' },
           { label: 'PSARA / Drug / RERA', to: '/services/psara-drug-rera-license' },
           { label: 'All Services Directory', to: '/services' },
         ],
@@ -61,109 +133,136 @@ const MEGA_MENUS = [
   {
     key: 'compliance',
     label: 'Compliance',
-    columns: [
+    tabs: [
       {
-        heading: 'Annual & ROC',
-        links: [
-          { label: 'Annual ROC & Tax Compliance', to: '/services/annual-roc-tax-compliance' },
-          { label: 'Business Compliance Calendar', to: '/compliance-calendar' },
-          { label: 'Accounting & Payroll', to: '/services/accounting-payroll' },
-          { label: 'EPF & ESIC Registration', to: '/services/pf-esic-registration' },
-        ],
-      },
-      {
-        heading: 'MCA & Event-Based',
-        links: [
+        key: 'annual-roc',
+        label: 'Annual & ROC Filings',
+        items: [
+          { label: 'Private Limited Compliance', to: '/services/annual-roc-tax-compliance' },
+          { label: 'LLP Compliance (Form 8 & 11)', to: '/services/llp-compliance' },
+          { label: 'Change Company Name', to: '/services/change-company-name' },
           { label: 'Director / Office Change & KYC', to: '/services/mca-event-based-compliance' },
-          { label: 'Close Company / LLP (STK-2)', to: '/services/company-closure-strike-off' },
+          { label: 'Winding Up / Strike Off', to: '/services/company-closure-strike-off' },
+          { label: 'Compliance Calendar', to: '/compliance-calendar' },
+        ],
+      },
+      {
+        key: 'accounts-legal',
+        label: 'Accounts & Legal',
+        items: [
+          { label: 'Bookkeeping & Accounting', to: '/services/accounting-payroll' },
+          { label: 'Payroll, EPF & ESIC', to: '/services/pf-esic-registration' },
           { label: 'Virtual CFO & Pitch Deck', to: '/services/virtual-cfo-pitch-deck' },
+          { label: 'Legal & Founders Agreements', to: '/services/legal-agreements' },
         ],
       },
       {
-        heading: 'Agreements & Legal',
-        links: [
-          { label: 'Founders, SHA, NDA & MSA', to: '/services/legal-agreements' },
-          { label: 'Track Application Status', to: '/dashboard' },
-        ],
-      },
-      {
-        heading: 'Environmental & RBI',
-        links: [
-          { label: 'EPR & Pollution Control', to: '/services/epr-environmental-compliance' },
+        key: 'sectoral',
+        label: 'Environmental & RBI',
+        items: [
+          { label: 'EPR & Pollution Compliance', to: '/services/epr-environmental-compliance' },
           { label: 'NBFC & Fintech Licensing', to: '/services/nbfc-fintech-regulatory' },
+          { label: 'CSR-1 NGO Eligibility', to: '/services/csr-1-registration' },
         ],
       },
     ],
   },
   {
-    key: 'ipr-tax',
-    label: 'IPR & Tax',
-    columns: [
+    key: 'ipr',
+    label: 'IPR',
+    tabs: [
       {
-        heading: 'Trademark & Brand',
-        links: [
+        key: 'trademarks',
+        label: 'Trademark & Brand',
+        items: [
           { label: 'Trademark Registration', to: '/services/trademark-registration' },
-          { label: 'Trademark Objection & Hearing', to: '/services/trademark-objection-opposition' },
-          { label: 'Trademark Renewal (TM-R)', to: '/services/trademark-renewal' },
+          { label: 'Trademark Objection', to: '/services/trademark-objection' },
+          { label: 'Trademark Opposition', to: '/services/trademark-opposition' },
+          { label: 'Trademark Renewal', to: '/services/trademark-renewal' },
+          { label: 'Trademark Class Lookup', to: '/tools?tool=trademark-search' },
         ],
       },
       {
-        heading: 'Copyright, Patent & Design',
-        links: [
+        key: 'ip-rights',
+        label: 'Copyright, Patent & Design',
+        items: [
           { label: 'Copyright Registration', to: '/services/copyright-registration' },
-          { label: 'Patent Search & Filing', to: '/services/patent-registration' },
-          { label: 'Industrial Design IP', to: '/services/design-registration' },
-        ],
-      },
-      {
-        heading: 'GST Services',
-        links: [
-          { label: 'GST Registration', to: '/services/gst-registration' },
-          { label: 'GST Return Filing (GSTR-1/3B)', to: '/services/gst-return-filing' },
-        ],
-      },
-      {
-        heading: 'Income Tax & TDS',
-        links: [
-          { label: 'Income Tax Return (ITR-1 to 7)', to: '/services/income-tax-return' },
-          { label: 'Quarterly TDS Returns', to: '/services/tds-return-filing' },
+          { label: 'Patent Registration', to: '/services/patent-registration' },
+          { label: 'Design Registration', to: '/services/design-registration' },
         ],
       },
     ],
   },
   {
-    key: 'tools',
-    label: 'Tools & More',
-    columns: [
+    key: 'taxation',
+    label: 'Taxation',
+    tabs: [
       {
-        heading: 'Free Calculators',
-        links: [
-          { label: 'GST calculator', to: '/tools?tool=gst' },
-          { label: 'Income tax estimator', to: '/tools?tool=itr' },
-          { label: 'TDS calculator', to: '/tools?tool=tds' },
-          { label: 'Company Name & NIC Lookup', to: '/tools?tool=name' },
+        key: 'gst',
+        label: 'GST Filings',
+        items: [
+          { label: 'GST Registration', to: '/services/gst-registration' },
+          { label: 'GST Return Filing', to: '/services/gst-return-filing' },
+          { label: 'GST Amount Calculator', to: '/tools?tool=gst' },
+          { label: 'GST Interest Calculator', to: '/tools?tool=gst-interest' },
+          { label: 'HSN & SAC Finder', to: '/tools?tool=hsn' },
         ],
       },
       {
-        heading: 'Calendars & Guides',
-        links: [
+        key: 'income-tax',
+        label: 'Income Tax & TDS',
+        items: [
+          { label: 'Income Tax Return Filing', to: '/services/income-tax-return' },
+          { label: 'Quarterly TDS Returns', to: '/services/tds-return-filing' },
+          { label: '12A & 80G NGO Exemption', to: '/services/12a-80g-registration' },
+          { label: 'Income Tax Estimator', to: '/tools?tool=itr' },
+          { label: 'TDS Section Calculator', to: '/tools?tool=tds' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'more',
+    label: 'More',
+    tabs: [
+      {
+        key: 'tools',
+        label: 'Tools & Calculators',
+        items: [
+          { label: 'NIC Code Finder', to: '/tools?tool=name' },
+          { label: 'Trademark Search Guide', to: '/tools?tool=trademark-search' },
+          { label: 'Company Name & MCA Check', to: '/tools?tool=name' },
+          { label: 'Registered Company Details', to: '/tools?tool=company-details' },
+          { label: 'GST Interest Calculator', to: '/tools?tool=gst-interest' },
+          { label: 'HSN Code Finder', to: '/tools?tool=hsn' },
+          { label: 'ROC Stamp Duty Estimator', to: '/tools?tool=cost' },
+          { label: 'Filing Planner', to: '/planner' },
+        ],
+      },
+      {
+        key: 'cities',
+        label: 'Major Cities',
+        items: [
+          { label: 'Company Registration in Delhi', to: '/locations/company-registration-delhi' },
+          { label: 'Company Registration in Mumbai', to: '/locations/company-registration-mumbai' },
+          { label: 'Company Registration in Bangalore', to: '/locations/company-registration-bangalore' },
+          { label: 'Company Registration in Hyderabad', to: '/locations/company-registration-hyderabad' },
+          { label: 'Company Registration in Chennai', to: '/locations/company-registration-chennai' },
+          { label: 'Company Registration in Pune', to: '/locations/company-registration-pune' },
+          { label: 'Company Registration in Ahmedabad', to: '/locations/company-registration-ahmedabad' },
+          { label: 'Company Registration in Kolkata', to: '/locations/company-registration-kolkata' },
+          { label: 'Company Registration in Bhubaneswar', to: '/locations/company-registration-bhubaneswar' },
+        ],
+      },
+      {
+        key: 'guides-company',
+        label: 'Guides & Company',
+        items: [
+          { label: 'Compliance & Tax Guides', to: '/guides' },
           { label: 'Statutory Compliance Calendar', to: '/compliance-calendar' },
-          { label: 'Filing preparation guides', to: '/#blog' },
-          { label: 'Compare services & plan a filing', to: '/planner' },
-        ],
-      },
-      {
-        heading: 'Company & Support',
-        links: [
           { label: 'About InstaTax.ai', to: '/about' },
           { label: 'Transparent Pricing', to: '/pricing' },
-        ],
-      },
-      {
-        heading: 'Expert Desk',
-        links: [
-          { label: 'Talk to a CA / CS', to: '/quote' },
-          { label: 'Client Portal Login', to: '/login' },
+          { label: 'Track Application Status', to: '/dashboard' },
         ],
       },
     ],
@@ -173,6 +272,7 @@ const MEGA_MENUS = [
 export default function SiteHeader() {
   const { user, services, openQuoteModal, logout } = useApp();
   const [openMenu, setOpenMenu] = useState(null);
+  const [activeTabKey, setActiveTabKey] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -190,14 +290,15 @@ export default function SiteHeader() {
     }
   };
 
-  const handleHoverEnter = (key) => {
+  const handleHoverEnter = (menu) => {
     clearCloseTimer();
-    setOpenMenu(key);
+    setOpenMenu(menu.key);
+    setActiveTabKey(menu.tabs[0]?.key || '');
   };
 
   const handleHoverLeave = () => {
     clearCloseTimer();
-    closeTimerRef.current = setTimeout(() => setOpenMenu(null), 130);
+    closeTimerRef.current = setTimeout(() => setOpenMenu(null), 150);
   };
 
   const closeAllMenus = () => {
@@ -207,12 +308,10 @@ export default function SiteHeader() {
     setMobileOpen(false);
   };
 
-  // Close menus on route change
   useEffect(() => {
     closeAllMenus();
   }, [location.pathname, location.search, location.hash]);
 
-  // Close on Escape or outside click
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === 'Escape') closeAllMenus();
@@ -230,10 +329,19 @@ export default function SiteHeader() {
     };
   }, []);
 
+  // Merge backend services + complete catalog so search covers every service slug
+  const mergedServices = React.useMemo(() => {
+    const map = new Map();
+    FULL_SERVICE_LIST.forEach((s) => map.set(s.slug, s));
+    services.forEach((s) => map.set(s.slug, { ...map.get(s.slug), ...s }));
+    return Array.from(map.values());
+  }, [services]);
+
   const filteredServices = searchQuery.trim()
-    ? services.filter(
+    ? mergedServices.filter(
         (s) =>
           s.shortTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           s.category.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : [];
@@ -244,28 +352,37 @@ export default function SiteHeader() {
     navigate(`/services/${slug}`);
   };
 
-  const activeMega = MEGA_MENUS.find((m) => m.key === openMenu) || null;
+  const activeMega = SPLIT_MEGA_MENUS.find((m) => m.key === openMenu) || null;
+  const activeTab =
+    activeMega?.tabs.find((t) => t.key === activeTabKey) || activeMega?.tabs[0] || null;
 
   return (
     <header ref={headerRef} className="site-masthead sticky top-0 z-40 bg-white border-b border-[#EAE6F3]">
-      <div className="masthead-inner masthead-main flex items-center justify-between gap-4 relative">
-        <BrandLogo variant="purple-on-light" size="md" showTagline />
+      <div className="masthead-inner masthead-main flex items-center justify-between gap-3 relative">
+        <BrandLogo variant="purple-on-light" size="md" />
 
         {/* Center Navigation */}
-        <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-1">
-          {MEGA_MENUS.map((menu) => {
+        <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-0.5">
+          {SPLIT_MEGA_MENUS.map((menu) => {
             const isOpen = openMenu === menu.key;
             return (
               <div
                 key={menu.key}
-                onMouseEnter={() => handleHoverEnter(menu.key)}
+                onMouseEnter={() => handleHoverEnter(menu)}
                 onMouseLeave={handleHoverLeave}
               >
                 <button
                   type="button"
                   aria-expanded={isOpen}
-                  onClick={() => setOpenMenu(isOpen ? null : menu.key)}
-                  className={`inline-flex items-center gap-1 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                  onClick={() => {
+                    if (isOpen) {
+                      setOpenMenu(null);
+                    } else {
+                      setOpenMenu(menu.key);
+                      setActiveTabKey(menu.tabs[0]?.key || '');
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                     isOpen
                       ? 'bg-[#F7F5FF] text-[#673EE4]'
                       : 'text-[#171525] hover:bg-[#F7F5FF] hover:text-[#673EE4]'
@@ -273,7 +390,7 @@ export default function SiteHeader() {
                 >
                   <span>{menu.label}</span>
                   <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
               </div>
@@ -281,14 +398,14 @@ export default function SiteHeader() {
           })}
 
           <Link
-            to="/services"
+            to="/consultation"
             className={`px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-              location.pathname === '/services'
+              location.pathname === '/consultation'
                 ? 'bg-[#F7F5FF] text-[#673EE4]'
                 : 'text-[#171525] hover:bg-[#F7F5FF] hover:text-[#673EE4]'
             }`}
           >
-            All Services
+            Consultation
           </Link>
 
           <Link
@@ -301,11 +418,10 @@ export default function SiteHeader() {
           >
             Pricing
           </Link>
-
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -315,7 +431,7 @@ export default function SiteHeader() {
             }}
             aria-label="Search services"
             aria-expanded={searchOpen}
-            className={`btn-tactile inline-flex items-center justify-center w-10 h-10 rounded-full transition-colors ${
+            className={`btn-tactile inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer ${
               searchOpen
                 ? 'bg-[#673EE4] text-white'
                 : 'bg-[#F7F5FF] text-[#171525] hover:bg-[#EEE9FF]'
@@ -328,7 +444,7 @@ export default function SiteHeader() {
             <div className="hidden sm:flex items-center gap-2">
               <Link
                 to="/dashboard"
-                className="btn-tactile inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
+                className="btn-tactile inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
               >
                 <User className="w-4 h-4 text-[#673EE4]" />
                 <span>{user.name.split(' ')[0]}</span>
@@ -337,7 +453,7 @@ export default function SiteHeader() {
                 type="button"
                 onClick={logout}
                 aria-label="Log out"
-                className="btn-tactile w-9 h-9 rounded-lg border border-[#EAE6F3] text-[#5A566E] hover:text-[#171525] hover:bg-[#F7F5FF] flex items-center justify-center"
+                className="btn-tactile w-9 h-9 rounded-lg border border-[#EAE6F3] text-[#5A566E] hover:text-[#171525] hover:bg-[#F7F5FF] flex items-center justify-center cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -345,7 +461,7 @@ export default function SiteHeader() {
           ) : (
             <Link
               to="/login"
-              className="btn-tactile hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
+              className="btn-tactile hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-white text-[#171525] border border-[#D4CCE8] hover:bg-[#EEE9FF] text-sm font-semibold"
             >
               Login
             </Link>
@@ -354,9 +470,9 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={() => openQuoteModal('Private Limited Company Registration')}
-            className="btn-tactile inline-flex items-center justify-center gap-1.5 px-4 md:px-5 py-2.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] text-sm font-semibold shadow-sm"
+            className="btn-tactile inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] text-sm font-semibold shadow-sm cursor-pointer"
           >
-            <span>Get a Quote</span>
+            <span>Get Quote</span>
           </button>
 
           <button
@@ -364,38 +480,75 @@ export default function SiteHeader() {
             onClick={() => { setSearchOpen(false); setMobileOpen((v) => !v); }}
             aria-label="Toggle mobile menu"
             aria-expanded={mobileOpen}
-            className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#F7F5FF] text-[#171525] hover:bg-[#EEE9FF]"
+            className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#F7F5FF] text-[#171525] hover:bg-[#EEE9FF] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
-        {/* Wide Opaque Mega-Menu Dropdown Panel */}
-        {activeMega && (
+        {/* Split-Tab Interactive Mega-Menu Panel (Sidebar Categories + 3-Col Service Grid) */}
+        {activeMega && activeTab && (
           <div
             onMouseEnter={clearCloseTimer}
             onMouseLeave={handleHoverLeave}
             className="masthead-mega hidden xl:block absolute left-4 right-4 top-full pt-1.5 z-50"
           >
-            <div className="max-w-5xl mx-auto bg-white rounded-2xl border border-[#EAE6F3] border-t-2 border-t-[#673EE4] shadow-2xl overflow-hidden">
-              <div className="p-6 grid grid-cols-4 gap-6">
-                {activeMega.columns.map((col) => (
-                  <div key={col.heading} className="flex flex-col gap-1">
-                    <p className="text-[11px] font-bold text-[#4F2BC0] uppercase tracking-wider pb-2 mb-1.5 border-b border-[#EAE6F3]">
-                      {col.heading}
-                    </p>
-                    {col.links.map((item) => (
+            <div className="max-w-5xl mx-auto bg-white rounded-2xl border border-[#EAE6F3] border-b-4 border-b-[#673EE4] shadow-2xl overflow-hidden grid grid-cols-[260px_1fr] min-h-[300px]">
+              {/* Left Sidebar Sub-category Tabs */}
+              <div className="bg-[#FAF9FF] border-r border-[#EAE6F3] py-2 flex flex-col">
+                {activeMega.tabs.map((tab) => {
+                  const isTabActive = activeTab.key === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onMouseEnter={() => setActiveTabKey(tab.key)}
+                      onClick={() => setActiveTabKey(tab.key)}
+                      className={`w-full text-left px-5 py-3 text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                        isTabActive
+                          ? 'bg-[#673EE4] text-white font-semibold shadow-sm'
+                          : 'text-[#171525] hover:bg-[#EEE9FF] hover:text-[#4F2BC0]'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      <ChevronRight
+                        className={`w-4 h-4 ${isTabActive ? 'opacity-100' : 'opacity-30'}`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Right 3-Column Item Grid */}
+              <div className="p-6 flex flex-col justify-between bg-white">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#673EE4] mb-3 pb-2 border-b border-[#EAE6F3]">
+                    {activeTab.label}
+                  </p>
+                  <div className="grid grid-cols-3 gap-x-6 gap-y-2.5">
+                    {activeTab.items.map((item) => (
                       <Link
-                        key={item.label}
+                        key={`${item.label}-${item.to}`}
                         to={item.to}
                         onClick={() => setOpenMenu(null)}
-                        className="group/item flex items-center justify-between px-2.5 py-1.5 -mx-2.5 rounded-lg text-sm text-[#171525] hover:bg-[#F7F5FF] hover:text-[#673EE4] transition-colors"
+                        className="px-2.5 py-2 -mx-2 rounded-lg text-sm text-[#171525] hover:bg-[#F7F5FF] hover:text-[#673EE4] font-medium transition-colors"
                       >
-                        <span>{item.label}</span>
+                        {item.label}
                       </Link>
                     ))}
                   </div>
-                ))}
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-[#EAE6F3] flex items-center justify-between text-xs text-[#5A566E]">
+                  <span>Not sure which entity or license fits best?</span>
+                  <Link
+                    to="/consultation"
+                    onClick={() => setOpenMenu(null)}
+                    className="font-semibold text-[#673EE4] hover:underline"
+                  >
+                    Book a free CA / CS consultation
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -416,26 +569,26 @@ export default function SiteHeader() {
                 aria-label="Search the service directory"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Private Limited, GST, Trademark, ISO, Accounting..."
+                placeholder="Search Pvt Ltd, Nidhi, FCRA, CDSCO, FSSAI, BIS, Trademark, GST..."
                 className="w-full bg-white border border-[#D4CCE8] rounded-lg px-4 py-2 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
               />
               <button
                 type="button"
                 onClick={() => setSearchOpen(false)}
                 aria-label="Close search"
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-[#5A566E] hover:text-[#171525]"
+                className="px-3 py-2 rounded-lg text-xs font-semibold text-[#5A566E] hover:text-[#171525] cursor-pointer"
               >
                 Close
               </button>
             </div>
             {filteredServices.length > 0 && (
               <div className="mt-2 bg-white rounded-xl border border-[#EAE6F3] shadow-lg divide-y divide-[#EAE6F3]">
-                {filteredServices.slice(0, 6).map((svc) => (
+                {filteredServices.slice(0, 8).map((svc) => (
                   <button
                     key={svc.slug}
                     type="button"
                     onClick={() => handleSearchPick(svc.slug)}
-                    className="w-full text-left px-4 py-3 hover:bg-[#F7F5FF] flex items-center justify-between gap-4"
+                    className="w-full text-left px-4 py-3 hover:bg-[#F7F5FF] flex items-center justify-between gap-4 cursor-pointer"
                   >
                     <div>
                       <p className="text-sm font-semibold text-[#171525]">{svc.shortTitle}</p>
@@ -452,7 +605,7 @@ export default function SiteHeader() {
       {/* Full Accordion Mobile Drawer */}
       {mobileOpen && (
         <div className="xl:hidden border-t border-[#EAE6F3] bg-white px-4 py-4 max-h-[80vh] overflow-y-auto flex flex-col gap-2">
-          {MEGA_MENUS.map((menu) => {
+          {SPLIT_MEGA_MENUS.map((menu) => {
             const expanded = mobileExpanded === menu.key;
             return (
               <div key={menu.key} className="border-b border-[#EAE6F3] pb-2">
@@ -460,7 +613,7 @@ export default function SiteHeader() {
                   type="button"
                   onClick={() => setMobileExpanded(expanded ? null : menu.key)}
                   aria-expanded={expanded}
-                  className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#171525]"
+                  className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#171525] cursor-pointer"
                 >
                   <span>{menu.label}</span>
                   <ChevronDown
@@ -468,16 +621,25 @@ export default function SiteHeader() {
                   />
                 </button>
                 {expanded && (
-                  <div className="pl-3 pb-2 flex flex-col gap-1.5">
-                    {menu.columns.flatMap((c) => c.links).map((item) => (
-                      <Link
-                        key={item.label}
-                        to={item.to}
-                        onClick={() => setMobileOpen(false)}
-                        className="py-1 text-sm text-[#5A566E] hover:text-[#673EE4]"
-                      >
-                        {item.label}
-                      </Link>
+                  <div className="pl-2 pb-2 flex flex-col gap-3">
+                    {menu.tabs.map((tab) => (
+                      <div key={tab.key}>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#673EE4] mb-1">
+                          {tab.label}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 pl-2">
+                          {tab.items.map((item) => (
+                            <Link
+                              key={`${item.label}-${item.to}`}
+                              to={item.to}
+                              onClick={() => setMobileOpen(false)}
+                              className="py-1 text-xs sm:text-sm text-[#5A566E] hover:text-[#673EE4]"
+                            >
+                              {item.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -486,11 +648,18 @@ export default function SiteHeader() {
           })}
 
           <Link
+            to="/consultation"
+            onClick={() => setMobileOpen(false)}
+            className="text-sm font-semibold text-[#171525] py-2 border-b border-[#EAE6F3]"
+          >
+            Expert Consultation
+          </Link>
+          <Link
             to="/services"
             onClick={() => setMobileOpen(false)}
             className="text-sm font-semibold text-[#171525] py-2 border-b border-[#EAE6F3]"
           >
-            All Services
+            All Services Directory
           </Link>
           <Link
             to="/pricing"
@@ -511,7 +680,7 @@ export default function SiteHeader() {
             onClick={() => setMobileOpen(false)}
             className="text-sm font-semibold text-[#673EE4] py-2 border-b border-[#EAE6F3]"
           >
-            Contact &amp; Expert Quote
+            Contact Us
           </Link>
 
           <div className="pt-2 flex flex-col gap-2">

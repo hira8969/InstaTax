@@ -30,6 +30,7 @@ const ServiceSchema = new mongoose.Schema(
         'Accounting & Payroll',
         'Business Growth',
         'Legal & Agreements',
+        'Environmental & Regulatory',
       ],
     },
     icon: { type: String, default: 'business_center' },
