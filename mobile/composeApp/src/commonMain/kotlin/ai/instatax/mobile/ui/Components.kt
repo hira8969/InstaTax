@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,78 +21,99 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import instataxmobile.composeapp.generated.resources.Res
+import instataxmobile.composeapp.generated.resources.instatax_icon
+import instataxmobile.composeapp.generated.resources.instatax_wordmark
+import org.jetbrains.compose.resources.painterResource
 
 /**
- * Geometric InstaTax.ai chevron logo mark rendered natively as vector Canvas.
+ * Official InstaTax.ai Website Logo (Icon Mark + Wordmark from insta-tax.vercel.app).
+ * Tapping rotates ONLY the chevron mark 360 degrees while keeping the wordmark crisp & upright.
  */
 @Composable
-fun InstaTaxChevronMark(
+fun InstaBrandLogo(
+    onDarkBg: Boolean = true,
+    iconSize: Dp = 24.dp,
+    wordmarkHeight: Dp = 22.dp,
     modifier: Modifier = Modifier,
-    size: Dp = 24.dp,
-    tint: Color = Color.White,
 ) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-
-        val topWing = Path().apply {
-            moveTo(w * 0.14f, h * 0.12f)
-            lineTo(w * 0.52f, h * 0.30f)
-            lineTo(w * 0.32f, h * 0.44f)
-            lineTo(w * 0.14f, h * 0.35f)
-            close()
-        }
-        drawPath(topWing, color = tint)
-
-        val bottomSweep = Path().apply {
-            moveTo(w * 0.14f, h * 0.65f)
-            lineTo(w * 0.88f, h * 0.25f)
-            lineTo(w * 0.88f, h * 0.48f)
-            lineTo(w * 0.14f, h * 0.88f)
-            close()
-        }
-        drawPath(bottomSweep, color = tint)
-    }
-}
-
-/**
- * Interactive 360-degree rotatable minimal brand monogram.
- */
-@Composable
-fun InstaTaxAnimatedBadge(modifier: Modifier = Modifier) {
     var spinCount by remember { mutableStateOf(0) }
     val rotation by animateFloatAsState(
         targetValue = spinCount * 360f,
-        animationSpec = tween(durationMillis = 620, easing = FastOutSlowInEasing),
-        label = "logo_spin"
+        animationSpec = tween(durationMillis = 680, easing = FastOutSlowInEasing),
+        label = "brand_spin"
     )
+    val tint = if (onDarkBg) ColorFilter.tint(Color.White) else null
 
-    Box(
+    Row(
         modifier = modifier
-            .size(32.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(InstaColors.DeepNight)
-            .clickable { spinCount += 1 },
-        contentAlignment = Alignment.Center
+            .clickable { spinCount += 1 }
+            .padding(vertical = 2.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        InstaTaxChevronMark(
-            size = 18.dp,
-            tint = Color.White,
-            modifier = Modifier.graphicsLayer { rotationZ = rotation }
+        Image(
+            painter = painterResource(Res.drawable.instatax_icon),
+            contentDescription = null,
+            colorFilter = tint,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .size(iconSize)
+                .graphicsLayer { rotationY = rotation }
+        )
+        Image(
+            painter = painterResource(Res.drawable.instatax_wordmark),
+            contentDescription = "InstaTax.ai",
+            colorFilter = tint,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.height(wordmarkHeight)
         )
     }
 }
 
 /**
- * Crisp white native editorial top bar with hairline separator — structured like a real fintech utility.
+ * Sweeping bottom brand wave inspired by the InstaTax mobile design language,
+ * rendered in official #673EE4 Electric Violet & #4F2BC0 Deep Violet.
+ */
+@Composable
+fun CurvedBrandWave(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        val backWave = Path().apply {
+            moveTo(0f, h * 0.45f)
+            cubicTo(w * 0.35f, h * 0.12f, w * 0.68f, h * 0.86f, w, h * 0.34f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(backWave, color = InstaColors.DeepViolet.copy(alpha = 0.85f))
+
+        val frontWave = Path().apply {
+            moveTo(0f, h * 0.62f)
+            cubicTo(w * 0.30f, h * 0.30f, w * 0.72f, h * 0.94f, w, h * 0.56f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(frontWave, color = InstaColors.ElectricViolet)
+    }
+}
+
+/**
+ * Official Dark Midnight Brand Header (#171525) matching InstaTax.ai web & mockup theme.
  */
 @Composable
 fun InstaPageHeader(
@@ -101,74 +123,66 @@ fun InstaPageHeader(
     trailing: (@Composable () -> Unit)? = null,
     bottomContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    Surface(
-        color = InstaColors.CardWhite,
-        modifier = Modifier.fillMaxWidth()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+            .background(InstaColors.DeepNight)
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                InstaBrandLogo(onDarkBg = true, iconSize = 22.dp, wordmarkHeight = 20.dp)
+                if (trailing != null) {
+                    trailing()
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = InstaColors.ElectricViolet.copy(alpha = 0.22f)
                     ) {
-                        InstaTaxAnimatedBadge()
-                        Column {
-                            Text(
-                                text = "InstaTax.ai",
-                                color = InstaColors.Ink,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = (-0.2).sp
-                            )
-                            Text(
-                                text = badge,
-                                color = InstaColors.Muted,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.5.sp
-                            )
-                        }
-                    }
-                    if (trailing != null) {
-                        trailing()
-                    }
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        text = title,
-                        color = InstaColors.Ink,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.5).sp,
-                        lineHeight = 27.sp
-                    )
-                    if (subtitle.isNotBlank()) {
                         Text(
-                            text = subtitle,
-                            color = InstaColors.Muted,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
+                            text = badge,
+                            color = InstaColors.VioletLightText,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.4.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
                 }
+            }
 
-                if (bottomContent != null) {
-                    bottomContent()
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = title,
+                    color = Color.White,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.4).sp,
+                    lineHeight = 26.sp
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        color = Color(0xFFD4CEE8),
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                    )
                 }
             }
-            HorizontalDivider(thickness = 1.dp, color = InstaColors.Border)
+
+            if (bottomContent != null) {
+                bottomContent()
+            }
         }
     }
 }
@@ -193,22 +207,22 @@ fun SectionHeader(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = InstaColors.Muted,
-                    letterSpacing = 0.8.sp
+                    letterSpacing = 0.7.sp
                 )
             }
             Text(
                 text = title,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 color = InstaColors.Ink,
-                letterSpacing = (-0.3).sp
+                letterSpacing = (-0.2).sp
             )
         }
         if (actionLabel != null && onAction != null) {
             Text(
                 text = actionLabel,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = InstaColors.ElectricViolet,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
@@ -227,37 +241,37 @@ fun PillSelectorButton(
     modifier: Modifier = Modifier,
 ) {
     val bgColor by animateColorAsState(
-        targetValue = if (selected) InstaColors.DeepNight else InstaColors.CardWhite,
-        animationSpec = tween(150),
+        targetValue = if (selected) InstaColors.ElectricViolet else InstaColors.CardWhite,
+        animationSpec = tween(160),
         label = "pill_bg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) InstaColors.DeepNight else InstaColors.Border,
-        animationSpec = tween(150),
+        targetValue = if (selected) InstaColors.ElectricViolet else InstaColors.Border,
+        animationSpec = tween(160),
         label = "pill_border"
     )
     val txtColor by animateColorAsState(
         targetValue = if (selected) Color.White else InstaColors.Ink,
-        animationSpec = tween(150),
+        animationSpec = tween(160),
         label = "pill_txt"
     )
 
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(50),
         color = bgColor,
         border = BorderStroke(width = 1.dp, color = borderColor),
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = label,
                 fontSize = 12.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 color = txtColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -267,12 +281,12 @@ fun PillSelectorButton(
 }
 
 fun categoryVisuals(category: String): Pair<ImageVector, Color> = when {
-    category.contains("Start", ignoreCase = true) -> Icons.Rounded.DomainAdd to InstaColors.DeepNight
-    category.contains("Tax", ignoreCase = true) -> Icons.AutoMirrored.Rounded.ReceiptLong to InstaColors.ElectricViolet
-    category.contains("IPR", ignoreCase = true) -> Icons.Rounded.VerifiedUser to InstaColors.DeepNight
+    category.contains("Start", ignoreCase = true) -> Icons.Rounded.DomainAdd to InstaColors.ElectricViolet
+    category.contains("Tax", ignoreCase = true) -> Icons.AutoMirrored.Rounded.ReceiptLong to InstaColors.SkyBlue
+    category.contains("IPR", ignoreCase = true) -> Icons.Rounded.VerifiedUser to InstaColors.DeepViolet
     category.contains("License", ignoreCase = true) -> Icons.Rounded.Badge to InstaColors.EmeraldMint
-    category.contains("Account", ignoreCase = true) -> Icons.Rounded.Calculate to InstaColors.Muted
-    category.contains("Legal", ignoreCase = true) -> Icons.Rounded.Gavel to InstaColors.DeepNight
+    category.contains("Account", ignoreCase = true) -> Icons.Rounded.Calculate to InstaColors.WarmAmber
+    category.contains("Legal", ignoreCase = true) -> Icons.Rounded.Gavel to Color(0xFFDC2626)
     category.contains("Growth", ignoreCase = true) -> Icons.AutoMirrored.Rounded.TrendingUp to InstaColors.EmeraldMint
-    else -> Icons.Rounded.AccountBalance to InstaColors.DeepNight
+    else -> Icons.Rounded.AccountBalance to InstaColors.ElectricViolet
 }

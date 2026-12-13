@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -55,6 +56,8 @@ fun AccountScreen(
     onLogout: () -> Unit,
     onTrackApplication: (String) -> Unit,
     onNavigateServices: () -> Unit,
+    onNavigateTools: () -> Unit = {},
+    onOpenConsultation: () -> Unit = {},
 ) {
     // OTP Flow State: "phone" | "otp" | "onboarding"
     var step by remember { mutableStateOf("phone") }
@@ -77,6 +80,7 @@ fun AccountScreen(
     var purchasesQuotes by remember { mutableStateOf<List<QuoteResult>>(emptyList()) }
     var purchasesLoading by remember { mutableStateOf(false) }
     var editingProfile by remember { mutableStateOf(false) }
+    var showSupportCard by remember { mutableStateOf(false) }
     var profileMsg by remember { mutableStateOf<String?>(null) }
 
     var loading by remember { mutableStateOf(false) }
@@ -458,6 +462,85 @@ fun AccountScreen(
                             ) {
                                 Text(if (loading) "Saving…" else "Save Profile Changes", fontWeight = FontWeight.Bold)
                             }
+                        }
+                    }
+                }
+
+                // Screen 10 Clean Grouped Menu List
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = InstaColors.CardWhite,
+                    border = BorderStroke(1.dp, InstaColors.Border),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        ProfileMenuRow(
+                            icon = Icons.Rounded.FolderCopy,
+                            title = "My Applications",
+                            trailingBadge = "${purchasesApps.size}",
+                            onClick = {
+                                val firstRef = purchasesApps.firstOrNull()?.referenceId ?: "ITX-2026-8492"
+                                onTrackApplication(firstRef)
+                            }
+                        )
+                        HorizontalDivider(color = InstaColors.Border)
+                        ProfileMenuRow(
+                            icon = Icons.Rounded.CalendarMonth,
+                            title = "Book Consultation",
+                            onClick = onOpenConsultation
+                        )
+                        HorizontalDivider(color = InstaColors.Border)
+                        ProfileMenuRow(
+                            icon = Icons.Rounded.PhotoCamera,
+                            title = if (user.avatarUrl.isNotBlank()) "Change Profile Photo" else "Upload Profile Photo",
+                            onClick = { pickAvatar() }
+                        )
+                        HorizontalDivider(color = InstaColors.Border)
+                        ProfileMenuRow(
+                            icon = Icons.Rounded.ManageAccounts,
+                            title = if (editingProfile) "Hide Personal Details Editor" else "Edit Personal Details",
+                            onClick = {
+                                editingProfile = !editingProfile
+                                profileMsg = null
+                            }
+                        )
+                        HorizontalDivider(color = InstaColors.Border)
+                        ProfileMenuRow(
+                            icon = Icons.Rounded.Calculate,
+                            title = "Tax & ROC Calculators",
+                            onClick = onNavigateTools
+                        )
+                        HorizontalDivider(color = InstaColors.Border)
+                        ProfileMenuRow(
+                            icon = Icons.Rounded.HeadsetMic,
+                            title = "Help & Support Desk",
+                            onClick = { showSupportCard = !showSupportCard }
+                        )
+                        HorizontalDivider(color = InstaColors.Border)
+                        ProfileMenuRow(
+                            icon = Icons.AutoMirrored.Rounded.Logout,
+                            title = "Sign Out",
+                            tint = InstaColors.RoseAlert,
+                            onClick = {
+                                step = "phone"
+                                otpInput = ""
+                                onLogout()
+                            }
+                        )
+                    }
+                }
+
+                if (showSupportCard) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = InstaColors.VioletSoft,
+                        border = BorderStroke(1.dp, InstaColors.ElectricViolet.copy(alpha = 0.25f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("TSMTX Solutions Pvt. Ltd. Desk", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
+                            Text("Mallick Complex, Plot No. A/69, Kharavela Nagar, Bhubaneswar, Odisha 751001", fontSize = 11.sp, color = InstaColors.Muted)
+                            Text("9090607089 · 9583958999 · contact@instatax.ai · Mon–Sat, 10 AM – 6 PM", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = InstaColors.ElectricViolet)
                         }
                     }
                 }
@@ -929,9 +1012,60 @@ fun AccountScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("TSMTX Solutions Pvt. Ltd. Desk", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.Ink)
-                    Text("Mallick Complex, Kharavela Nagar, Bhubaneswar, Odisha 751001", fontSize = 12.sp, color = InstaColors.Muted)
+                    Text("Mallick Complex, Plot No. A/69, Kharavela Nagar, Bhubaneswar, Odisha 751001", fontSize = 12.sp, color = InstaColors.Muted)
                     Text("9090607089 · 9583958999 · contact@instatax.ai", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.ElectricViolet)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileMenuRow(
+    icon: ImageVector,
+    title: String,
+    trailingBadge: String? = null,
+    tint: Color = InstaColors.Ink,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(if (tint == InstaColors.RoseAlert) Color(0xFFFEF2F2) else InstaColors.VioletSoft),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (tint == InstaColors.RoseAlert) InstaColors.RoseAlert else InstaColors.ElectricViolet,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Text(
+            text = title,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = tint,
+            modifier = Modifier.weight(1f)
+        )
+        if (trailingBadge != null) {
+            Surface(shape = RoundedCornerShape(50), color = InstaColors.ElectricViolet) {
+                Text(
+                    text = trailingBadge,
+                    color = Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                )
             }
         }
     }

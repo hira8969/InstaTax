@@ -61,29 +61,28 @@ fun ServicesScreen(
             .background(InstaColors.CanvasBg)
     ) {
         InstaPageHeader(
-            badge = "DIRECTORY · ${filtered.size} MODULES",
-            title = "Services",
-            subtitle = "Incorporation, GST, Trademark, Licenses & Secretarial Filings",
+            badge = "${filtered.size} SERVICES",
+            title = "Our Services",
+            subtitle = "Company incorporation, GST, ITR, Trademark & Compliance",
             trailing = {
                 IconButton(
                     onClick = onRefresh,
-                    colors = IconButtonDefaults.iconButtonColors(containerColor = InstaColors.SurfaceMuted)
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.12f))
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = InstaColors.Ink, modifier = Modifier.size(19.dp))
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Refresh services", tint = Color.White, modifier = Modifier.size(19.dp))
                 }
             },
             bottomContent = {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = InstaColors.SurfaceMuted,
-                    border = BorderStroke(1.dp, InstaColors.Border),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     TextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Search Pvt Ltd, GST, Trademark, FSSAI...", fontSize = 13.sp, color = InstaColors.Muted) },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.Muted, modifier = Modifier.size(18.dp)) },
+                        placeholder = { Text("Search services (e.g. GST, ITR, Company...)", fontSize = 13.sp, color = InstaColors.Muted) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.ElectricViolet, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
                                 IconButton(onClick = { query = "" }) {
@@ -93,8 +92,8 @@ fun ServicesScreen(
                         },
                         singleLine = true,
                         colors = TextFieldDefaults.colors(
-                            focusedContainerColor = InstaColors.SurfaceMuted,
-                            unfocusedContainerColor = InstaColors.SurfaceMuted,
+                            focusedContainerColor = Color.White,
+                            unfocusedContainerColor = Color.White,
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                         ),
@@ -151,88 +150,50 @@ fun ServicesScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .clickable { onSelectService(svc) },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = InstaColors.CardWhite,
                         border = BorderStroke(1.dp, InstaColors.Border),
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(catColor.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(30.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(catColor.copy(alpha = 0.12f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(16.dp))
-                                    }
-                                    Text(
-                                        text = svc.category.ifBlank { "Compliance" },
-                                        color = catColor,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                }
-                                Surface(shape = RoundedCornerShape(6.dp), color = InstaColors.SurfaceMuted) {
-                                    Text(
-                                        text = svc.timelineDisplay.ifBlank { "5–10 Days" },
-                                        fontSize = 10.sp,
-                                        color = InstaColors.Ink,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                    )
-                                }
+                                Icon(catIcon, contentDescription = null, tint = catColor, modifier = Modifier.size(22.dp))
                             }
-
-                            Text(
-                                text = svc.shortTitle.ifBlank { svc.title },
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = InstaColors.Ink
-                            )
-                            Text(
-                                text = svc.shortDescription,
-                                fontSize = 12.sp,
-                                color = InstaColors.Muted,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                lineHeight = 17.sp
-                            )
-
-                            HorizontalDivider(color = InstaColors.Border)
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Icon(Icons.Rounded.Verified, contentDescription = null, tint = InstaColors.EmeraldMint, modifier = Modifier.size(14.dp))
-                                    Text(
-                                        text = "CA / CS Verified Scope",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = InstaColors.Muted
-                                    )
-                                }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(
-                                    text = "View Scope",
+                                    text = svc.shortTitle.ifBlank { svc.title },
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = InstaColors.Ink,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = svc.shortDescription,
+                                    fontSize = 11.sp,
+                                    color = InstaColors.Muted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Surface(shape = RoundedCornerShape(50), color = InstaColors.VioletSoft) {
+                                Text(
+                                    text = svc.timelineDisplay.ifBlank { "Online" },
+                                    fontSize = 10.sp,
                                     color = InstaColors.ElectricViolet,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                                 )
                             }
                         }

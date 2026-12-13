@@ -93,51 +93,44 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
     ) {
         item {
             InstaPageHeader(
-                badge = "LIVE STATUS",
-                title = "Filing Tracker",
-                subtitle = "Enter your Reference ID to check milestone progress & documents.",
+                badge = "LIVE TRACKER",
+                title = "Track Application",
+                subtitle = "Enter your Reference ID to inspect stage progress & documents.",
                 bottomContent = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color.White,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = InstaColors.SurfaceMuted,
-                                border = BorderStroke(1.dp, InstaColors.Border),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                TextField(
-                                    value = refInput,
-                                    onValueChange = { refInput = it },
-                                    placeholder = { Text("ITX-2026-8492", fontSize = 13.sp, color = InstaColors.Muted) },
-                                    singleLine = true,
-                                    colors = TextFieldDefaults.colors(
-                                        focusedContainerColor = InstaColors.SurfaceMuted,
-                                        unfocusedContainerColor = InstaColors.SurfaceMuted,
-                                        focusedIndicatorColor = Color.Transparent,
-                                        unfocusedIndicatorColor = Color.Transparent,
-                                    ),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            Button(
-                                onClick = { fetchTrack(refInput) },
-                                shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = InstaColors.DeepNight),
-                                modifier = Modifier.height(54.dp)
-                            ) {
-                                Icon(Icons.Rounded.Search, contentDescription = "Track", tint = Color.White)
-                            }
+                            TextField(
+                                value = refInput,
+                                onValueChange = { refInput = it },
+                                placeholder = { Text("Enter Application / Reference Number", fontSize = 13.sp, color = InstaColors.Muted) },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = InstaColors.ElectricViolet, modifier = Modifier.size(18.dp)) },
+                                singleLine = true,
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.White,
+                                    unfocusedContainerColor = Color.White,
+                                    focusedIndicatorColor = Color.Transparent,
+                                    unfocusedIndicatorColor = Color.Transparent,
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-
+                        Button(
+                            onClick = { fetchTrack(refInput) },
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                            modifier = Modifier.fillMaxWidth().height(46.dp)
+                        ) {
+                            Text("Track Status", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("ITX-2026-8492", "ITX-2026-8104").forEach { demoRef ->
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = InstaColors.SurfaceMuted,
-                                    border = BorderStroke(1.dp, InstaColors.Border),
+                                    shape = RoundedCornerShape(50),
+                                    color = Color.White.copy(alpha = 0.14f),
                                     onClick = {
                                         refInput = demoRef
                                         fetchTrack(demoRef)
@@ -145,10 +138,10 @@ fun TrackScreen(initialRef: String = "ITX-2026-8492") {
                                 ) {
                                     Text(
                                         text = demoRef,
-                                        color = InstaColors.Ink,
+                                        color = Color.White,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                                     )
                                 }
                             }
