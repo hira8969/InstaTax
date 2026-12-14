@@ -1,26 +1,26 @@
 package ai.instatax.mobile.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.*
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,19 +31,11 @@ import ai.instatax.mobile.data.ServiceItem
 import ai.instatax.mobile.data.UserProfile
 import ai.instatax.mobile.ui.*
 
-private data class HomeQuickTile(
+private data class PopularGridTile(
     val label: String,
+    val slugHint: String,
+    val fallbackCategory: String,
     val icon: ImageVector,
-    val onClick: () -> Unit,
-)
-
-private data class HomeCatTile(
-    val title: String,
-    val subtitle: String,
-    val categoryFilter: String,
-    val icon: ImageVector,
-    val accent: Color,
-    val softBg: Color,
 )
 
 @Composable
@@ -59,330 +51,420 @@ fun HomeScreen(
     onOpenSupportSection: (Int) -> Unit,
 ) {
     val activeApp = recentApplications.firstOrNull()
-    val itrService = remember(services) {
-        services.firstOrNull { it.slug.contains("income-tax", ignoreCase = true) || it.shortTitle.contains("ITR", ignoreCase = true) }
+    val gstService = remember(services) {
+        services.firstOrNull { it.slug == "gst-registration" }
+            ?: services.firstOrNull { it.shortTitle.contains("GST", ignoreCase = true) }
             ?: services.firstOrNull()
     }
 
-    val quickActions = listOf(
-        HomeQuickTile("Apply\nService", Icons.Rounded.PostAdd) { onNavigateTab(1) },
-        HomeQuickTile("Book\nConsult", Icons.Rounded.HeadsetMic) { onOpenQuickQuote("private-limited-company", "Expert Consultation") },
-        HomeQuickTile("Track\nApplication", Icons.Rounded.TrackChanges) { onNavigateTab(2) },
-        HomeQuickTile("Upload\nDocument", Icons.Rounded.UploadFile) {
-            onTrackApplication(activeApp?.referenceId ?: "ITX-2026-8492")
-        },
-    )
+    val popularTiles = remember {
+        listOf(
+            PopularGridTile("Company", "private-limited-company", "Registrations", Icons.Rounded.Business),
+            PopularGridTile("GST", "gst-registration", "Filings", Icons.AutoMirrored.Rounded.ReceiptLong),
+            PopularGridTile("Trademark", "trademark-registration", "Trademark", Icons.Rounded.Verified),
+            PopularGridTile("ITR", "income-tax-return", "Filings", Icons.Rounded.Description),
+            PopularGridTile("MSME", "msme-udyam-registration", "Registrations", Icons.Rounded.Factory),
+            PopularGridTile("ROC", "annual-roc-tax-compliance", "Compliance", Icons.Rounded.AssignmentTurnedIn),
+        )
+    }
 
-    Box(
+    val firstName = user?.name
+        ?.trim()
+        ?.substringBefore(' ')
+        ?.takeIf { it.isNotBlank() }
+        ?: "Founder"
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(InstaColors.Background)
+            .background(InstaColors.White),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-        // 1. Clean Midnight Navy Hero Header + 4-Tile Quick Action Dock
+        // 1. Top Brand Bar: Official Purple Logo + Notification Bell with Unread Dot
         item {
-            InstaPageHeader(
-                badge = if (user != null) user.clientId.ifBlank { "VERIFIED" } else "CLIENT DESK",
-                title = if (user != null) "Hello, ${user.name.substringBefore(' ')}" else "Hello, Founder",
-                subtitle = "Manage your business, tax & compliance at one place.",
-                useHeroBg = true,
-                trailing = {
-                    val avatarBmp = remember(user?.avatarUrl) {
-                        user?.avatarUrl?.let { decodeAvatarImageBitmap(it) }
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        IconButton(
-                            onClick = { onOpenSupportSection(2) },
-                            colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.14f)),
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(Icons.Rounded.NotificationsNone, contentDescription = "Notifications", tint = Color.White, modifier = Modifier.size(19.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                InstaBrandLogo(onDarkBg = false, iconSize = 25.dp, wordmarkHeight = 22.dp)
+
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable { onOpenSupportSection(2) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsNone,
+                        contentDescription = "Notifications",
+                        tint = InstaColors.PrimaryText,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 7.dp, end = 8.dp)
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(InstaColors.ElectricViolet)
+                    )
+                }
+            }
+        }
+
+        // 2. Greeting + Subtitle
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    text = "Hello, $firstName",
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = InstaColors.PrimaryText,
+                    letterSpacing = (-0.4).sp
+                )
+                Text(
+                    text = "Manage your registrations, filings and compliance in one place.",
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = InstaColors.SecondaryText
+                )
+            }
+        }
+
+        // 3. Soft Rounded Search Bar
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = InstaColors.SearchSurface,
+                border = BorderStroke(1.dp, InstaColors.Border),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { onNavigateTab(1) }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = InstaColors.PrimaryText,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = "Search services, filings or help",
+                        fontSize = 13.sp,
+                        color = InstaColors.SecondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
+        // 4. Vivid Purple Featured Filing / Document Upload Banner
+        item {
+            val bannerTitle = activeApp?.serviceTitle?.ifBlank { "GST Registration" } ?: "GST\nRegistration"
+            val pendingDocs = activeApp?.documents?.count {
+                !it.status.equals("verified", ignoreCase = true) && !it.status.equals("uploaded", ignoreCase = true)
+            } ?: 1
+            val bannerSubtitle = if (activeApp != null) {
+                if (pendingDocs > 0) "$pendingDocs document${if (pendingDocs > 1) "s" else ""} pending"
+                else "Status: ${activeApp.status}"
+            } else {
+                "1 document pending"
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(Color(0xFF5A31D8), Color(0xFF7B4EF2))
+                        )
+                    )
+                    .clickable {
+                        if (activeApp != null) {
+                            onTrackApplication(activeApp.referenceId)
+                        } else {
+                            onTrackApplication("ITX-2026-8104")
                         }
-                        Box(
+                    }
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = bannerTitle,
+                            fontSize = 21.sp,
+                            lineHeight = 26.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = bannerSubtitle,
+                            fontSize = 13.sp,
+                            color = Color(0xFFE6DFFE)
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = InstaColors.LimeHighlight,
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(InstaColors.AccentOrange)
-                                .clickable { onNavigateTab(4) },
-                            contentAlignment = Alignment.Center
+                                .clip(RoundedCornerShape(50))
+                                .clickable {
+                                    if (activeApp != null) {
+                                        onTrackApplication(activeApp.referenceId)
+                                    } else if (gstService != null) {
+                                        onTrackApplication("ITX-2026-8104")
+                                    } else {
+                                        onNavigateTab(2)
+                                    }
+                                }
                         ) {
-                            if (avatarBmp != null) {
-                                Image(
-                                    bitmap = avatarBmp,
-                                    contentDescription = user?.name ?: "Profile",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else if (user != null) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Text(
-                                    text = user.name.take(1).uppercase().ifBlank { "I" },
-                                    color = Color.White,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold
+                                    text = "Upload now",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = InstaColors.PrimaryText
                                 )
-                            } else {
-                                Icon(Icons.Rounded.Person, contentDescription = "Sign In", tint = Color.White, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    imageVector = Icons.Rounded.Upload,
+                                    contentDescription = null,
+                                    tint = InstaColors.PrimaryText,
+                                    modifier = Modifier.size(15.dp)
+                                )
                             }
                         }
                     }
-                },
-                bottomContent = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+                    Spacer(Modifier.width(12.dp))
+
+                    // Layered 3D-inspired GST Folder & Cloud Upload Graphic
+                    Box(
+                        modifier = Modifier.size(104.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        quickActions.forEach { action ->
+                        // Back folder tab
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .width(86.dp)
+                                .height(62.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0xFF9F7BFF))
+                        )
+                        // Tilted white GST sheet
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.White,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 6.dp)
+                                .width(64.dp)
+                                .height(72.dp)
+                                .rotate(5f)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Text(
+                                    text = "GST",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = InstaColors.PrimaryText
+                                )
+                                Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD7D2EC)))
+                                Box(Modifier.fillMaxWidth(0.8f).height(3.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD7D2EC)))
+                                Box(Modifier.fillMaxWidth(0.65f).height(3.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD7D2EC)))
+                            }
+                        }
+                        // Front folder pocket + Lime upload badge
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .width(92.dp)
+                                .height(46.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0xFFB799FF)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(InstaColors.LimeHighlight),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CloudUpload,
+                                    contentDescription = null,
+                                    tint = InstaColors.PrimaryText,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Popular Services — 3x2 Soft Lavender Grid
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Popular services",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = InstaColors.PrimaryText
+                )
+
+                popularTiles.chunked(3).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        rowItems.forEach { tile ->
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = InstaColors.White,
+                                shape = RoundedCornerShape(16.dp),
+                                color = InstaColors.LavenderTile,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable(onClick = action.onClick)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        val matched = services.firstOrNull { it.slug == tile.slugHint }
+                                            ?: services.firstOrNull {
+                                                it.shortTitle.contains(tile.label, ignoreCase = true) ||
+                                                    it.title.contains(tile.label, ignoreCase = true)
+                                            }
+                                        if (matched != null) {
+                                            onOpenService(matched)
+                                        } else {
+                                            onBrowseCategory(tile.fallbackCategory)
+                                        }
+                                    }
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 16.dp, horizontal = 8.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .clip(CircleShape)
-                                            .background(InstaColors.NavySoft),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(action.icon, contentDescription = null, tint = InstaColors.AccentOrange, modifier = Modifier.size(18.dp))
-                                    }
+                                    Icon(
+                                        imageVector = tile.icon,
+                                        contentDescription = tile.label,
+                                        tint = InstaColors.ElectricViolet,
+                                        modifier = Modifier.size(27.dp)
+                                    )
                                     Text(
-                                        text = action.label,
-                                        fontSize = 10.sp,
-                                        lineHeight = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        text = tile.label,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
                                         color = InstaColors.PrimaryText,
                                         textAlign = TextAlign.Center,
-                                        maxLines = 2
+                                        maxLines = 1
                                     )
                                 }
                             }
                         }
                     }
                 }
-            )
+            }
         }
 
-        // 2. Simple Spotlight Filing Banner Card
+        // 6. Talk to an Advisor Bottom Card with Lime Phone Action
         item {
             Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = InstaColors.SearchSurface,
+                border = BorderStroke(1.dp, InstaColors.Border),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = InstaSpacing.md)
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable {
-                        if (itrService != null) onOpenService(itrService) else onNavigateTab(1)
-                    },
-                shape = RoundedCornerShape(16.dp),
-                color = InstaColors.NavySoft,
-                border = BorderStroke(1.dp, InstaColors.AccentOrange.copy(alpha = 0.22f))
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable { onOpenQuickQuote("private-limited-company", "Expert Advisor Consultation") }
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(InstaColors.LavenderTile),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.HeadsetMic,
+                            contentDescription = null,
+                            tint = InstaColors.ElectricViolet,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
-                            text = "File Your ITR & GST On Time",
-                            fontSize = 15.sp,
+                            text = "Talk to an advisor",
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = InstaColors.PrimaryText
                         )
                         Text(
-                            text = "Avoid late fees with CA-assisted tax return & GST compliance.",
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp,
-                            color = InstaColors.SecondaryText
+                            text = "Get expert guidance for your business",
+                            fontSize = 12.sp,
+                            color = InstaColors.SecondaryText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.height(4.dp))
-                        Button(
-                            onClick = {
-                                if (itrService != null) onOpenService(itrService) else onNavigateTab(1)
-                            },
-                            shape = RoundedCornerShape(50),
-                            colors = ButtonDefaults.buttonColors(containerColor = InstaColors.AccentOrange),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
-                            modifier = Modifier.height(34.dp)
-                        ) {
-                            Text("File Now", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        }
                     }
-                    Spacer(Modifier.width(12.dp))
+
                     Box(
                         modifier = Modifier
-                            .size(58.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(InstaColors.White),
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(InstaColors.LimeHighlight)
+                            .border(1.dp, Color(0xFFD0EE82), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.ReceiptLong, contentDescription = null, tint = InstaColors.AccentOrange, modifier = Modifier.size(30.dp))
+                        Icon(
+                            imageVector = Icons.Rounded.PhoneInTalk,
+                            contentDescription = "Call advisor",
+                            tint = InstaColors.PrimaryText,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }
-        }
-
-        // 3. Popular Services (Clean Compact Tiles)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(
-                    title = "Popular Services",
-                    actionLabel = "View All",
-                    onAction = { onNavigateTab(1) },
-                    modifier = Modifier.padding(horizontal = InstaSpacing.md)
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = InstaSpacing.md),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(services.take(8), key = { it.slug }) { svc ->
-                        val (catIcon, catColor) = categoryVisuals(svc.category)
-                        Surface(
-                            modifier = Modifier
-                                .width(164.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable { onOpenService(svc) },
-                            shape = RoundedCornerShape(14.dp),
-                            color = InstaColors.White,
-                            border = BorderStroke(1.dp, InstaColors.Border),
-                        ) {
-                            val iconTint = if (catColor == InstaColors.PrimaryNavy) InstaColors.AccentOrange else catColor
-                            Column(
-                                modifier = Modifier.padding(14.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(iconTint.copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(catIcon, contentDescription = null, tint = iconTint, modifier = Modifier.size(21.dp))
-                                }
-                                Text(
-                                    text = svc.shortTitle.ifBlank { svc.title },
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = InstaColors.PrimaryText,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2,
-                                    minLines = 2,
-                                    lineHeight = 15.sp,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = svc.timelineDisplay.ifBlank { "5–10 Days" },
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = InstaColors.AccentOrange,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 4. Core Business Categories (Simple 2x2 Grid)
-        item {
-            Column(
-                modifier = Modifier.padding(horizontal = InstaSpacing.md),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                SectionHeader(
-                    title = "Browse Categories",
-                    actionLabel = "${services.size} Total",
-                    onAction = { onNavigateTab(1) }
-                )
-                val categoryTiles = listOf(
-                    HomeCatTile("Business Setup", "Pvt Ltd & LLP", "Start Business", Icons.Rounded.DomainAdd, InstaColors.AccentOrange, InstaColors.NavySoft),
-                    HomeCatTile("GST & Tax", "GSTIN & ITR", "Tax & Compliance", Icons.AutoMirrored.Rounded.ReceiptLong, InstaColors.SecondaryBlue, InstaColors.BlueSoft),
-                    HomeCatTile("Trademark", "Brand & IP", "IPR & Trademark", Icons.Rounded.VerifiedUser, InstaColors.AccentOrange, InstaColors.OrangeSoft),
-                    HomeCatTile("Legal & Docs", "MSME & FSSAI", "Legal & Agreements", Icons.Rounded.Gavel, InstaColors.Success, InstaColors.MintSoft),
-                )
-                categoryTiles.chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        pair.forEach { tile ->
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .clickable { onBrowseCategory(tile.categoryFilter) },
-                                shape = RoundedCornerShape(14.dp),
-                                color = InstaColors.White,
-                                border = BorderStroke(1.dp, InstaColors.Border),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(tile.softBg),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(tile.icon, contentDescription = null, tint = tile.accent, modifier = Modifier.size(18.dp))
-                                    }
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                        Text(tile.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(tile.subtitle, fontSize = 10.sp, color = InstaColors.SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 5. Compact Active Application Pill (only when client has an active filing)
-        if (activeApp != null) {
-            item {
-                Surface(
-                    modifier = Modifier
-                        .padding(horizontal = InstaSpacing.md)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onTrackApplication(activeApp.referenceId) },
-                    shape = RoundedCornerShape(14.dp),
-                    color = InstaColors.White,
-                    border = BorderStroke(1.dp, InstaColors.Border),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(activeApp.referenceId, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = InstaColors.AccentOrange)
-                            Text(activeApp.serviceTitle, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        StatusPill(activeApp.status)
-                    }
-                }
-            }
-        }
         }
     }
 }

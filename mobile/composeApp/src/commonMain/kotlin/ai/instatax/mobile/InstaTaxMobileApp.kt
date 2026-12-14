@@ -20,12 +20,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.instatax.mobile.data.*
@@ -42,8 +44,7 @@ private data class NavTab(val label: String, val icon: ImageVector)
 private val TABS = listOf(
     NavTab("Home", Icons.Rounded.Home),
     NavTab("Services", Icons.Rounded.GridView),
-    NavTab("Applications", Icons.Rounded.AssignmentTurnedIn),
-    NavTab("Support", Icons.Rounded.SupportAgent),
+    NavTab("Filings", Icons.Rounded.Description),
     NavTab("Profile", Icons.Rounded.Person),
 )
 
@@ -86,6 +87,7 @@ fun InstaTaxMobileApp(
 
         var selectedCategory by remember { mutableStateOf("All") }
         var selectedSupportSubTab by remember { mutableStateOf(0) }
+        var showSupportOverlay by remember { mutableStateOf(false) }
 
         var user by remember { mutableStateOf<UserProfile?>(null) }
         var authToken by remember { mutableStateOf("") }
@@ -146,15 +148,18 @@ fun InstaTaxMobileApp(
             appStage = "welcome"
         }
 
-        LaunchedEffect(appStage, currentTab, user != null, detailService != null, quoteTarget != null) {
+        LaunchedEffect(appStage, currentTab, user != null, detailService != null, quoteTarget != null, showSupportOverlay) {
             onEnsureStatusBarHidden()
         }
 
         // Handle Android Hardware Back Navigation cleanly
-        PlatformBackHandler(enabled = detailService != null || quoteTarget != null || (appStage == "main" && currentTab != 0)) {
+        PlatformBackHandler(
+            enabled = detailService != null || quoteTarget != null || showSupportOverlay || (appStage == "main" && currentTab != 0)
+        ) {
             when {
                 quoteTarget != null -> quoteTarget = null
                 detailService != null -> detailService = null
+                showSupportOverlay -> showSupportOverlay = false
                 appStage == "main" && currentTab != 0 -> currentTab = 0
             }
         }
@@ -168,18 +173,18 @@ fun InstaTaxMobileApp(
                     appStage = "main"
                 },
                 onSignIn = {
-                    currentTab = 4
+                    currentTab = 3
                     appStage = "main"
                 }
             )
             else -> {
                 Scaffold(
-                    containerColor = InstaColors.Background,
+                    containerColor = InstaColors.White,
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     bottomBar = {
                         Surface(
                             color = InstaColors.White,
-                            shadowElevation = 6.dp,
+                            shadowElevation = 4.dp,
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 HorizontalDivider(thickness = 1.dp, color = InstaColors.Border)
@@ -187,8 +192,8 @@ fun InstaTaxMobileApp(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .navigationBarsPadding()
-                                        .height(62.dp)
-                                        .padding(horizontal = 4.dp),
+                                        .height(60.dp)
+                                        .padding(horizontal = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceAround
                                 ) {
@@ -198,30 +203,25 @@ fun InstaTaxMobileApp(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .fillMaxHeight()
-                                                .clickable { currentTab = index },
+                                                .clickable {
+                                                    showSupportOverlay = false
+                                                    currentTab = index
+                                                },
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(50))
-                                                    .background(if (selected) InstaColors.NavySoft else Color.Transparent)
-                                                    .padding(horizontal = 14.dp, vertical = 4.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = tab.icon,
-                                                    contentDescription = tab.label,
-                                                    tint = if (selected) InstaColors.AccentOrange else InstaColors.SecondaryText,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                            Spacer(Modifier.height(2.dp))
+                                            Icon(
+                                                imageVector = tab.icon,
+                                                contentDescription = tab.label,
+                                                tint = if (selected) InstaColors.ElectricViolet else InstaColors.SecondaryText,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                            Spacer(Modifier.height(3.dp))
                                             Text(
                                                 text = tab.label,
-                                                fontSize = 10.sp,
+                                                fontSize = 11.sp,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selected) InstaColors.AccentOrange else InstaColors.SecondaryText,
+                                                color = if (selected) InstaColors.ElectricViolet else InstaColors.SecondaryText,
                                                 maxLines = 1
                                             )
                                         }
@@ -244,7 +244,9 @@ fun InstaTaxMobileApp(
                                     recentApplications = recentApplications,
                                     onOpenService = { openServiceDetails(it) },
                                     onOpenQuickQuote = { slug, title -> quoteTarget = slug to title },
-                                    onNavigateTab = { currentTab = it },
+                                    onNavigateTab = { idx ->
+                                        currentTab = idx.coerceIn(0, TABS.lastIndex)
+                                    },
                                     onBrowseCategory = { cat ->
                                         selectedCategory = cat
                                         currentTab = 1
@@ -255,7 +257,7 @@ fun InstaTaxMobileApp(
                                     },
                                     onOpenSupportSection = { sec ->
                                         selectedSupportSubTab = sec
-                                        currentTab = 3
+                                        showSupportOverlay = true
                                     }
                                 )
                                 1 -> ServicesScreen(
@@ -275,14 +277,7 @@ fun InstaTaxMobileApp(
                                     onOrdersUpdated = { recentApplications = it },
                                     onNavigateServices = { currentTab = 1 }
                                 )
-                                3 -> SupportScreen(
-                                    user = user,
-                                    selectedSubTab = selectedSupportSubTab,
-                                    onSubTabChange = { selectedSupportSubTab = it },
-                                    onOpenQuickQuote = { slug, title -> quoteTarget = slug to title },
-                                    onOpenTracker = { currentTab = 2 }
-                                )
-                                4 -> AccountScreen(
+                                else -> AccountScreen(
                                     user = user,
                                     authToken = authToken,
                                     localRegisteredClients = localRegisteredClients,
@@ -306,7 +301,7 @@ fun InstaTaxMobileApp(
                                     onNavigateServices = { currentTab = 1 },
                                     onNavigateTools = {
                                         selectedSupportSubTab = 1
-                                        currentTab = 3
+                                        showSupportOverlay = true
                                     },
                                     onOpenConsultation = {
                                         quoteTarget = "private-limited-company" to "Expert Consultation"
@@ -323,206 +318,482 @@ fun InstaTaxMobileApp(
             }
         }
 
-        // Individual Service Details Sheet (Benefits, Eligibility, Required Docs, Process Steps, Configured Pricing)
-        detailService?.let { svc ->
-            ModalBottomSheet(
-                onDismissRequest = { detailService = null },
-                containerColor = InstaColors.White
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+        // Full-screen Support, Alerts, Calculators & FAQs Overlay
+        if (showSupportOverlay) {
+            Surface(color = InstaColors.Background, modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(InstaColors.White)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StatusPill(svc.category.ifBlank { "Compliance" })
-                        Text(
-                            text = svc.timelineDisplay.ifBlank { "Online Process" },
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = InstaColors.Success
+                        TextButton(onClick = { showSupportOverlay = false }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Close", tint = InstaColors.PrimaryText, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Close", color = InstaColors.PrimaryText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        SupportScreen(
+                            user = user,
+                            selectedSubTab = selectedSupportSubTab,
+                            onSubTabChange = { selectedSupportSubTab = it },
+                            onOpenQuickQuote = { slug, title -> quoteTarget = slug to title },
+                            onOpenTracker = {
+                                showSupportOverlay = false
+                                currentTab = 2
+                            }
                         )
                     }
+                }
+            }
+        }
 
-                    Text(
-                        text = svc.title.ifBlank { svc.shortTitle },
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = InstaColors.PrimaryText
-                    )
-                    Text(
-                        text = svc.fullDescription.ifBlank { svc.shortDescription },
-                        fontSize = 13.sp,
-                        color = InstaColors.SecondaryText,
-                        lineHeight = 19.sp
-                    )
+        // Full-screen Individual Service Detail Page (Screen 3 Style)
+        detailService?.let { svc ->
+            val shortTag = remember(svc.slug, svc.shortTitle) {
+                val lower = "${svc.slug} ${svc.shortTitle}".lowercase()
+                when {
+                    lower.contains("gst") -> "GST"
+                    lower.contains("trademark") || lower.contains("copyright") -> "TM"
+                    lower.contains("income") || lower.contains("itr") || lower.contains("tds") -> "TAX"
+                    lower.contains("msme") || lower.contains("udyam") -> "MSME"
+                    lower.contains("roc") || lower.contains("compliance") -> "ROC"
+                    lower.contains("company") || lower.contains("llp") || lower.contains("opc") -> "MCA"
+                    else -> "FILING"
+                }
+            }
 
-                    if (svc.startingFeeDisplay.isNotBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = InstaColors.OrangeSoft,
-                            border = BorderStroke(1.dp, InstaColors.AccentOrange.copy(alpha = 0.35f)),
-                            modifier = Modifier.fillMaxWidth()
+            val inclusions = remember(svc.benefits, svc.shortTitle) {
+                if (svc.benefits.isNotEmpty()) {
+                    svc.benefits.take(4)
+                } else {
+                    val label = svc.shortTitle.ifBlank { svc.title }
+                    listOf(
+                        ServiceBenefit(
+                            title = "Document review",
+                            description = "We review your KYC and business documents for completeness and accuracy."
+                        ),
+                        ServiceBenefit(
+                            title = "Application preparation",
+                            description = "We prepare and submit your $label application cleanly on your behalf."
+                        ),
+                        ServiceBenefit(
+                            title = "Filing support",
+                            description = "End-to-end advisor support until you receive your statutory approval and credentials."
+                        ),
+                    )
+                }
+            }
+
+            Surface(
+                color = InstaColors.White,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Scaffold(
+                    containerColor = InstaColors.White,
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                    topBar = {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            IconButton(
+                                onClick = { detailService = null },
+                                colors = IconButtonDefaults.iconButtonColors(containerColor = InstaColors.SearchSurface),
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Back",
+                                    tint = InstaColors.PrimaryText,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Text(
+                                text = svc.shortTitle.ifBlank { svc.title },
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = InstaColors.PrimaryText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    },
+                    bottomBar = {
+                        Surface(
+                            color = InstaColors.White,
+                            shadowElevation = 6.dp
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                HorizontalDivider(color = InstaColors.Border)
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .navigationBarsPadding()
+                                        .padding(horizontal = 18.dp, vertical = 14.dp)
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            val title = svc.shortTitle.ifBlank { svc.title }
+                                            val slug = svc.slug
+                                            detailService = null
+                                            quoteTarget = slug to title
+                                        },
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = InstaColors.ElectricViolet),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(52.dp)
+                                    ) {
+                                        Text(
+                                            text = "Request a quote",
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ) { detailPad ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(detailPad)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 18.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // 1. Soft Lavender Hero Visual Card
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(186.dp)
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(Color(0xFFF3EEFE), Color(0xFFE5DBFE))
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            // Pedestal base
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 18.dp)
+                                    .width(176.dp)
+                                    .height(26.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(Color(0xFFC5AEFD))
+                            )
+                            // Left decorative binders
                             Row(
-                                modifier = Modifier.padding(14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                modifier = Modifier
+                                    .align(Alignment.CenterStart)
+                                    .padding(start = 52.dp, top = 26.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.Bottom
                             ) {
-                                Column {
-                                    Text("Configured Starting Fee", fontSize = 11.sp, color = InstaColors.SecondaryText)
-                                    Text(svc.startingFeeDisplay, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.PrimaryNavy)
+                                Box(
+                                    modifier = Modifier
+                                        .width(18.dp)
+                                        .height(62.dp)
+                                        .clip(RoundedCornerShape(5.dp))
+                                        .background(Color(0xFFB7F068)),
+                                    contentAlignment = Alignment.BottomCenter
+                                ) {
+                                    Box(Modifier.padding(bottom = 10.dp).size(6.dp).clip(CircleShape).background(InstaColors.PrimaryText))
                                 }
-                                if (svc.feeFootnote.isNotBlank()) {
-                                    Text(svc.feeFootnote, fontSize = 10.sp, color = InstaColors.SecondaryText, modifier = Modifier.weight(1f, false))
-                                }
-                            }
-                        }
-                    }
-
-                    if (detailLoading && svc.benefits.isEmpty()) {
-                        LinearProgressIndicator(color = InstaColors.PrimaryNavy, modifier = Modifier.fillMaxWidth())
-                    }
-
-                    if (svc.benefits.isNotEmpty()) {
-                        Text("Key Benefits", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                        svc.benefits.take(4).forEach { b ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = InstaColors.Success, modifier = Modifier.size(16.dp).padding(top = 2.dp))
-                                Column {
-                                    Text(b.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                                    if (b.description.isNotBlank()) {
-                                        Text(b.description, fontSize = 11.sp, color = InstaColors.SecondaryText, lineHeight = 15.sp)
-                                    }
+                                Box(
+                                    modifier = Modifier
+                                        .width(22.dp)
+                                        .height(68.dp)
+                                        .clip(RoundedCornerShape(5.dp))
+                                        .background(Color(0xFF9366FA)),
+                                    contentAlignment = Alignment.BottomCenter
+                                ) {
+                                    Box(Modifier.padding(bottom = 10.dp).size(6.dp).clip(CircleShape).background(Color.White))
                                 }
                             }
-                        }
-                    }
-
-                    if (svc.eligibility.isNotEmpty()) {
-                        Text("Eligibility", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                        svc.eligibility.take(4).forEach { el ->
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = InstaColors.Background,
-                                border = BorderStroke(1.dp, InstaColors.Border),
-                                modifier = Modifier.fillMaxWidth()
+                            // Center tilted white statutory document + Verified Lime Checkmark
+                            Box(
+                                modifier = Modifier
+                                    .padding(start = 34.dp, bottom = 8.dp)
+                                    .width(114.dp)
+                                    .height(126.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Column(modifier = Modifier.padding(10.dp)) {
-                                    Text(el.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                                    if (el.description.isNotBlank()) {
-                                        Text(el.description, fontSize = 11.sp, color = InstaColors.SecondaryText)
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color.White,
+                                    shadowElevation = 6.dp,
+                                    modifier = Modifier
+                                        .width(98.dp)
+                                        .height(114.dp)
+                                        .rotate(-4f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = shortTag,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = InstaColors.PrimaryText
+                                        )
+                                        Box(Modifier.fillMaxWidth(0.9f).height(4.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD6CEF5)))
+                                        Box(Modifier.fillMaxWidth(0.75f).height(4.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD6CEF5)))
+                                        Box(Modifier.fillMaxWidth(0.6f).height(4.dp).clip(RoundedCornerShape(50)).background(Color(0xFFD6CEF5)))
                                     }
                                 }
-                            }
-                        }
-                    }
-
-                    if (svc.documentGroups.isNotEmpty()) {
-                        Text("Required Documents", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                        svc.documentGroups.forEach { grp ->
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = InstaColors.Background,
-                                border = BorderStroke(1.dp, InstaColors.Border),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    if (grp.groupTitle.isNotBlank()) {
-                                        Text(grp.groupTitle, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryNavy)
-                                    }
-                                    grp.items.forEach { docItem ->
-                                        Text("• ${docItem.label}", fontSize = 11.sp, color = InstaColors.SecondaryText)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (svc.processSteps.isNotEmpty()) {
-                        Text("Filing Process Steps", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                        svc.processSteps.forEach { st ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Surface(shape = RoundedCornerShape(4.dp), color = InstaColors.NavySoft) {
-                                    Text(
-                                        st.stepLabel.ifBlank { "Step" },
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = InstaColors.PrimaryNavy,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF9BE846)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
-                                Column {
-                                    Text(st.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                                    if (st.description.isNotBlank()) {
-                                        Text(st.description, fontSize = 11.sp, color = InstaColors.SecondaryText)
+                            }
+                        }
+
+                        // 2. Highlight Pill + Estimated Working Days Capsule
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (svc.startingFeeDisplay.isNotBlank()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = "From",
+                                        fontSize = 21.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = InstaColors.PrimaryText
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = InstaColors.LimeHighlight
+                                    ) {
+                                        Text(
+                                            text = svc.startingFeeDisplay,
+                                            fontSize = 21.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = InstaColors.PrimaryText,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = InstaColors.LimeHighlight
+                                    ) {
+                                        Text(
+                                            text = svc.badge.ifBlank { "100% Online CA Filing" },
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = InstaColors.PrimaryText,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                        )
                                     }
                                 }
                             }
-                        }
-                    }
 
-                    if (svc.packages.isNotEmpty()) {
-                        Text("Configured Packages", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                        svc.packages.forEach { pkg ->
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (pkg.popular) InstaColors.NavySoft else InstaColors.Background,
-                                border = BorderStroke(1.dp, if (pkg.popular) InstaColors.SecondaryBlue else InstaColors.Border),
-                                modifier = Modifier.fillMaxWidth()
+                                shape = RoundedCornerShape(50),
+                                color = InstaColors.LavenderTile
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(12.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                                 ) {
-                                    Column {
-                                        Text(pkg.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
-                                        Text(pkg.tierLabel, fontSize = 11.sp, color = InstaColors.SecondaryText)
+                                    Icon(
+                                        imageVector = Icons.Rounded.DateRange,
+                                        contentDescription = null,
+                                        tint = InstaColors.PrimaryText,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Text(
+                                        text = "Estimated ${svc.timelineDisplay.ifBlank { "3–7 working days" }}",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = InstaColors.PrimaryText
+                                    )
+                                }
+                            }
+                        }
+
+                        if (detailLoading && svc.benefits.isEmpty()) {
+                            LinearProgressIndicator(
+                                color = InstaColors.ElectricViolet,
+                                trackColor = InstaColors.LavenderTile,
+                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50))
+                            )
+                        }
+
+                        // 3. What's Included Checklist
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Text(
+                                text = "What's included",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = InstaColors.PrimaryText
+                            )
+
+                            inclusions.forEach { b ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.Top,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(top = 2.dp)
+                                            .size(24.dp)
+                                            .clip(CircleShape)
+                                            .background(InstaColors.MintSoft),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = InstaColors.Success,
+                                            modifier = Modifier.size(15.dp)
+                                        )
                                     }
-                                    if (pkg.feeDisplay.isNotBlank()) {
-                                        Text(pkg.feeDisplay, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.PrimaryNavy)
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Text(
+                                            text = b.title,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = InstaColors.PrimaryText
+                                        )
+                                        if (b.description.isNotBlank()) {
+                                            Text(
+                                                text = b.description,
+                                                fontSize = 12.sp,
+                                                lineHeight = 17.sp,
+                                                color = InstaColors.SecondaryText
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(
-                            onClick = {
-                                val title = svc.shortTitle.ifBlank { svc.title }
-                                val slug = svc.slug
-                                detailService = null
-                                quoteTarget = slug to title
-                            },
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, InstaColors.Border),
-                            modifier = Modifier.weight(1f).height(48.dp)
-                        ) {
-                            Text("Contact Expert", fontWeight = FontWeight.Bold, color = InstaColors.PrimaryNavy, fontSize = 13.sp)
+                        if (svc.documentGroups.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "Required documents",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = InstaColors.PrimaryText
+                                )
+                                svc.documentGroups.forEach { grp ->
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = InstaColors.SearchSurface,
+                                        border = BorderStroke(1.dp, InstaColors.Border),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(12.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            if (grp.groupTitle.isNotBlank()) {
+                                                Text(
+                                                    text = grp.groupTitle,
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = InstaColors.ElectricViolet
+                                                )
+                                            }
+                                            grp.items.forEach { docItem ->
+                                                Text(
+                                                    text = "• ${docItem.label}",
+                                                    fontSize = 12.sp,
+                                                    color = InstaColors.SecondaryText
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
-                        Button(
-                            onClick = {
-                                val title = svc.shortTitle.ifBlank { svc.title }
-                                val slug = svc.slug
-                                detailService = null
-                                quoteTarget = slug to title
-                            },
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = InstaColors.AccentOrange),
-                            modifier = Modifier.weight(1f).height(48.dp)
-                        ) {
-                            Text("Apply Now", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+
+                        if (svc.processSteps.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "Filing process",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = InstaColors.PrimaryText
+                                )
+                                svc.processSteps.forEach { st ->
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.Top
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = InstaColors.LavenderTile
+                                        ) {
+                                            Text(
+                                                text = st.stepLabel.ifBlank { "Step" },
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = InstaColors.ElectricViolet,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                            Text(
+                                                text = st.title,
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = InstaColors.PrimaryText
+                                            )
+                                            if (st.description.isNotBlank()) {
+                                                Text(
+                                                    text = st.description,
+                                                    fontSize = 12.sp,
+                                                    color = InstaColors.SecondaryText,
+                                                    lineHeight = 16.sp
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
+
+                        Spacer(Modifier.height(16.dp))
                     }
-                    Spacer(Modifier.height(20.dp))
                 }
             }
         }

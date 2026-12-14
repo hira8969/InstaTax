@@ -34,6 +34,9 @@ object InstaColors {
 
     // Soft Brand Surfaces
     val NavySoft = Color(0xFFEEE9FF)
+    val LavenderTile = Color(0xFFF3EFFD)
+    val LimeHighlight = Color(0xFFE0FA9A)
+    val SearchSurface = Color(0xFFF6F6FA)
     val OrangeSoft = Color(0xFFEEE9FF)
     val BlueSoft = Color(0xFFF3EFFF)
     val SurfaceMuted = Color(0xFFF1EEF9)
