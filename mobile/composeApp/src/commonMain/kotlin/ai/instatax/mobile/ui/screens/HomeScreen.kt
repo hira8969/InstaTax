@@ -384,13 +384,5 @@ fun HomeScreen(
             }
         }
         }
-        // Clean solid Midnight Navy status bar cap so scrolled cards never collide with clock/battery icons
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(InstaColors.PrimaryNavy)
-                .align(Alignment.TopCenter)
-        )
     }
 }

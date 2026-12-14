@@ -74,7 +74,7 @@ private val ONBOARDING_SLIDES = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstaTaxMobileApp(
-    onLightStatusBarChange: (Boolean) -> Unit = {},
+    onEnsureStatusBarHidden: () -> Unit = {},
 ) {
     InstaTaxMobileTheme {
         var appStage by remember { mutableStateOf("splash") }
@@ -140,15 +140,14 @@ fun InstaTaxMobileApp(
         }
 
         LaunchedEffect(Unit) {
+            onEnsureStatusBarHidden()
             refreshAllData()
             delay(1100)
             appStage = "welcome"
         }
 
-        val isLightStatusTop = (appStage == "welcome") ||
-            (appStage == "main" && currentTab in listOf(1, 2, 3))
-        LaunchedEffect(isLightStatusTop) {
-            onLightStatusBarChange(isLightStatusTop)
+        LaunchedEffect(appStage, currentTab, user != null, detailService != null, quoteTarget != null) {
+            onEnsureStatusBarHidden()
         }
 
         // Handle Android Hardware Back Navigation cleanly
@@ -760,9 +759,8 @@ private fun WelcomeIntroStage(
         modifier = Modifier
             .fillMaxSize()
             .background(InstaColors.White)
-            .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 22.dp, vertical = 16.dp),
+            .padding(horizontal = 22.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         // Top bar: Original purple InstaTax logo on crisp white + clean Skip button

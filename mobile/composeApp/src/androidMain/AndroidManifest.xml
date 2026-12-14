@@ -11,7 +11,7 @@
         android:label="InstaTax.ai"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.InstaTax.Immersive">
         <activity
             android:name="ai.instatax.mobile.MainActivity"
             android:exported="true"

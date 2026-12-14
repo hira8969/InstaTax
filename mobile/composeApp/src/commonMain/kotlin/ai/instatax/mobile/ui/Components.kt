@@ -117,8 +117,7 @@ fun InstaPageHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = InstaSpacing.md, vertical = 14.dp),
+                .padding(horizontal = InstaSpacing.md, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
@@ -188,8 +187,7 @@ fun InstaLightHeader(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = InstaSpacing.md, vertical = 14.dp),
+                    .padding(horizontal = InstaSpacing.md, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
