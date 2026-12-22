@@ -211,7 +211,8 @@ export default function HomePage() {
           <div className="desk-hero-copy">
             <p className="desk-kicker"><span /> Business registration &amp; compliance</p>
             <h1 id="home-heading">Find your next<br /><em>business filing.</em></h1>
-            <p className="desk-intro">From your first company registration to your next return, compare the work involved, check the fees and get your documents ready.</p>
+            <p className="desk-intro hidden sm:block">From your first company registration to your next return, compare the work involved, check the fees and get your documents ready.</p>
+            <p className="desk-intro sm:hidden">Online company registration, GST, trademark &amp; ROC compliance in one place.</p>
             <ServiceSearch />
             <div className="desk-popular"><span>Popular</span>
               <Link to="/services/private-limited-company">Private limited</Link>
@@ -219,7 +220,7 @@ export default function HomePage() {
               <Link to="/services/trademark-registration">Trademark</Link>
             </div>
           </div>
-          <div className="desk-hero-side">
+          <div className="desk-hero-side hidden md:flex">
             <Link className="desk-photo-link" to="/planner">
               <span className="desk-photo-icon"><ClipboardList size={22} /></span>
               <span><small>Compare fees and checklists</small><strong>Open the filing planner</strong></span>
@@ -228,6 +229,136 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ==================== CONCISE MULTI-PAGE PHONE HOME (< 768px) ==================== */}
+      <div className="md:hidden bg-[#FAF9FF] py-5 space-y-6">
+        {/* 1. Compact 2x4 Category Grid -> Dedicated Filtered Pages */}
+        <section className="desk-wrap space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-extrabold text-[#171525]">Our Services</h2>
+            <Link to="/categories" className="text-xs font-bold text-[#673EE4] inline-flex items-center gap-0.5">
+              <span>All Categories</span>
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2.5">
+            {serviceGroups.map((group) => (
+              <Link
+                key={group.category}
+                to={directoryUrl({ category: group.category })}
+                className="flex flex-col items-center text-center gap-1.5"
+              >
+                <span className="w-14 h-14 rounded-2xl bg-white border border-[#EAE6F3] shadow-xs flex items-center justify-center text-[#673EE4]">
+                  <ServiceIcon name={group.icon} className="w-6 h-6" />
+                </span>
+                <span className="text-[11px] font-semibold text-[#171525] leading-tight line-clamp-2">
+                  {group.title}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Top 4 Popular Filings (Short & Clean) */}
+        <section className="desk-wrap space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-extrabold text-[#171525]">Popular Filings</h2>
+            <Link to="/services" className="text-xs font-bold text-[#673EE4] inline-flex items-center gap-0.5">
+              <span>View All</span>
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+
+          <div className="space-y-2">
+            {showcasePackages.slice(0, 4).map((svc) => (
+              <Link
+                key={svc.slug}
+                to={`/services/${svc.slug}`}
+                className="bg-white rounded-xl border border-[#EAE6F3] px-3.5 py-3 flex items-center justify-between gap-3 shadow-2xs"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#171525] truncate">{svc.shortTitle}</p>
+                  <p className="text-[11px] text-[#5A566E] truncate">
+                    {svc.category} · {svc.timelineDisplay}
+                  </p>
+                </div>
+                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-[#EEE9FF] text-[#4F2BC0] text-xs font-extrabold">
+                  {svc.startingFeeDisplay || 'View'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Dedicated Multi-Page Navigation Cards (Replaces Long Scroll Sections) */}
+        <section className="desk-wrap space-y-2.5">
+          <h2 className="text-base font-extrabold text-[#171525]">Explore Pages</h2>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link
+              to="/entity-finder"
+              className="rounded-xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-2xs"
+            >
+              <Sparkles size={18} className="text-[#673EE4]" />
+              <span className="text-xs font-bold text-[#171525]">Entity Finder</span>
+              <span className="text-[11px] text-[#5A566E]">Match right company type</span>
+            </Link>
+            <Link
+              to="/how-it-works"
+              className="rounded-xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-2xs"
+            >
+              <ClipboardList size={18} className="text-[#673EE4]" />
+              <span className="text-xs font-bold text-[#171525]">How It Works</span>
+              <span className="text-[11px] text-[#5A566E]">4 steps &amp; common FAQs</span>
+            </Link>
+            <Link
+              to="/tools"
+              className="rounded-xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-2xs"
+            >
+              <Calculator size={18} className="text-[#673EE4]" />
+              <span className="text-xs font-bold text-[#171525]">Tax Calculators</span>
+              <span className="text-[11px] text-[#5A566E]">GST, ITR &amp; Stamp Duty</span>
+            </Link>
+            <Link
+              to="/consultation"
+              className="rounded-xl bg-[#171525] text-white p-3.5 flex flex-col gap-1.5 shadow-2xs"
+            >
+              <Headphones size={18} className="text-[#B49DFF]" />
+              <span className="text-xs font-bold text-white">Consult Expert</span>
+              <span className="text-[11px] text-slate-300">Book CA / CS callback</span>
+            </Link>
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pt-1">
+            <Link
+              to="/legal-agreements-library"
+              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#4F2BC0]"
+            >
+              21 Legal Templates →
+            </Link>
+            <Link
+              to="/compliance-calendar"
+              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#171525]"
+            >
+              Due Date Calendar →
+            </Link>
+            <Link
+              to="/guides"
+              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#171525]"
+            >
+              Filing Guides →
+            </Link>
+            <Link
+              to="/reviews"
+              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#171525]"
+            >
+              4.8★ Reviews →
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      {/* ==================== FULL DESKTOP HOME SECTIONS (>= 768px) ==================== */}
+      <div className="hidden md:block">
       <nav className="desk-tools" aria-label="Business tools">
         <div className="desk-wrap desk-tools-grid">
           {quickTools.map(({ Icon, title, detail, to }) => (
@@ -256,34 +387,34 @@ export default function HomePage() {
       </section>
 
       {/* INTERACTIVE LIFECYCLE PACKAGE TABS (STARTUP, IPR, ROC, GST, ISO/MSME) */}
-      <section className="desk-wrap py-14 border-b border-[#EAE6F3]">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+      <section className="desk-wrap py-9 sm:py-14 border-b border-[#EAE6F3]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-7">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#673EE4] mb-1">
               Launch, Protect &amp; Comply Faster
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171525] tracking-tight">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#171525] tracking-tight leading-snug">
               Your Digital Desk for Business Legalities &amp; Tax Filings
             </h2>
-            <p className="text-sm text-[#5A566E] mt-1 max-w-2xl">
+            <p className="text-xs sm:text-sm text-[#5A566E] mt-1 max-w-2xl">
               Focus on building products and serving customers while qualified CAs, CSs, and legal specialists manage your incorporations, ROC returns, and brand filings.
             </p>
           </div>
           <Link
             to="/legal-agreements-library"
-            className="btn-tactile shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEE9FF] text-[#4F2BC0] hover:bg-[#673EE4] hover:text-white text-xs font-bold transition-colors"
+            className="btn-tactile w-full sm:w-fit shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#EEE9FF] text-[#4F2BC0] hover:bg-[#673EE4] hover:text-white text-xs font-bold transition-colors"
           >
             <span>Access 21 Free Legal Agreements</span>
           </Link>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-7">
+        <div className="flex overflow-x-auto sm:flex-wrap no-scrollbar gap-2 pb-1 mb-5 sm:mb-7">
           {PACKAGE_TABS.map((tab) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setPackageTab(tab.key)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full sm:rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                 packageTab === tab.key
                   ? 'bg-[#673EE4] text-white border-[#673EE4]'
                   : 'bg-white text-[#171525] border-slate-200 hover:border-[#673EE4]'
@@ -294,11 +425,11 @@ export default function HomePage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {showcasePackages.map((svc) => (
             <article
               key={svc.slug}
-              className="rounded-2xl border border-[#EAE6F3] bg-white p-6 flex flex-col justify-between gap-4 hover:border-[#673EE4] hover:shadow-md transition-all"
+              className="rounded-2xl border border-[#EAE6F3] bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-[#673EE4] hover:shadow-md transition-all"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs mb-2">
@@ -344,15 +475,15 @@ export default function HomePage() {
       </section>
 
       {/* INTERACTIVE BUSINESS STRUCTURE RECOMMENDER */}
-      <section className="bg-slate-50 border-y border-slate-200 py-14">
-        <div className="desk-wrap grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="bg-slate-50 border-y border-slate-200 py-9 sm:py-14">
+        <div className="desk-wrap grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
             <div>
               <p className="desk-kicker"><Sparkles size={15} /> Smart Entity Finder</p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#171525] tracking-tight mt-1">
+              <h2 className="text-xl sm:text-3xl font-bold text-[#171525] tracking-tight mt-1">
                 Not sure which structure fits?
               </h2>
-              <p className="text-sm text-[#5A566E] mt-1">
+              <p className="text-xs sm:text-sm text-[#5A566E] mt-1">
                 Answer 3 quick questions to match your business goals with the right Indian legal entity.
               </p>
             </div>
@@ -429,28 +560,28 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-[#171525] text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm">
+          <div className="lg:col-span-6 bg-[#171525] text-white rounded-2xl p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6 shadow-sm">
             <div>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#B49DFF]">
                 <ShieldCheck size={14} /> Recommended Structure
               </span>
-              <h3 className="text-2xl font-extrabold text-white mt-2">{recommendation.name}</h3>
-              <p className="text-sm text-slate-300 mt-2 leading-relaxed">{recommendation.reason}</p>
-              <div className="mt-4 rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3 text-xs text-slate-200">
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white mt-2">{recommendation.name}</h3>
+              <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">{recommendation.reason}</p>
+              <div className="mt-4 rounded-xl bg-white/[0.06] border border-white/10 px-3.5 py-3 text-xs text-slate-200">
                 <span className="text-slate-400 block mb-0.5">Key Filings &amp; Governance</span>
                 <strong>{recommendation.filings}</strong>
               </div>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
               <Link
                 to={`/services/${recommendation.slug}`}
-                className="px-5 py-2.5 rounded-lg bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-lg bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <span>Explore {recommendation.name}</span>
               </Link>
               <Link
                 to="/tools?tool=cost"
-                className="px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+                className="w-full sm:w-auto text-center px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
               >
                 Estimate Stamp Duty
               </Link>
@@ -553,12 +684,12 @@ export default function HomePage() {
         <div>{questions.map(([q, a]) => <details key={q}><summary>{q}<Plus size={18} /></summary><p>{a}</p></details>)}</div>
       </section>
       {/* INSTATAX TRUST METRICS + DIVERSE CLIENTS + 21 AGREEMENTS BANNER */}
-      <section className="bg-[#171525] text-white py-14">
-        <div className="desk-wrap space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <section className="bg-[#171525] text-white py-10 sm:py-14">
+        <div className="desk-wrap space-y-8 sm:space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#B49DFF]">Why Founders Choose InstaTax.ai</p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold mt-1">
+              <h2 className="text-xl sm:text-3xl font-extrabold mt-1 leading-snug">
                 Built for Early-Stage Startups, Growing SMEs &amp; Established Corporations
               </h2>
             </div>
@@ -570,34 +701,34 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             {INSTATAX_METRICS.map((item) => (
-              <div key={item.metric} className="rounded-xl bg-white/[0.06] border border-white/10 p-4">
-                <p className="text-xl sm:text-2xl font-extrabold text-[#B49DFF] tabular-nums">{item.metric}</p>
-                <p className="text-xs text-slate-300 mt-1 leading-snug">{item.label}</p>
+              <div key={item.metric} className="rounded-xl bg-white/[0.06] border border-white/10 p-3.5 sm:p-4">
+                <p className="text-lg sm:text-2xl font-extrabold text-[#B49DFF] tabular-nums">{item.metric}</p>
+                <p className="text-[11px] sm:text-xs text-slate-300 mt-1 leading-snug">{item.label}</p>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-r from-[#673EE4]/25 to-white/[0.04] border border-[#8F6EF2]/35 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="rounded-2xl bg-gradient-to-r from-[#673EE4]/25 to-white/[0.04] border border-[#8F6EF2]/35 p-5 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
             <div>
-              <h3 className="text-lg sm:text-xl font-bold text-white">
+              <h3 className="text-base sm:text-xl font-bold text-white leading-snug">
                 Need Founders Agreements, NDAs, or Hiring Contracts?
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 mt-1">
                 Download 21 essential Indian startup agreement checklists free or get lawyer-drafted customized agreements delivered in 48 hours.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 shrink-0">
               <Link
                 to="/legal-agreements-library"
-                className="px-5 py-2.5 rounded-xl bg-white text-[#171525] hover:bg-[#EEE9FF] text-xs font-bold"
+                className="w-full sm:w-auto text-center px-5 py-2.5 rounded-xl bg-white text-[#171525] hover:bg-[#EEE9FF] text-xs font-bold"
               >
                 Get 21 Free Legal Templates
               </Link>
               <Link
                 to="/guides"
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+                className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
               >
                 Explore Startup Guides
               </Link>
@@ -620,6 +751,7 @@ export default function HomePage() {
           </figure>)}</div>
         </div>
       </section>
+      </div>
     </div>
   );
 }

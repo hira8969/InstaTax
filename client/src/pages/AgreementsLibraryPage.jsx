@@ -41,17 +41,17 @@ export default function AgreementsLibraryPage() {
   );
 
   return (
-    <div className="bg-[#FAF9FF] min-h-screen py-12 md:py-16">
+    <div className="bg-[#FAF9FF] min-h-screen py-8 sm:py-12 md:py-16">
       <div className="max-w-[1440px] mx-auto px-4 md:px-8">
-        <div className="max-w-3xl mb-8">
+        <div className="max-w-3xl mb-6 sm:mb-8">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#673EE4] mb-2">
             <Gavel className="w-4 h-4" />
             <span>Startup Legal Starter Kit</span>
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171525] tracking-tight">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#171525] tracking-tight">
             21 Essential Legal Agreement Outlines for Indian Startups
           </h1>
-          <p className="text-base text-[#5A566E] mt-3">
+          <p className="text-sm sm:text-base text-[#5A566E] mt-2.5 sm:mt-3">
             Download practical clause checklists covering Co-Founder splits, NDAs, HR offer letters, SaaS contracts, and investor term sheets — or request custom lawyer-reviewed drafting.
           </p>
 
@@ -75,13 +75,13 @@ export default function AgreementsLibraryPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div className="flex overflow-x-auto sm:flex-wrap no-scrollbar gap-2 pb-1 mb-6 sm:mb-8">
           {categories.map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => setCat(c)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
+              className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full sm:rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                 cat === c
                   ? 'bg-[#673EE4] text-white border-[#673EE4]'
                   : 'bg-white text-[#171525] border-[#EAE6F3] hover:border-[#673EE4]'

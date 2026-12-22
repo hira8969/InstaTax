@@ -213,8 +213,8 @@ export default function ProfilePage() {
     <div className="bg-[#FAF9FF] min-h-screen pb-16">
       {/* Dark Header Card */}
       <section className="bg-gradient-to-br from-[#110D22] via-[#1C153A] to-[#261B52] text-white border-b border-white/10">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-10 md:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="flex items-start sm:items-center gap-5">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-8 py-7 sm:py-10 md:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8">
+          <div className="flex items-start sm:items-center gap-4 sm:gap-5">
             <label
               title="Click to upload or change profile photo"
               className="relative group w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#673EE4] text-white font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-lg border border-white/20 shrink-0 overflow-hidden cursor-pointer"
@@ -268,14 +268,14 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="rounded-xl bg-white/[0.07] border border-white/10 px-4 py-2.5 text-center min-w-[110px]">
-              <p className="text-xl font-extrabold text-white tabular-nums">{applications.length}</p>
-              <p className="text-[11px] text-slate-300">Purchased Filings</p>
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto shrink-0">
+            <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 sm:px-4 py-2.5 text-center sm:min-w-[110px]">
+              <p className="text-lg sm:text-xl font-extrabold text-white tabular-nums">{applications.length}</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-300">Filings</p>
             </div>
-            <div className="rounded-xl bg-white/[0.07] border border-white/10 px-4 py-2.5 text-center min-w-[110px]">
-              <p className="text-xl font-extrabold text-[#B49DFF] tabular-nums">{quotes.length}</p>
-              <p className="text-[11px] text-slate-300">Service Quotes</p>
+            <div className="rounded-xl bg-white/[0.07] border border-white/10 px-3 sm:px-4 py-2.5 text-center sm:min-w-[110px]">
+              <p className="text-lg sm:text-xl font-extrabold text-[#B49DFF] tabular-nums">{quotes.length}</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-300">Quotes</p>
             </div>
             <button
               type="button"
@@ -283,9 +283,9 @@ export default function ProfilePage() {
                 logout();
                 navigate('/');
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 h-full rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 shrink-0" />
               <span>Log out</span>
             </button>
           </div>
@@ -457,7 +457,7 @@ export default function ProfilePage() {
                     </h2>
                     <div className="bg-white rounded-2xl border border-[#EAE6F3] overflow-hidden shadow-sm">
                       <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                        <table className="w-full min-w-[540px] text-left border-collapse text-xs sm:text-sm">
                           <thead>
                             <tr className="bg-[#F7F5FF] text-[#171525] border-b border-[#EAE6F3]">
                               <th className="py-3 px-4 font-bold">Ref ID</th>

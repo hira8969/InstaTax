@@ -328,6 +328,13 @@ export default function SiteHeader() {
   }, [location.pathname, location.search, location.hash]);
 
   useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     const handleKey = (e) => {
       if (e.key === 'Escape') closeAllMenus();
     };
@@ -436,7 +443,7 @@ export default function SiteHeader() {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -446,7 +453,7 @@ export default function SiteHeader() {
             }}
             aria-label="Search services"
             aria-expanded={searchOpen}
-            className={`btn-tactile inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors cursor-pointer ${
+            className={`btn-tactile inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full transition-colors cursor-pointer ${
               searchOpen
                 ? 'bg-[#673EE4] text-white'
                 : 'bg-[#F7F5FF] text-[#171525] hover:bg-[#EEE9FF]'
@@ -494,7 +501,7 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={() => openQuoteModal('Private Limited Company Registration')}
-            className="btn-tactile inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] text-sm font-semibold shadow-sm cursor-pointer"
+            className="btn-tactile inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] text-xs sm:text-sm font-semibold shadow-sm cursor-pointer whitespace-nowrap"
           >
             <span>Get Quote</span>
           </button>
@@ -504,7 +511,7 @@ export default function SiteHeader() {
             onClick={() => { setSearchOpen(false); setMobileOpen((v) => !v); }}
             aria-label="Toggle mobile menu"
             aria-expanded={mobileOpen}
-            className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#F7F5FF] text-[#171525] hover:bg-[#EEE9FF] cursor-pointer"
+            className="xl:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-[#F7F5FF] text-[#171525] hover:bg-[#EEE9FF] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -628,119 +635,150 @@ export default function SiteHeader() {
 
       {/* Full Accordion Mobile Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-[#EAE6F3] bg-white px-4 py-4 max-h-[80vh] overflow-y-auto flex flex-col gap-2">
-          {SPLIT_MEGA_MENUS.map((menu) => {
-            const expanded = mobileExpanded === menu.key;
-            return (
-              <div key={menu.key} className="border-b border-[#EAE6F3] pb-2">
-                <button
-                  type="button"
-                  onClick={() => setMobileExpanded(expanded ? null : menu.key)}
-                  aria-expanded={expanded}
-                  className="w-full flex items-center justify-between py-2 text-sm font-bold text-[#171525] cursor-pointer"
-                >
-                  <span>{menu.label}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180 text-[#673EE4]' : ''}`}
-                  />
-                </button>
-                {expanded && (
-                  <div className="pl-2 pb-2 flex flex-col gap-3">
-                    {menu.tabs.map((tab) => (
-                      <div key={tab.key}>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#673EE4] mb-1">
-                          {tab.label}
-                        </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 pl-2">
-                          {tab.items.map((item) => (
-                            <Link
-                              key={`${item.label}-${item.to}`}
-                              to={item.to}
-                              onClick={() => setMobileOpen(false)}
-                              className="py-1 text-xs sm:text-sm text-[#5A566E] hover:text-[#673EE4]"
-                            >
-                              {item.label}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          <Link
-            to="/consultation"
+        <>
+          <div
+            aria-hidden="true"
             onClick={() => setMobileOpen(false)}
-            className="text-sm font-semibold text-[#171525] py-2 border-b border-[#EAE6F3]"
-          >
-            Expert Consultation
-          </Link>
-          <Link
-            to="/services"
-            onClick={() => setMobileOpen(false)}
-            className="text-sm font-semibold text-[#171525] py-2 border-b border-[#EAE6F3]"
-          >
-            All Services Directory
-          </Link>
-          <Link
-            to="/dashboard"
-            onClick={() => setMobileOpen(false)}
-            className="text-sm font-semibold text-[#171525] py-2 border-b border-[#EAE6F3]"
-          >
-            Track Status &amp; Portal
-          </Link>
-          {user && (
-            <Link
-              to="/profile"
-              onClick={() => setMobileOpen(false)}
-              className="text-sm font-semibold text-[#673EE4] py-2 border-b border-[#EAE6F3]"
-            >
-              My Profile &amp; Purchases
-            </Link>
-          )}
-          <Link
-            to="/quote"
-            onClick={() => setMobileOpen(false)}
-            className="text-sm font-semibold text-[#673EE4] py-2 border-b border-[#EAE6F3]"
-          >
-            Contact Us
-          </Link>
-
-          <div className="pt-2 flex flex-col gap-2">
-            {user ? (
-              <div className="flex items-center justify-between gap-2">
+            className="xl:hidden fixed inset-x-0 top-[60px] md:top-[72px] bottom-0 bg-black/40 backdrop-blur-[1px] z-30"
+          />
+          <div className="xl:hidden relative z-40 border-t border-[#EAE6F3] bg-white px-4 py-4 max-h-[calc(100dvh-60px)] md:max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain flex flex-col gap-2.5 shadow-2xl">
+            {/* Top Mobile Quick Actions: Account + Track Status */}
+            <div className="grid grid-cols-2 gap-2 pb-2 border-b border-[#EAE6F3]">
+              {user ? (
                 <Link
                   to="/profile"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 py-2.5 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] text-sm font-semibold text-center"
+                  className="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] text-xs font-bold truncate"
                 >
-                  {user.name} (Profile)
+                  <User className="w-3.5 h-3.5 text-[#673EE4] shrink-0" />
+                  <span className="truncate">{user.name.split(' ')[0]} · Profile</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout();
-                    setMobileOpen(false);
-                  }}
-                  className="px-4 py-2.5 rounded-lg border border-[#EAE6F3] text-sm font-semibold text-[#5A566E]"
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] text-xs font-bold"
                 >
-                  Log out
-                </button>
-              </div>
-            ) : (
+                  <User className="w-3.5 h-3.5 text-[#673EE4]" />
+                  <span>Client Login</span>
+                </Link>
+              )}
               <Link
-                to="/login"
+                to="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="w-full py-2.5 rounded-lg bg-[#F7F5FF] text-[#171525] border border-[#D4CCE8] text-sm font-semibold text-center"
+                className="inline-flex items-center justify-center py-2.5 px-3 rounded-xl bg-[#171525] text-white text-xs font-bold"
               >
-                Login
+                Track Status
               </Link>
+            </div>
+
+            {SPLIT_MEGA_MENUS.map((menu) => {
+              const expanded = mobileExpanded === menu.key;
+              return (
+                <div
+                  key={menu.key}
+                  className={`rounded-xl border transition-colors ${
+                    expanded ? 'border-[#673EE4]/40 bg-[#FAF9FF]' : 'border-[#EAE6F3] bg-white'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setMobileExpanded(expanded ? null : menu.key)}
+                    aria-expanded={expanded}
+                    className="w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-[#171525] cursor-pointer"
+                  >
+                    <span>{menu.label}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180 text-[#673EE4]' : 'text-[#5A566E]'}`}
+                    />
+                  </button>
+                  {expanded && (
+                    <div className="px-3.5 pb-3.5 pt-1 flex flex-col gap-3.5 border-t border-[#EAE6F3]/80">
+                      {menu.tabs.map((tab) => (
+                        <div key={tab.key}>
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#673EE4] mb-1.5">
+                            {tab.label}
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                            {tab.items.map((item) => (
+                              <Link
+                                key={`${item.label}-${item.to}`}
+                                to={item.to}
+                                onClick={() => setMobileOpen(false)}
+                                className="py-2 px-2.5 rounded-lg bg-white border border-[#EAE6F3]/70 text-xs font-medium text-[#171525] active:bg-[#EEE9FF] active:text-[#673EE4] flex items-center justify-between"
+                              >
+                                <span>{item.label}</span>
+                                <ChevronRight className="w-3.5 h-3.5 text-[#673EE4]/60 shrink-0" />
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Link
+                to="/categories"
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 px-3 rounded-xl border border-[#EAE6F3] bg-[#FAF9FF] text-xs font-bold text-[#171525] text-center"
+              >
+                Categories
+              </Link>
+              <Link
+                to="/services"
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 px-3 rounded-xl border border-[#EAE6F3] bg-[#FAF9FF] text-xs font-bold text-[#171525] text-center"
+              >
+                All Services
+              </Link>
+              <Link
+                to="/entity-finder"
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 px-3 rounded-xl border border-[#EAE6F3] bg-[#FAF9FF] text-xs font-bold text-[#171525] text-center"
+              >
+                Entity Finder
+              </Link>
+              <Link
+                to="/how-it-works"
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 px-3 rounded-xl border border-[#EAE6F3] bg-[#FAF9FF] text-xs font-bold text-[#171525] text-center"
+              >
+                How It Works
+              </Link>
+              <Link
+                to="/tools"
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 px-3 rounded-xl border border-[#EAE6F3] bg-[#FAF9FF] text-xs font-bold text-[#171525] text-center"
+              >
+                Tax Calculators
+              </Link>
+              <Link
+                to="/consultation"
+                onClick={() => setMobileOpen(false)}
+                className="py-2.5 px-3 rounded-xl border border-[#673EE4]/30 bg-[#EEE9FF] text-xs font-bold text-[#4F2BC0] text-center"
+              >
+                Book Call
+              </Link>
+            </div>
+
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  setMobileOpen(false);
+                }}
+                className="mt-1 w-full py-2.5 rounded-xl border border-[#EAE6F3] text-xs font-semibold text-[#5A566E] hover:text-[#171525]"
+              >
+                Log out ({user.name})
+              </button>
             )}
           </div>
-        </div>
+        </>
       )}
     </header>
   );

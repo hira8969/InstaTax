@@ -70,11 +70,15 @@ function ServiceDetail({ slug }) {
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [formError, setFormError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
+  const [mobileTab, setMobileTab] = useState('packages');
+  const [showMobileEstimate, setShowMobileEstimate] = useState(false);
 
   useEffect(() => {
     setLoading(true);
     setError('');
     setEstResult(null);
+    setShowMobileEstimate(false);
+    setMobileTab('packages');
     const localRich = FULL_SERVICE_MAP[slug] || null;
     api
       .getServiceBySlug(slug)
@@ -172,42 +176,64 @@ function ServiceDetail({ slug }) {
   const checkedCount = allChecklistItems.filter(item => marked.includes(item.label)).length;
   const preparation = serviceGroups.find((group) => group.category === service.category)?.preparation;
 
+  const hasPackages = Boolean(service.packages?.length);
+  const hasOverview = Boolean(service.benefits?.length || service.eligibility?.length);
+  const hasChecklist = Boolean(service.documentGroups?.length || preparation);
+  const hasProcess = Boolean(service.processSteps?.length);
+
+  const mobileTabs = [
+    ...(hasPackages ? [{ id: 'packages', label: 'Packages' }] : []),
+    ...(hasOverview ? [{ id: 'overview', label: 'Overview' }] : []),
+    ...(hasChecklist ? [{ id: 'checklist', label: 'Checklist' }] : []),
+    ...(hasProcess ? [{ id: 'process', label: 'Process' }] : []),
+    { id: 'faqs', label: 'FAQs' },
+  ];
+  const activeMobileTab = mobileTabs.some((t) => t.id === mobileTab)
+    ? mobileTab
+    : mobileTabs[0]?.id || 'faqs';
+
   return (
     <div className="filing-detail">
       {/* SERVICE HERO & QUICK QUOTE SIDEBAR */}
-      <section className="bg-white border-b border-[#EAE6F3] py-12 md:py-16">
+      <section className="bg-white border-b border-[#EAE6F3] py-5 sm:py-12 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 md:px-8">
           {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-[#5A566E] mb-6">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5A566E] mb-3.5 sm:mb-6">
             <Link to="/" className="hover:text-[#171525]">
               Home
             </Link>
-            <ChevronRight className="w-4 h-4" />
-            <Link to={'/services?' + new URLSearchParams({ category: service.category })}>{service.category}</Link>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+            <Link to={'/services?' + new URLSearchParams({ category: service.category })} className="hover:text-[#171525]">{service.category}</Link>
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             <span className="font-semibold text-[#171525]">{service.shortTitle}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-start">
             {/* Left Copy */}
-            <div className="lg:col-span-7 flex flex-col gap-5">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EEE9FF] text-[#171525] text-xs font-semibold w-fit">
-                <BadgeCheck className="w-4 h-4 text-[#4F2BC0]" />
-                <span>{service.badge}</span>
+            <div className="lg:col-span-7 flex flex-col gap-3.5 sm:gap-5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE9FF] text-[#171525] text-xs font-semibold w-fit max-w-full">
+                <BadgeCheck className="w-4 h-4 text-[#4F2BC0] shrink-0" />
+                <span className="truncate">{service.badge}</span>
               </span>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171525] leading-tight tracking-tight">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#171525] leading-tight tracking-tight">
                 {service.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-[#5A566E] max-w-prose leading-relaxed">
+              <p className="sm:hidden text-xs text-[#5A566E] leading-relaxed line-clamp-3">
+                {service.shortDescription || service.fullDescription}
+              </p>
+              <p className="hidden sm:block text-sm sm:text-lg text-[#5A566E] max-w-prose leading-relaxed">
                 {service.fullDescription}
               </p>
 
               {service.inclusions?.length > 0 && (
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  {service.inclusions.map((inc) => (
-                    <li key={inc} className="flex items-start gap-2 text-xs sm:text-sm font-medium text-[#171525]">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 pt-0.5">
+                  {service.inclusions.map((inc, idx) => (
+                    <li
+                      key={inc}
+                      className={`${idx >= 3 ? 'hidden sm:flex' : 'flex'} items-start gap-2 text-xs sm:text-sm font-medium text-[#171525]`}
+                    >
                       <CheckCircle2 className="w-4 h-4 text-[#16A36A] shrink-0 mt-0.5" />
                       <span>{inc}</span>
                     </li>
@@ -216,46 +242,65 @@ function ServiceDetail({ slug }) {
               )}
 
               {/* Rating & Trust Strip */}
-              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#171525]">
+              <div className="hidden sm:flex flex-wrap items-center gap-3 text-xs font-semibold text-[#171525]">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFBEB] border border-amber-200 text-amber-900">
-                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
                   <span>4.8 / 5 Founder Rating · Verified CA &amp; CS Review</span>
                 </span>
               </div>
 
               {/* Key Highlights */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
-                  <p className="text-xs font-semibold text-[#5A566E]">Expert Filing Desk</p>
-                  <p className="text-xl font-bold text-[#4F2BC0] mt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-0.5">
+                <div className="hidden sm:block p-3.5 sm:p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
+                  <p className="text-[11px] sm:text-xs font-semibold text-[#5A566E]">Expert Filing Desk</p>
+                  <p className="text-base sm:text-xl font-bold text-[#4F2BC0] mt-1">
                     CA / CS Verified
                   </p>
-                  <p className="text-xs text-[#5A566E] mt-1">Itemized custom quote on request</p>
+                  <p className="text-[11px] text-[#5A566E] mt-0.5">Itemized custom quote</p>
                 </div>
-                <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
-                  <p className="text-xs font-semibold text-[#5A566E]">Estimated Timeline</p>
-                  <p className="text-2xl font-bold text-[#171525] tabular-nums mt-1">
+                <div className="p-3 sm:p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
+                  <p className="text-[11px] sm:text-xs font-semibold text-[#5A566E]">Timeline</p>
+                  <p className="text-sm sm:text-2xl font-bold text-[#171525] tabular-nums mt-0.5 sm:mt-1">
                     {service.timelineDisplay}
                   </p>
-                  <p className="font-mono text-[11px] text-[#5A566E] mt-1">{service.timelineNote}</p>
+                  <p className="hidden sm:block font-mono text-[10px] sm:text-[11px] text-[#5A566E] mt-0.5 leading-snug">{service.timelineNote}</p>
                 </div>
-                <div className="p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
-                  <p className="text-xs font-semibold text-[#5A566E]">Process Type</p>
-                  <p className="text-2xl font-bold text-[#16A36A] mt-1">{service.processType}</p>
-                  <p className="font-mono text-[11px] text-[#5A566E] mt-1">Zero office visits</p>
+                <div className="p-3 sm:p-4 rounded-xl bg-[#F7F5FF] border border-[#EAE6F3]">
+                  <p className="text-[11px] sm:text-xs font-semibold text-[#5A566E]">Process Type</p>
+                  <p className="text-sm sm:text-2xl font-bold text-[#16A36A] mt-0.5 sm:mt-1">{service.processType}</p>
+                  <p className="hidden sm:block font-mono text-[10px] sm:text-[11px] text-[#5A566E] mt-1">Zero office visits</p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              {/* Mobile Action Row */}
+              <div className="flex lg:hidden items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowMobileEstimate((v) => !v)}
+                  className="btn-tactile flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] font-semibold text-xs shadow-sm cursor-pointer"
+                >
+                  <span>{showMobileEstimate || selectedPackage ? 'Hide Quote Form' : 'Quick Quote / Apply'}</span>
+                </button>
+                <Link
+                  to={'/quote?service=' + slug}
+                  className="btn-tactile flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#171525] text-white hover:bg-black font-semibold text-xs"
+                >
+                  <Headphones className="w-3.5 h-3.5" />
+                  <span>Full Quote Page</span>
+                </Link>
+              </div>
+
+              {/* Desktop Action Row */}
+              <div className="hidden lg:flex flex-row items-center gap-3.5 pt-1">
                 <a
                   href="#packages"
-                  className="btn-tactile inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] font-semibold text-sm shadow-sm"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#673EE4] text-white hover:bg-[#4F2BC0] font-semibold text-sm shadow-sm"
                 >
                   <span>Compare Tiers &amp; Scope</span>
                 </a>
                 <Link
                   to={'/quote?service=' + slug}
-                  className="btn-tactile inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#171525] text-white hover:bg-black font-semibold text-sm"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#171525] text-white hover:bg-black font-semibold text-sm"
                 >
                   <Headphones className="w-4 h-4" />
                   <span>Talk to an Expert</span>
@@ -263,9 +308,14 @@ function ServiceDetail({ slug }) {
               </div>
             </div>
 
-            {/* Right: Instant Quote Card */}
-            <div className="lg:col-span-5 bg-[#F7F5FF] rounded-2xl border border-[#EAE6F3] p-6 md:p-8 shadow-sm">
-              <h2 className="text-2xl font-bold text-[#171525]">{selectedPackage ? 'Start your application' : 'Request a filing estimate'}</h2>
+            {/* Right: Instant Quote Card (collapsible on < lg, always visible on lg+) */}
+            <div
+              id="mobile-estimate-card"
+              className={`${
+                showMobileEstimate || selectedPackage ? 'block' : 'hidden lg:block'
+              } lg:col-span-5 bg-[#F7F5FF] rounded-2xl border border-[#EAE6F3] p-5 sm:p-6 md:p-8 shadow-sm`}
+            >
+              <h2 className="text-xl sm:text-2xl font-bold text-[#171525]">{selectedPackage ? 'Start your application' : 'Request a filing estimate'}</h2>
               <p className="text-sm text-[#5A566E] mt-1 mb-5">
                 {selectedPackage ? `${selectedPackage.name} · Custom Quote & Checklist` : 'Share your details to request a tailored quote and checklist for this filing.'}
               </p>
@@ -381,10 +431,34 @@ function ServiceDetail({ slug }) {
         </div>
       </section>
 
-      {/* STICKY SECTION-JUMP BAR + E-E-A-T REVIEWER TRUST BAR */}
-      <div className="sticky top-[68px] z-20 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <nav className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+      {/* STICKY MOBILE TAB SWITCHER (<768px) + DESKTOP SECTION-JUMP BAR (>=768px) */}
+      <div className="sticky top-[60px] md:top-[72px] z-20 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-2 flex items-center justify-between gap-3">
+          {/* Mobile Sub-Tab Switcher: renders ONLY the active section on phone view */}
+          <div role="tablist" aria-label="Service sections" className="flex md:hidden items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar text-xs font-semibold w-full">
+            {mobileTabs.map((tab) => {
+              const active = activeMobileTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMobileTab(tab.id)}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#673EE4] text-white shadow-sm'
+                      : 'bg-[#F7F5FF] text-[#5A566E] hover:bg-[#EEE9FF]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Desktop Anchor Jump Links */}
+          <nav className="hidden md:flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar text-xs font-semibold">
             {[
               { label: 'Packages', href: '#packages' },
               { label: 'Checklist', href: service.documentGroups?.length ? '#documents' : '#preparation' },
@@ -395,7 +469,7 @@ function ServiceDetail({ slug }) {
               <a
                 key={tab.href}
                 href={tab.href}
-                className="px-3 py-1.5 rounded-md text-[#5A566E] hover:bg-[#EEE9FF] hover:text-[#673EE4] transition-colors"
+                className="shrink-0 px-3 py-1.5 rounded-md text-[#5A566E] hover:bg-[#EEE9FF] hover:text-[#673EE4] transition-colors"
               >
                 {tab.label}
               </a>
@@ -411,15 +485,20 @@ function ServiceDetail({ slug }) {
       </div>
 
       {/* OVERVIEW & ELIGIBILITY */}
-      <section className="service-decision desk-wrap">
-        <div><h2>Before you apply</h2><p>{filingBriefs[slug] || service.shortDescription}</p></div>
-        <Link className="plan-button" to={'/planner?service=' + slug}>Plan this filing</Link>
-      </section>
+      <div className="hidden md:block">
+        <section className="service-decision desk-wrap">
+          <div><h2>Before you apply</h2><p>{filingBriefs[slug] || service.shortDescription}</p></div>
+          <Link className="plan-button" to={'/planner?service=' + slug}>Plan this filing</Link>
+        </section>
+      </div>
       {(service.benefits?.length > 0 || service.eligibility?.length > 0) && (
-        <section id="overview" className="py-16 md:py-20 bg-[#F7F5FF]">
-          <div className="max-w-[1440px] mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-7 flex flex-col gap-6">
-              <h2 className="text-3xl font-bold text-[#171525]">
+        <section
+          id="overview"
+          className={`${activeMobileTab === 'overview' ? 'block' : 'hidden md:block'} py-7 sm:py-16 md:py-20 bg-[#F7F5FF]`}
+        >
+          <div className="max-w-[1440px] mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10">
+            <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171525]">
                 Key Benefits of {service.shortTitle}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -468,22 +547,25 @@ function ServiceDetail({ slug }) {
 
       {/* SERVICE PACKAGES & SCOPE TIERS */}
       {service.packages?.length > 0 && (
-        <section id="packages" className="py-16 md:py-20 bg-white border-y border-[#EAE6F3]">
+        <section
+          id="packages"
+          className={`${activeMobileTab === 'packages' ? 'block' : 'hidden md:block'} py-7 sm:py-16 md:py-20 bg-white border-y border-[#EAE6F3]`}
+        >
           <div className="max-w-[1440px] mx-auto px-4 md:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold text-[#171525]">
+            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#171525]">
                 Service Packages &amp; Scope
               </h2>
-              <p className="text-base text-[#5A566E] mt-2">
+              <p className="text-sm sm:text-base text-[#5A566E] mt-2">
                 Select a tier matching your deliverables to request an itemized custom quote and statutory fee breakdown.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
               {service.packages.map((pkg) => (
                 <article
                   key={pkg.id}
-                  className={`h-full rounded-2xl p-7 flex flex-col justify-between gap-6 ${
+                  className={`h-full rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-5 sm:gap-6 ${
                     pkg.popular
                       ? 'bg-white border-2 border-[#673EE4] shadow-lg'
                       : 'bg-[#F7F5FF] border border-[#EAE6F3]'
@@ -528,9 +610,12 @@ function ServiceDetail({ slug }) {
                     disabled={startingPkg === pkg.id}
                     onClick={() => {
                       setSelectedPackage(pkg);
+                      setShowMobileEstimate(true);
                       setEstResult(null);
                       setFormError('');
-                      document.getElementById('sd-name')?.focus();
+                      setTimeout(() => {
+                        document.getElementById('sd-name')?.focus();
+                      }, 50);
                     }}
                     className={`btn-tactile w-full py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 ${
                       pkg.popular
@@ -555,7 +640,10 @@ function ServiceDetail({ slug }) {
 
       {/* INTERACTIVE DOCUMENT CHECKLIST */}
       {service.documentGroups?.length > 0 && (
-        <section id="documents" className="py-16 md:py-20 bg-[#F7F5FF]">
+        <section
+          id="documents"
+          className={`${activeMobileTab === 'checklist' ? 'block' : 'hidden md:block'} py-8 md:py-20 bg-[#F7F5FF]`}
+        >
           <div className="max-w-[1440px] mx-auto px-4 md:px-8">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-8">
@@ -599,7 +687,10 @@ function ServiceDetail({ slug }) {
       )}
 
       {!allChecklistItems.length && preparation && (
-        <section id="preparation" className="bg-[#faf9f6] border-y border-[#dfdce4] py-12">
+        <section
+          id="preparation"
+          className={`${activeMobileTab === 'checklist' ? 'block' : 'hidden md:block'} bg-[#faf9f6] border-y border-[#dfdce4] py-8 md:py-12`}
+        >
           <div className="masthead-inner grid gap-6 md:grid-cols-2">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight">Prepare for your first consultation</h2>
@@ -621,7 +712,10 @@ function ServiceDetail({ slug }) {
 
       {/* STEP-BY-STEP REGISTRATION PROCESS */}
       {service.processSteps?.length > 0 && (
-        <section id="process" className="py-16 md:py-20 bg-white border-t border-[#EAE6F3]">
+        <section
+          id="process"
+          className={`${activeMobileTab === 'process' ? 'block' : 'hidden md:block'} py-8 md:py-20 bg-white border-t border-[#EAE6F3]`}
+        >
           <div className="max-w-[1440px] mx-auto px-4 md:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <h2 className="text-3xl font-bold text-[#171525]">Step-by-Step Process</h2>
@@ -651,8 +745,8 @@ function ServiceDetail({ slug }) {
         </section>
       )}
 
-      {/* 5-ENTITY COMPARISON MATRIX */}
-      <section id="entity-comparison" className="py-14 md:py-16 bg-slate-50 border-t border-slate-200">
+      {/* 5-ENTITY COMPARISON MATRIX (Desktop only; dedicated /entity-finder page on mobile) */}
+      <section id="entity-comparison" className="hidden md:block py-14 md:py-16 bg-slate-50 border-t border-slate-200">
         <div className="max-w-[1440px] mx-auto px-4 md:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
@@ -674,9 +768,9 @@ function ServiceDetail({ slug }) {
 
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <table className="w-full min-w-[640px] text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-[#171525] text-white">
+                  <tr className="bg-[#171525] text-white whitespace-nowrap">
                     <th className="py-3.5 px-4 font-bold">Parameter</th>
                     <th className="py-3.5 px-4 font-bold">Private Limited</th>
                     <th className="py-3.5 px-4 font-bold">OPC</th>
@@ -710,8 +804,8 @@ function ServiceDetail({ slug }) {
         </div>
       </section>
 
-      {/* WHY CHOOSE INSTATAX + VERIFIED REVIEWS */}
-      <section className="py-14 md:py-16 bg-[#F7F5FF] border-t border-[#EAE6F3]">
+      {/* WHY CHOOSE INSTATAX + VERIFIED REVIEWS (Desktop only; dedicated /how-it-works & /reviews pages on mobile) */}
+      <section className="hidden md:block py-14 md:py-16 bg-[#F7F5FF] border-t border-[#EAE6F3]">
         <div className="max-w-[1440px] mx-auto px-4 md:px-8 space-y-12">
           <div>
             <div className="text-center max-w-2xl mx-auto mb-8">
@@ -767,7 +861,10 @@ function ServiceDetail({ slug }) {
       </section>
 
       {/* EXPANDABLE SERVICE FAQs */}
-      <section id="service-faqs" className="py-14 md:py-16 bg-white border-t border-slate-200">
+      <section
+        id="service-faqs"
+        className={`${activeMobileTab === 'faqs' ? 'block' : 'hidden md:block'} py-8 md:py-16 bg-white border-t border-slate-200`}
+      >
         <div className="max-w-4xl mx-auto px-4 md:px-8">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#171525]">
@@ -826,6 +923,33 @@ function ServiceDetail({ slug }) {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* COMPACT MOBILE MULTI-PAGE LINKS (<768px) */}
+      <section className="md:hidden bg-[#FAF9FF] border-t border-[#EAE6F3] px-4 py-5">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A566E] mb-2.5">
+          Related Compliance Pages
+        </p>
+        <div className="grid grid-cols-3 gap-2">
+          <Link
+            to={`/planner?service=${slug}`}
+            className="rounded-xl bg-white border border-[#EAE6F3] px-2.5 py-2.5 text-center text-xs font-semibold text-[#171525] hover:border-[#673EE4]"
+          >
+            Filing Plan
+          </Link>
+          <Link
+            to="/entity-finder"
+            className="rounded-xl bg-white border border-[#EAE6F3] px-2.5 py-2.5 text-center text-xs font-semibold text-[#171525] hover:border-[#673EE4]"
+          >
+            Entity Matrix
+          </Link>
+          <Link
+            to="/reviews"
+            className="rounded-xl bg-white border border-[#EAE6F3] px-2.5 py-2.5 text-center text-xs font-semibold text-[#171525] hover:border-[#673EE4]"
+          >
+            Reviews
+          </Link>
         </div>
       </section>
     </div>

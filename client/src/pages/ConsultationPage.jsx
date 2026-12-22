@@ -54,21 +54,21 @@ export default function ConsultationPage() {
   };
 
   return (
-    <div className="bg-[#FAF9FF] min-h-screen py-12 md:py-16">
-      <div className="max-w-[1280px] mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-6 space-y-6">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EEE9FF] text-[#4F2BC0] text-xs font-bold">
+    <div className="bg-[#FAF9FF] min-h-screen py-6 md:py-16">
+      <div className="max-w-[1280px] mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-start">
+        <div className="lg:col-span-6 space-y-3.5 sm:space-y-6">
+          <span className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#EEE9FF] text-[#4F2BC0] text-xs font-bold">
             <Headphones className="w-3.5 h-3.5" />
             <span>InstaTax.ai Advisory Desk</span>
           </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171525] tracking-tight leading-tight">
-            Consult Qualified CAs, Company Secretaries &amp; Legal Experts
+          <h1 className="text-2xl sm:text-5xl font-extrabold text-[#171525] tracking-tight leading-tight">
+            Consult Qualified CAs, CSs &amp; Legal Experts
           </h1>
-          <p className="text-base text-[#5A566E] leading-relaxed">
-            Whether deciding between Private Limited vs LLP, responding to an MCA/GST notice, or planning multi-license market entry, speak directly with our specialists before committing any filing fee.
+          <p className="text-xs sm:text-base text-[#5A566E] leading-relaxed">
+            Speak directly with our specialists on entity choice, GST/MCA notices, or licensing before committing any filing fee.
           </p>
 
-          <div className="bg-white rounded-2xl border border-[#EAE6F3] p-6 space-y-4">
+          <div className="hidden sm:block bg-white rounded-2xl border border-[#EAE6F3] p-6 space-y-4">
             <h2 className="text-base font-bold text-[#171525] flex items-center gap-2">
               <CalendarCheck2 className="w-4 h-4 text-[#673EE4]" />
               <span>What Your Consultation Covers</span>
@@ -88,13 +88,13 @@ export default function ConsultationPage() {
             </ul>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#5A566E]">
+          <div className="hidden sm:flex items-center gap-3 text-xs text-[#5A566E]">
             <ShieldCheck className="w-4 h-4 text-[#673EE4]" />
             <span>Confidential NDA-backed review compliant with DPDPA 2023 guidelines.</span>
           </div>
         </div>
 
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6F3] p-6 md:p-8 shadow-sm">
+        <div className="lg:col-span-6 bg-white rounded-2xl border border-[#EAE6F3] p-5 sm:p-6 md:p-8 shadow-sm">
           <h2 className="text-2xl font-bold text-[#171525]">Schedule Your Expert Call</h2>
           <p className="text-xs text-[#5A566E] mt-1 mb-6">
             Select your topic and preferred state — a specialist coordinator will reach out promptly.

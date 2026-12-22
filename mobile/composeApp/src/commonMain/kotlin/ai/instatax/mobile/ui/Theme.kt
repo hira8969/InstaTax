@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Official InstaTax.ai Mobile FinTech Design System (8pt Grid + Section 4 Palette).
+ * Official InstaTax.ai Mobile Design System synced to the #673EE5 & #EAF1F9 UI specification.
  */
 object InstaSpacing {
     val xxs = 4.dp
@@ -22,25 +22,32 @@ object InstaSpacing {
 }
 
 object InstaColors {
-    // Official Website Brand Palette (client/src/index.css)
+    // Core Reference UI Palette
+    val HeaderPurple = Color(0xFF673EE5)
+    val DeepViolet = Color(0xFF4F2BC0)
     val PrimaryNavy = Color(0xFF171525)
     val DeepNavy = Color(0xFF0D0A1B)
-    val AccentOrange = Color(0xFF673EE4) // Brand Electric Violet (kept property name for zero-break compatibility)
-    val SecondaryBlue = Color(0xFF4F2BC0) // Hover / Deep Violet
-    val Background = Color(0xFFF7F5FF)
-    val White = Color(0xFFFFFFFF)
-    val PrimaryText = Color(0xFF171525)
-    val SecondaryText = Color(0xFF5A566E)
 
-    // Soft Brand Surfaces
+    // Screen Canvas & Surfaces (#EAF1F9 ice-blue body + crisp white cards)
+    val Background = Color(0xFFEAF1F9)
+    val White = Color(0xFFFFFFFF)
+    val PrimaryText = Color(0xFF0F141F)
+    val SecondaryText = Color(0xFF6E7787)
+    val PlaceholderGray = Color(0xFF8B92A1)
+    val NavInactive = Color(0xFF9499A6)
+
+    // Brand Accents & Soft Surfaces
+    val AccentOrange = HeaderPurple
+    val SecondaryBlue = DeepViolet
+    val IconLinePurple = Color(0xFF5D3FD3)
     val NavySoft = Color(0xFFEEE9FF)
     val LavenderTile = Color(0xFFF3EFFD)
     val LimeHighlight = Color(0xFFE0FA9A)
-    val SearchSurface = Color(0xFFF6F6FA)
+    val SearchSurface = Color(0xFFF5F8FC)
     val OrangeSoft = Color(0xFFEEE9FF)
     val BlueSoft = Color(0xFFF3EFFF)
-    val SurfaceMuted = Color(0xFFF1EEF9)
-    val Border = Color(0xFFEAE6F3)
+    val SurfaceMuted = Color(0xFFE3ECF7)
+    val Border = Color(0xFFDCE5F0)
 
     // Semantic Status
     val Success = Color(0xFF16A36A)
@@ -50,12 +57,11 @@ object InstaColors {
     val Error = Color(0xFFEF4444)
     val ErrorSoft = Color(0xFFFEE2E2)
 
-    // Semantic Compatibility Aliases (Zero Breaking Churn Across Modules)
+    // Compatibility Aliases
     val DeepNight = DeepNavy
-    val ElectricViolet = AccentOrange
-    val DeepViolet = SecondaryBlue
+    val ElectricViolet = HeaderPurple
     val VioletSoft = NavySoft
-    val VioletLightText = Color(0xFFC4B5FD)
+    val VioletLightText = Color(0xFFD9CEFF)
     val EmeraldMint = Success
     val RoseAlert = Error
     val CanvasBg = Background
@@ -65,13 +71,13 @@ object InstaColors {
 }
 
 private val LightPalette = lightColorScheme(
-    primary = InstaColors.PrimaryNavy,
+    primary = InstaColors.HeaderPurple,
     onPrimary = InstaColors.White,
     primaryContainer = InstaColors.NavySoft,
-    onPrimaryContainer = InstaColors.DeepNavy,
-    secondary = InstaColors.SecondaryBlue,
+    onPrimaryContainer = InstaColors.PrimaryNavy,
+    secondary = InstaColors.DeepViolet,
     onSecondary = InstaColors.White,
-    tertiary = InstaColors.AccentOrange,
+    tertiary = InstaColors.HeaderPurple,
     onTertiary = InstaColors.White,
     background = InstaColors.Background,
     onBackground = InstaColors.PrimaryText,
@@ -86,12 +92,12 @@ private val LightPalette = lightColorScheme(
 private val AppTypography = Typography(
     displaySmall = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.6).sp),
     headlineSmall = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 28.sp, letterSpacing = (-0.4).sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = (-0.2).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 25.sp, letterSpacing = (-0.2).sp),
     titleMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (-0.1).sp),
     bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp),
     bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 17.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.3.sp),
-    labelSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.5.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.2.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 0.4.sp),
 )
 
 @Composable

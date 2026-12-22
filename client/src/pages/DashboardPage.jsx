@@ -88,9 +88,9 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#F7F5FF]">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-8 flex flex-col gap-8">
+      <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-5 sm:py-8 flex flex-col gap-6 sm:gap-8">
         {/* Track Application Lookup Bar */}
-        <section className="bg-[#171525] text-white rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-md">
+        <section className="bg-[#171525] text-white rounded-2xl p-5 sm:p-6 md:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 sm:gap-6 shadow-md">
           <div className="flex items-center gap-4">
             <img
               src={user?.avatarUrl || '/images/avatar_1.jpg'}
@@ -150,47 +150,47 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Summary Metrics */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="bg-white rounded-xl border border-[#EAE6F3] p-5 flex items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#F7F5FF] text-[#171525] flex items-center justify-center shrink-0">
-              <Clock className="w-6 h-6 text-[#673EE4]" />
+        {/* Summary Metrics — Clean 2x2 Grid on Mobile */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="bg-white rounded-xl border border-[#EAE6F3] p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-sm">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F7F5FF] text-[#171525] flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-[#673EE4]" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-[#5A566E]">Active Applications</p>
-              <p className="text-2xl font-bold text-[#171525] tabular-nums">{activeCount}</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl border border-[#EAE6F3] p-5 flex items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#16A36A] flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#5A566E]">Completed Filings</p>
-              <p className="text-2xl font-bold text-[#171525] tabular-nums">{completedCount}</p>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#5A566E] truncate">Active Filings</p>
+              <p className="text-xl sm:text-2xl font-bold text-[#171525] tabular-nums">{activeCount}</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-[#EAE6F3] p-5 flex items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#EEE9FF] text-[#4F2BC0] flex items-center justify-center shrink-0">
-              <Upload className="w-6 h-6" />
+          <div className="bg-white rounded-xl border border-[#EAE6F3] p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-sm">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#DCFCE7] text-[#16A36A] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-[#5A566E]">Action Required</p>
-              <p className="text-2xl font-bold text-[#4F2BC0] tabular-nums">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#5A566E] truncate">Completed</p>
+              <p className="text-xl sm:text-2xl font-bold text-[#171525] tabular-nums">{completedCount}</p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-[#EAE6F3] p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-sm">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#EEE9FF] text-[#4F2BC0] flex items-center justify-center shrink-0">
+              <Upload className="w-5 h-5 sm:w-6 sm:h-6" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#5A566E] truncate">Action Needed</p>
+              <p className="text-xl sm:text-2xl font-bold text-[#4F2BC0] tabular-nums">
                 {pendingDocsCount} {pendingDocsCount === 1 ? 'Doc' : 'Docs'}
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-[#EAE6F3] p-5 flex items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#EEE9FF] text-[#171525] flex items-center justify-center shrink-0">
-              <Calendar className="w-6 h-6 text-[#673EE4]" />
+          <div className="bg-white rounded-xl border border-[#EAE6F3] p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 shadow-sm">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#EEE9FF] text-[#171525] flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-[#673EE4]" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-[#5A566E]">Next Compliance Due</p>
-              <p className="text-xl font-bold text-[#171525] tabular-nums">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#5A566E] truncate">Next Due</p>
+              <p className="text-sm sm:text-xl font-bold text-[#171525] tabular-nums truncate">
                 {activeApp?.nextComplianceDue || '20th GSTR-3B'}
               </p>
             </div>
@@ -207,11 +207,11 @@ export default function DashboardPage() {
               {/* Left 8 Cols: Milestone Stepper & Document Vault */}
               <div className="lg:col-span-8 flex flex-col gap-8">
                 {/* Active Application Progress */}
-                <section className="bg-white rounded-2xl border border-[#EAE6F3] p-6 md:p-8 shadow-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#EAE6F3]">
+                <section className="bg-white rounded-2xl border border-[#EAE6F3] p-5 sm:p-6 md:p-8 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-[#EAE6F3]">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-2xl font-bold text-[#171525]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-xl sm:text-2xl font-bold text-[#171525]">
                           {activeApp.serviceTitle}
                         </h2>
                         <span
@@ -282,9 +282,9 @@ export default function DashboardPage() {
                 </section>
 
                 {/* Interactive Document Vault */}
-                <section className="bg-white rounded-2xl border border-[#EAE6F3] p-6 md:p-8 shadow-sm">
-                  <div className="flex items-center justify-between gap-4 mb-5">
-                    <h2 className="text-2xl font-bold text-[#171525]">Document Vault</h2>
+                <section className="bg-white rounded-2xl border border-[#EAE6F3] p-5 sm:p-6 md:p-8 shadow-sm">
+                  <div className="flex items-center justify-between gap-4 mb-4 sm:mb-5">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#171525]">Document Vault</h2>
                     <span className="font-mono text-xs text-[#5A566E]">
                       {activeApp.documents.length} items
                     </span>

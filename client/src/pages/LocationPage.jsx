@@ -112,24 +112,24 @@ export default function LocationPage() {
   return (
     <div className="bg-white">
       {/* Hero */}
-      <section className="border-b border-[#EAE6F3] py-12 md:py-16 bg-gradient-to-b from-[#FAF9FF] to-white">
+      <section className="border-b border-[#EAE6F3] py-8 md:py-16 bg-gradient-to-b from-[#FAF9FF] to-white">
         <div className="max-w-[1440px] mx-auto px-4 md:px-8">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs sm:text-sm text-[#5A566E] mb-6">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#5A566E] mb-5 sm:mb-6">
             <Link to="/" className="hover:text-[#171525]">Home</Link>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             <Link to="/services" className="hover:text-[#171525]">India Locations</Link>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             <span className="font-semibold text-[#171525]">{city.name}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-7 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
+            <div className="lg:col-span-7 space-y-4 sm:space-y-5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EEE9FF] text-[#4F2BC0] text-xs font-bold">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{city.name}, {city.state} Desk</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#171525] tracking-tight leading-tight">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#171525] tracking-tight leading-tight">
                 {headlineMap[mode]}
               </h1>
 
@@ -203,7 +203,7 @@ export default function LocationPage() {
                       aria-label="Country code"
                       value={form.countryCode}
                       onChange={(e) => setForm((f) => ({ ...f, countryCode: e.target.value }))}
-                      className="w-28 rounded-lg border border-[#D4CCE8] bg-white px-2 py-2.5 text-xs text-[#171525]"
+                      className="w-24 rounded-lg border border-[#D4CCE8] bg-white px-2 py-2.5 text-xs text-[#171525]"
                     >
                       {COUNTRY_CODES.map((c) => (
                         <option key={c.code} value={c.code}>{c.code}</option>
@@ -215,7 +215,7 @@ export default function LocationPage() {
                       value={form.phone}
                       onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                       placeholder="98XXX XXXXX"
-                      className="flex-1 rounded-lg border border-[#D4CCE8] bg-white px-3.5 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                      className="flex-1 min-w-0 rounded-lg border border-[#D4CCE8] bg-white px-3.5 py-2.5 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
                     />
                   </div>
                 </div>

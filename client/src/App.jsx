@@ -4,11 +4,15 @@ import { Headphones } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import SiteHeader from './components/layout/SiteHeader';
 import SiteFooter from './components/layout/SiteFooter';
+import MobileBottomNav from './components/layout/MobileBottomNav';
 import QuoteModal from './components/ui/QuoteModal';
 import HomePage from './pages/HomePage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
 import ServicesCatalogPage from './pages/ServicesCatalogPage';
 
+const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
+const EntityFinderPage = lazy(() => import('./pages/EntityFinderPage'));
+const HowItWorksPage = lazy(() => import('./pages/HowItWorksPage'));
 const QuotePage = lazy(() => import('./pages/QuotePage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
@@ -56,13 +60,16 @@ function AppShell() {
     location.pathname === '/admin';
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`min-h-screen flex flex-col ${!isStandaloneFlow ? 'pb-14 md:pb-0' : ''}`}>
       <ScrollManager />
       {!isStandaloneFlow && <SiteHeader />}
       <main className="flex-1">
         <Suspense fallback={<p role="status" className="masthead-inner py-16 text-sm">Loading page…</p>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+            <Route path="/entity-finder" element={<EntityFinderPage />} />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="/services" element={<ServicesCatalogPage />} />
             <Route path="/services/:slug" element={<ServiceDetailPage />} />
             <Route path="/locations/:citySlug" element={<LocationPage />} />
@@ -90,15 +97,16 @@ function AppShell() {
         </Suspense>
       </main>
       {!isStandaloneFlow && <SiteFooter />}
+      {!isStandaloneFlow && <MobileBottomNav />}
       {!isStandaloneFlow && location.pathname !== '/' && (
         <button
           type="button"
           onClick={() => openQuoteModal('Expert Compliance Consultation')}
           aria-label="Talk to an Expert"
-          className="btn-tactile fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#673EE4] text-white hover:bg-[#4F2BC0] shadow-xl text-xs font-bold ring-4 ring-white"
+          className="btn-tactile hidden md:inline-flex fixed bottom-5 right-5 z-30 items-center gap-2 px-4 py-3 rounded-full bg-[#673EE4] text-white hover:bg-[#4F2BC0] shadow-xl text-xs font-bold ring-4 ring-white"
         >
           <Headphones className="w-4 h-4" />
-          <span className="hidden sm:inline">Talk to an Expert</span>
+          <span>Talk to an Expert</span>
         </button>
       )}
       <QuoteModal />

@@ -37,11 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.instatax.mobile.data.*
 import ai.instatax.mobile.ui.*
-import instataxmobile.composeapp.generated.resources.Res
-import instataxmobile.composeapp.generated.resources.hero_tax_hologram
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 
 private val MOBILE_STATES = listOf(
     "Odisha", "Bihar", "Delhi", "Maharashtra", "Karnataka", "Gujarat",
@@ -228,32 +225,12 @@ fun AccountScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
-                    .background(InstaColors.PrimaryNavy)
+                    .background(InstaColors.HeaderPurple)
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.hero_tax_hologram),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.Center,
-                    modifier = Modifier.matchParentSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    InstaColors.DeepNavy.copy(alpha = 0.88f),
-                                    InstaColors.PrimaryNavy.copy(alpha = 0.78f),
-                                    InstaColors.DeepNavy.copy(alpha = 0.95f),
-                                )
-                            )
-                        )
-                )
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(horizontal = 20.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -265,12 +242,12 @@ fun AccountScreen(
                         InstaBrandLogo(onDarkBg = true, iconSize = 24.dp, wordmarkHeight = 21.dp)
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color.White.copy(alpha = 0.14f),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+                            color = Color.White.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
                         ) {
                             Text(
                                 text = stepBadge,
-                                color = InstaColors.VioletLightText,
+                                color = Color.White,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.6.sp,
@@ -289,7 +266,7 @@ fun AccountScreen(
                         )
                         Text(
                             text = heroSubtitle,
-                            color = Color(0xFFD6E2F5),
+                            color = Color(0xFFE7E0FF),
                             fontSize = 12.sp,
                             lineHeight = 18.sp
                         )
@@ -297,15 +274,15 @@ fun AccountScreen(
                 }
             }
         } else {
-            // Single Unified Midnight Navy Profile Header (Screen 10 Clean Style — no double header)
+            // Unified #673EE5 Purple Profile Header matching the reference UI
             Surface(
-                shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
-                color = InstaColors.PrimaryNavy,
+                color = InstaColors.HeaderPurple,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(horizontal = 18.dp, vertical = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -321,7 +298,8 @@ fun AccountScreen(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
-                                .background(InstaColors.ElectricViolet),
+                                .border(2.5.dp, Color.White, CircleShape)
+                                .background(Color.White.copy(alpha = 0.2f)),
                             contentAlignment = Alignment.Center
                         ) {
                             if (avatarBmp != null) {
@@ -345,7 +323,7 @@ fun AccountScreen(
                                 .align(Alignment.BottomEnd)
                                 .size(22.dp)
                                 .clip(CircleShape)
-                                .background(InstaColors.DeepNight),
+                                .background(InstaColors.PrimaryNavy),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -358,11 +336,11 @@ fun AccountScreen(
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(user.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text(user.email, fontSize = 12.sp, color = Color(0xFFD5D1E4))
+                        Text(user.email, fontSize = 12.sp, color = Color(0xFFEAE3FF))
                         Text(
                             text = "${user.phone.ifBlank { "Linked" }} · ${user.state.ifBlank { "India" }}",
                             fontSize = 11.sp,
-                            color = InstaColors.VioletLightText
+                            color = Color(0xFFD9CEFF)
                         )
                     }
                     IconButton(
@@ -370,7 +348,7 @@ fun AccountScreen(
                             editingProfile = !editingProfile
                             profileMsg = null
                         },
-                        colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.14f)),
+                        colors = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.18f)),
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(Icons.Rounded.Edit, contentDescription = "Edit Profile", tint = Color.White, modifier = Modifier.size(17.dp))

@@ -112,7 +112,7 @@ export default function SiteFooter() {
   return (
     <footer
       id="footer"
-      className="relative bg-[#0E0C1A] text-slate-200 pt-12 pb-14 border-t border-white/10 overflow-hidden"
+      className="relative bg-[#0E0C1A] text-slate-200 pt-7 pb-8 md:pt-12 md:pb-14 border-t border-white/10 overflow-hidden"
     >
       <div
         aria-hidden="true"
@@ -120,29 +120,74 @@ export default function SiteFooter() {
       />
 
       <div className="site-footer-inner">
+        {/* Compact Mobile Footer (< 768px) — Minimal & Multi-Page Linked */}
+        <div className="md:hidden space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <BrandLogo variant="white-on-dark" size="sm" />
+            <a
+              href="tel:+919090607089"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#673EE4] text-white text-xs font-bold"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>Call Desk</span>
+            </a>
+          </div>
+
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-300 border-y border-white/10 py-3.5">
+            <Link to="/categories" className="hover:text-white">Categories</Link>
+            <Link to="/entity-finder" className="hover:text-white">Entity Finder</Link>
+            <Link to="/how-it-works" className="hover:text-white">How It Works</Link>
+            <Link to="/guides" className="hover:text-white">Guides</Link>
+            <Link to="/reviews" className="hover:text-white">Reviews</Link>
+            <Link to="/about" className="hover:text-white">About</Link>
+            <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <Link to="/terms" className="hover:text-white">Terms</Link>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 text-[11px] text-slate-400">
+            <span>© 2024 InstaTax.ai · Bhubaneswar</span>
+            <div className="flex items-center gap-1.5">
+              {SOCIAL_LINKS.slice(0, 3).map((social) => (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.name}
+                  className="w-7 h-7 rounded-md bg-white/[0.06] flex items-center justify-center text-slate-300"
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Full Desktop Footer (>= 768px) */}
+        <div className="hidden md:block">
         {/* Top Action Banner */}
-        <div className="mb-10 rounded-2xl bg-gradient-to-r from-[#1D163B] via-[#17132D] to-[#131024] border border-white/10 px-6 py-6 sm:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="mb-8 sm:mb-10 rounded-2xl bg-gradient-to-r from-[#1D163B] via-[#17132D] to-[#131024] border border-white/10 px-5 py-5 sm:px-8 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-[#B49DFF] mb-1">
               Start Your Filing Online
             </p>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight leading-snug">
               Need help with incorporation, GST, trademark, or annual ROC?
             </h2>
             <p className="text-xs sm:text-sm text-slate-300/85 mt-1">
               Talk directly with our qualified CA, CS &amp; legal desk — transparent scope and zero hidden charges.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               to="/quote"
-              className="btn-tactile inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs sm:text-sm font-semibold shadow-sm"
+              className="btn-tactile justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs sm:text-sm font-semibold shadow-sm"
             >
               <span>Request Free Quote</span>
             </Link>
             <Link
               to="/tools"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors"
+              className="justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white text-xs sm:text-sm font-semibold transition-colors"
             >
               <span>Free Calculators</span>
             </Link>
@@ -194,7 +239,7 @@ export default function SiteFooter() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-6">
+            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-6">
               <h3 className="text-xs font-bold uppercase tracking-widest text-[#B49DFF] mb-4">
                 Get In Touch
               </h3>
@@ -275,6 +320,7 @@ export default function SiteFooter() {
               </a>
             ))}
           </div>
+        </div>
         </div>
       </div>
     </footer>

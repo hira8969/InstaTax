@@ -223,28 +223,28 @@ export default function AuthPage() {
     <div className="min-h-screen bg-[#F7F5FF] text-[#171525] flex flex-col">
       {/* Focused Header */}
       <header className="bg-white border-b border-[#EAE6F3]">
-        <div className="max-w-[1440px] mx-auto px-4 md:px-8 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <BrandLogo variant="purple-on-light" size="md" />
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-6">
+            <BrandLogo variant="purple-on-light" size="sm" />
             <Link
               to="/"
-              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-[#5A566E] hover:text-[#171525] transition-colors"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#5A566E] hover:text-[#171525] transition-colors"
             >
-              <span>Back to Home</span>
+              <span>← Home</span>
             </Link>
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#5A566E]">
-            <ShieldCheck className="w-4 h-4 text-[#16A36A]" />
-            <span>Client Compliance Portal</span>
+          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#5A566E]">
+            <ShieldCheck className="w-4 h-4 text-[#16A36A] shrink-0" />
+            <span className="hidden xs:inline sm:inline">Client Portal</span>
           </div>
         </div>
       </header>
 
       {/* Main Split Mobile OTP Entry Card */}
-      <main className="flex-1 flex items-center justify-center px-4 md:px-8 py-10 md:py-16">
+      <main className="flex-1 flex items-start sm:items-center justify-center px-4 md:px-8 py-5 sm:py-10 md:py-16">
         <div className="max-w-5xl w-full bg-white rounded-2xl border border-[#EAE6F3] shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Panel */}
-          <div className="lg:col-span-5 bg-[#171525] text-white p-8 md:p-10 flex flex-col justify-between gap-8">
+          {/* Left Panel (Desktop only so mobile stays a crisp single-screen OTP login) */}
+          <div className="hidden lg:flex lg:col-span-5 bg-[#171525] text-white p-8 md:p-10 flex-col justify-between gap-8">
             <div className="flex flex-col gap-6">
               <BrandLogo variant="white-on-dark" size="sm" />
 
@@ -302,7 +302,7 @@ export default function AuthPage() {
           </div>
 
           {/* Right Panel: Mobile OTP + Conditional 1st-Time Profile Form */}
-          <div className="lg:col-span-7 p-8 md:p-12 flex flex-col justify-center">
+          <div className="lg:col-span-7 p-5 sm:p-8 md:p-12 flex flex-col justify-center">
             {step === 'phone' && (
               <form onSubmit={handleSendOtp} className="space-y-5">
                 <div>
@@ -321,7 +321,7 @@ export default function AuthPage() {
                       aria-label="Country code"
                       value={countryCode}
                       onChange={(e) => setCountryCode(e.target.value)}
-                      className="w-28 rounded-lg border border-[#D4CCE8] bg-white px-2.5 py-3 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
+                      className="w-24 sm:w-28 rounded-lg border border-[#D4CCE8] bg-white px-2 sm:px-2.5 py-3 text-sm text-[#171525] focus:outline-none focus:ring-2 focus:ring-[#673EE4]"
                     >
                       {COUNTRY_CODES.map((c) => (
                         <option key={c.code} value={c.code}>
@@ -329,7 +329,7 @@ export default function AuthPage() {
                         </option>
                       ))}
                     </select>
-                    <div className="relative flex-1">
+                    <div className="relative flex-1 min-w-0">
                       <Smartphone className="w-4 h-4 text-[#5A566E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="otp-phone"

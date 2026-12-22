@@ -65,30 +65,30 @@ export default function QuotePage() {
     <div className="min-h-screen bg-black text-[#171525] flex flex-col justify-between">
       {/* Focused Task Header */}
       <header className="bg-black border-b border-[#171525]">
-        <div className="max-w-[1440px] mx-auto px-4 md:px-8 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-6">
             <BrandLogo variant="white-on-dark" size="sm" />
             <Link
               to="/"
-              className="hidden sm:inline-flex items-center gap-2 text-white/85 hover:text-[#C4B5FD] transition-colors text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 text-white/85 hover:text-[#C4B5FD] transition-colors text-xs sm:text-sm font-semibold"
             >
-              <span>Back to Home</span>
+              <span>← Home</span>
             </Link>
           </div>
-          <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#9F85F7]" />
-            <span className="text-xs font-semibold text-[#EEE9FF]">
-              100% Confidential Consultation
+          <div className="flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9F85F7] shrink-0" />
+            <span className="text-[11px] sm:text-xs font-semibold text-[#EEE9FF]">
+              Confidential
             </span>
           </div>
         </div>
       </header>
 
       {/* Main Split Consultation Card */}
-      <main className="py-10 md:py-14 px-4 md:px-8 flex-1 flex items-center justify-center">
+      <main className="py-5 sm:py-10 md:py-14 px-4 md:px-8 flex-1 flex items-start sm:items-center justify-center">
         <div className="max-w-5xl w-full bg-white rounded-2xl border border-[#EAE6F3] shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          {/* Left: Dark Expert Trust Panel */}
-          <div className="lg:col-span-5 bg-[#171525] text-white p-8 flex flex-col justify-between gap-8">
+          {/* Left: Dark Expert Trust Panel (Desktop only so mobile stays concise) */}
+          <div className="hidden lg:flex lg:col-span-5 bg-[#171525] text-white p-8 flex-col justify-between gap-8">
             <div className="flex flex-col gap-4">
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-black text-[#C4B5FD] text-xs font-semibold w-fit border border-[#673EE4]/40">
                 Free Expert Advisory
@@ -133,10 +133,13 @@ export default function QuotePage() {
           </div>
 
           {/* Right: Form */}
-          <div className="lg:col-span-7 p-8 md:p-10 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 p-5 sm:p-8 md:p-10 flex flex-col justify-between gap-5">
             <div>
-              <h2 className="text-2xl font-bold text-[#171525]">Share Your Requirement</h2>
-              <p className="text-sm text-[#5A566E] mt-1 mb-6">
+              <span className="lg:hidden inline-flex items-center px-2.5 py-1 rounded-full bg-[#EEE9FF] text-[#4F2BC0] text-[11px] font-bold mb-2">
+                Free CA / CS Callback &amp; Itemized Quote
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#171525]">Share Your Requirement</h2>
+              <p className="text-xs sm:text-sm text-[#5A566E] mt-1 mb-4 sm:mb-6">
                 Fill in the details below and choose your preferred callback mode.
               </p>
 

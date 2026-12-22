@@ -13,6 +13,7 @@ mobile/.gradle/
 mobile/.kotlin/
 mobile/**/build/
 mobile/local.properties
+mobile/.emulator_data/
 *.apk
 .idea/
 

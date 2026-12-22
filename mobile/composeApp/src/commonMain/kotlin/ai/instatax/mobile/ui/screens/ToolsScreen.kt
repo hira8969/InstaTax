@@ -64,7 +64,6 @@ fun ToolsScreen(
                 badge = "UTILITIES",
                 title = "Tax & ROC Calculators",
                 subtitle = "Compute GST billing slabs, FY 24–25 tax, TDS, stamp duty & due dates.",
-                useHeroBg = false,
             )
         } else {
             Spacer(Modifier.height(4.dp))

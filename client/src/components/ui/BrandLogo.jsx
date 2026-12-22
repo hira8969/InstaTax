@@ -14,13 +14,17 @@ export default function BrandLogo({
   onClick,
 }) {
   const isDarkBg = variant === 'white-on-dark' || variant === 'white-on-purple';
-  const heightClass = size === 'sm' ? 'h-6 sm:h-7' : 'h-7 sm:h-8';
+  const heightClass = size === 'sm' ? 'h-5 sm:h-7' : 'h-6 sm:h-8';
   const wrapRef = useRef(null);
 
   const [hovered, setHovered] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
+  const canHoverPointer = () =>
+    typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+
   const handlePointerMove = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
     const el = wrapRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -51,12 +55,12 @@ export default function BrandLogo({
       ref={wrapRef}
       to="/"
       onClick={handleClick}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => { if (canHoverPointer()) setHovered(true); }}
       onMouseLeave={handleMouseLeave}
       onPointerMove={handlePointerMove}
       aria-label="InstaTax.ai Home"
       style={{ zIndex: hovered ? 40 : undefined }}
-      className={`brand-logo-stage ${hovered ? 'is-hovered' : ''} relative inline-flex items-center gap-2 shrink-0 select-none rounded-xl px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#673EE4] ${className}`}
+      className={`brand-logo-stage ${hovered ? 'is-hovered' : ''} relative inline-flex items-center gap-1.5 sm:gap-2 shrink-0 select-none rounded-xl px-1 sm:px-1.5 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#673EE4] ${className}`}
     >
       {/* Left: 360° 3D Rotating Chevron Icon + Orbital View Arrow Ring */}
       <span className="relative inline-flex items-center justify-center">

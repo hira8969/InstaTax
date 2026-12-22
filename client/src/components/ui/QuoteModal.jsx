@@ -66,16 +66,16 @@ export default function QuoteModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={closeQuoteModal}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl border border-[#EAE6F3] shadow-2xl max-w-md w-full p-7 relative"
+            className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#EAE6F3] shadow-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto overscroll-contain p-5 sm:p-7 relative"
             role="dialog"
             aria-modal="true"
             aria-labelledby="quote-modal-heading"

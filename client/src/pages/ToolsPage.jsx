@@ -183,24 +183,24 @@ export default function ToolsPage() {
   return (
     <div className="bg-slate-50 min-h-screen">
       {/* Header */}
-      <section className="bg-white border-b border-slate-200 py-10">
-        <div className="max-w-[1440px] mx-auto px-4 md:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <section className="bg-white border-b border-slate-200 py-7 sm:py-10">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#673EE4] mb-2">
               <Calculator className="w-4 h-4" />
               <span>Free Business Tools &amp; Calculators</span>
             </span>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-[#171525] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#171525] tracking-tight">
               Tax, GST, TDS &amp; Incorporation Tools
             </h1>
-            <p className="text-sm md:text-base text-[#5A566E] mt-2 max-w-2xl">
+            <p className="text-xs sm:text-sm md:text-base text-[#5A566E] mt-2 max-w-2xl">
               Instant Indian compliance calculators for GST billing, Income Tax (New Regime), TDS
               deductions, Company Name screening, and NIC 2008 business codes.
             </p>
           </div>
           <Link
             to="/compliance-calendar"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#EEE9FF] text-[#673EE4] hover:bg-[#673EE4] hover:text-white text-sm font-semibold transition-colors shrink-0"
+            className="w-full sm:w-fit justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#EEE9FF] text-[#673EE4] hover:bg-[#673EE4] hover:text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
           >
             <span>View Compliance Calendar</span>
           </Link>
@@ -208,18 +208,18 @@ export default function ToolsPage() {
       </section>
 
       {/* Main Tool Workspace */}
-      <section className="max-w-[1440px] mx-auto px-4 md:px-8 py-10">
-        {/* Tool Switcher */}
-        <div className="flex flex-wrap gap-2 mb-8">
+      <section className="max-w-[1440px] mx-auto px-4 md:px-8 py-6 sm:py-10">
+        {/* Tool Switcher — Horizontal Swipe Rail on Phones, Wrapped Pills on Desktop */}
+        <div className="flex overflow-x-auto md:flex-wrap no-scrollbar gap-2 pb-1 mb-6 sm:mb-8">
           {[
             { id: 'gst', label: 'GST Calculator', icon: Percent },
             { id: 'gst-interest', label: 'GST Interest (Sec 50)', icon: Clock },
-            { id: 'cost', label: 'Company Stamp Duty & ROC Cost', icon: Landmark },
+            { id: 'cost', label: 'Stamp Duty & ROC Cost', icon: Landmark },
             { id: 'itr', label: 'Income Tax Estimator', icon: Calculator },
             { id: 'tds', label: 'TDS Calculator', icon: FileSpreadsheet },
-            { id: 'name', label: 'Company Name & NIC Lookup', icon: Search },
+            { id: 'name', label: 'Name & NIC Lookup', icon: Search },
             { id: 'hsn', label: 'HSN / SAC Finder', icon: Search },
-            { id: 'trademark-search', label: 'Trademark Search Guide', icon: Building2 },
+            { id: 'trademark-search', label: 'Trademark Search', icon: Building2 },
             { id: 'company-details', label: 'MCA Company Check', icon: Building2 },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -229,14 +229,19 @@ export default function ToolsPage() {
                 key={tab.id}
                 type="button"
                 aria-pressed={active}
+                ref={(el) => {
+                  if (active && el) {
+                    el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                  }
+                }}
                 onClick={() => setParams({ tool: tab.id }, { preventScrollReset: true })}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full md:rounded-lg text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#673EE4] text-white border-[#673EE4]'
                     : 'bg-white text-[#171525] border-slate-200 hover:border-[#673EE4]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -656,9 +661,9 @@ export default function ToolsPage() {
                   <span className="text-slate-300">IGST Interest</span>
                   <span className="font-semibold tabular-nums">{formatINR(intIgst)}</span>
                 </div>
-                <div className="flex justify-between text-base pt-2">
+                <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 text-base pt-2">
                   <span className="font-bold">Total Interest + Tax Payable</span>
-                  <span className="text-xl font-extrabold text-[#B49DFF] tabular-nums">
+                  <span className="text-lg sm:text-xl font-extrabold text-[#B49DFF] tabular-nums">
                     {formatINR(totalGstInterest)} ({formatINR(totalLateTax + totalGstInterest)} total)
                   </span>
                 </div>
@@ -726,13 +731,13 @@ export default function ToolsPage() {
                 <label className="block text-xs font-semibold text-[#171525] mb-1.5">
                   Number of Directors (Class-3 DSC + Token)
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[2, 3, 4, 5].map((d) => (
                     <button
                       key={d}
                       type="button"
                       onClick={() => setDirectorsCount(d)}
-                      className={`py-2 rounded-lg text-sm font-semibold border cursor-pointer ${
+                      className={`py-2 rounded-lg text-xs sm:text-sm font-semibold border cursor-pointer ${
                         directorsCount === d
                           ? 'bg-[#EEE9FF] border-[#673EE4] text-[#673EE4]'
                           : 'bg-white border-slate-200 text-[#5A566E]'

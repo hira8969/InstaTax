@@ -7,54 +7,27 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.instatax.mobile.data.DefaultServices
 import ai.instatax.mobile.data.ServiceItem
 import ai.instatax.mobile.ui.*
-
-private val SERVICE_FILTER_TABS = listOf(
-    "All",
-    "Registrations",
-    "Filings",
-    "Compliance",
-    "Trademark",
-    "Legal",
-)
-
-private fun matchesServiceTab(svc: ServiceItem, tab: String): Boolean {
-    if (tab.equals("All", ignoreCase = true) || tab.equals("All services", ignoreCase = true)) return true
-    val hay = "${svc.category} ${svc.title} ${svc.shortTitle} ${svc.slug}".lowercase()
-    return when (tab.lowercase()) {
-        "registrations", "start business" ->
-            svc.category.equals("Start Business", ignoreCase = true) ||
-                hay.contains("registration") || hay.contains("company") || hay.contains("llp") || hay.contains("msme") || hay.contains("incorporation")
-        "filings", "tax & compliance" ->
-            hay.contains("gst") || hay.contains("itr") || hay.contains("income tax") || hay.contains("return") || hay.contains("tds")
-        "compliance" ->
-            hay.contains("compliance") || hay.contains("roc") || hay.contains("annual") || hay.contains("audit") || hay.contains("director")
-        "trademark", "ipr & trademark" ->
-            svc.category.contains("IPR", ignoreCase = true) || hay.contains("trademark") || hay.contains("copyright") || hay.contains("patent")
-        "legal", "legal & agreements" ->
-            svc.category.contains("Legal", ignoreCase = true) || hay.contains("legal") || hay.contains("agreement") || hay.contains("license") || hay.contains("fssai")
-        else -> svc.category.equals(tab, ignoreCase = true)
-    }
-}
 
 @Composable
 fun ServicesScreen(
@@ -62,32 +35,41 @@ fun ServicesScreen(
     loading: Boolean,
     error: String?,
     selectedCategory: String,
+    initialQuery: String = "",
     onSelectCategory: (String) -> Unit,
     onRefresh: () -> Unit,
     onSelectService: (ServiceItem) -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
-    var query by remember { mutableStateOf("") }
+    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
 
-    val activeFilter = remember(selectedCategory) {
-        when {
-            selectedCategory.equals("Start Business", ignoreCase = true) -> "Registrations"
-            selectedCategory.equals("Tax & Compliance", ignoreCase = true) -> "Filings"
-            selectedCategory.equals("IPR & Trademark", ignoreCase = true) -> "Trademark"
-            selectedCategory.equals("Legal & Agreements", ignoreCase = true) -> "Legal"
-            SERVICE_FILTER_TABS.any { it.equals(selectedCategory, ignoreCase = true) } ->
-                SERVICE_FILTER_TABS.first { it.equals(selectedCategory, ignoreCase = true) }
-            else -> "All"
+    val filterCategories = remember {
+        listOf("All Services") + DefaultServices.HOME_CATEGORIES.map { it.title }
+    }
+
+    val activeCategory = remember(selectedCategory) {
+        if (selectedCategory.isBlank() || selectedCategory.equals("All", ignoreCase = true) || selectedCategory.equals("All Services", ignoreCase = true)) {
+            "All Services"
+        } else {
+            DefaultServices.HOME_CATEGORIES.firstOrNull {
+                it.title.equals(selectedCategory, ignoreCase = true) || it.id.equals(selectedCategory, ignoreCase = true)
+            }?.title ?: selectedCategory
         }
     }
 
-    val filtered = remember(services, query, activeFilter) {
+    val activeMeta = remember(activeCategory) {
+        DefaultServices.HOME_CATEGORIES.firstOrNull { it.title.equals(activeCategory, ignoreCase = true) }
+    }
+
+    val filtered = remember(services, query, activeCategory) {
         val q = query.trim().lowercase()
         services.filter { svc ->
-            val catOk = matchesServiceTab(svc, activeFilter)
+            val catOk = DefaultServices.matchesHomeCategory(svc, activeCategory)
             val qOk = q.isEmpty() ||
                 svc.shortTitle.lowercase().contains(q) ||
                 svc.title.lowercase().contains(q) ||
                 svc.shortDescription.lowercase().contains(q) ||
+                svc.badge.lowercase().contains(q) ||
                 svc.category.lowercase().contains(q)
             catOk && qOk
         }
@@ -96,66 +78,113 @@ fun ServicesScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(InstaColors.White)
+            .background(InstaColors.Background)
     ) {
-        // 1. Clean White Top Header + Search Field
-        Column(
+        // 1. Purple Top Header + Overlapping White Pill Search Bar matching Home UI
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .background(InstaColors.Background)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(InstaColors.HeaderPurple)
+                    .statusBarsPadding()
+                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 42.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = "Services",
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = InstaColors.PrimaryText,
-                    letterSpacing = (-0.5).sp
-                )
-                IconButton(
-                    onClick = onRefresh,
-                    colors = IconButtonDefaults.iconButtonColors(containerColor = InstaColors.SearchSurface),
-                    modifier = Modifier.size(36.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = "Refresh services",
-                        tint = InstaColors.PrimaryText,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        if (onBack != null) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.18f),
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .clickable(onClick = onBack)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "Back",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Column {
+                            Text(
+                                text = if (activeCategory == "All Services") "Our Services" else activeCategory,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = activeMeta?.subtitle ?: "${filtered.size} online registrations, tax & compliance services",
+                                fontSize = 12.sp,
+                                color = Color(0xFFE7E0FF),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    IconButton(
+                        onClick = onRefresh,
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Sync services",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = InstaColors.SearchSurface,
-                border = BorderStroke(1.dp, InstaColors.Border),
-                modifier = Modifier.fillMaxWidth()
+                shape = RoundedCornerShape(50),
+                color = InstaColors.White,
+                shadowElevation = 6.dp,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 25.dp)
+                    .padding(horizontal = 18.dp)
+                    .fillMaxWidth()
+                    .height(50.dp)
             ) {
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .padding(horizontal = 14.dp),
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Search,
                         contentDescription = null,
-                        tint = InstaColors.PrimaryText,
+                        tint = InstaColors.PlaceholderGray,
                         modifier = Modifier.size(20.dp)
                     )
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        cursorBrush = SolidColor(InstaColors.ElectricViolet),
+                        cursorBrush = SolidColor(InstaColors.HeaderPurple),
                         textStyle = TextStyle(
                             fontSize = 14.sp,
                             color = InstaColors.PrimaryText,
@@ -166,9 +195,9 @@ fun ServicesScreen(
                             Box(contentAlignment = Alignment.CenterStart) {
                                 if (query.isEmpty()) {
                                     Text(
-                                        text = "Search for a service (e.g. GST, ITR, Company)",
-                                        fontSize = 13.sp,
-                                        color = InstaColors.SecondaryText,
+                                        text = "Search for services...",
+                                        fontSize = 14.sp,
+                                        color = InstaColors.PlaceholderGray,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -181,9 +210,10 @@ fun ServicesScreen(
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = "Clear search",
-                            tint = InstaColors.SecondaryText,
+                            tint = InstaColors.PlaceholderGray,
                             modifier = Modifier
                                 .size(18.dp)
+                                .clip(CircleShape)
                                 .clickable { query = "" }
                         )
                     }
@@ -191,25 +221,26 @@ fun ServicesScreen(
             }
         }
 
-        // 2. Pill Category Chips ("All services", "Registrations", "Filings", "Compliance"...)
+        Spacer(Modifier.height(34.dp))
+
+        // 2. Horizontal Category Chips matching the 8 Home Categories
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(SERVICE_FILTER_TABS) { tab ->
-                val label = if (tab == "All") "All services" else tab
+            items(filterCategories) { tab ->
                 PillSelectorButton(
-                    label = label,
-                    selected = activeFilter.equals(tab, ignoreCase = true),
-                    onClick = { onSelectCategory(tab) }
+                    label = tab,
+                    selected = activeCategory.equals(tab, ignoreCase = true),
+                    onClick = { onSelectCategory(if (tab == "All Services") "All" else tab) }
                 )
             }
         }
 
-        // 3. Clean Service List Cards with Soft Lavender Icon Tile + Lime Highlight Pill
+        // 3. Service Directory Cards pulled from Frontend Catalog + Live API
         if (loading && services.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = InstaColors.ElectricViolet)
+                CircularProgressIndicator(color = InstaColors.HeaderPurple)
             }
         } else if (error != null && services.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(InstaSpacing.lg), contentAlignment = Alignment.Center) {
@@ -226,7 +257,7 @@ fun ServicesScreen(
                 EmptyStateCard(
                     icon = Icons.Rounded.SearchOff,
                     title = "No matching services",
-                    subtitle = "Try clearing your search or selecting All services.",
+                    subtitle = "Try clearing your search or selecting All Services.",
                     ctaLabel = "Reset Filters",
                     onCta = {
                         query = ""
@@ -236,14 +267,13 @@ fun ServicesScreen(
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(filtered, key = { it.slug }) { svc ->
-                    val (catIcon, _) = categoryVisuals(svc.category)
-                    val hasFee = svc.startingFeeDisplay.isNotBlank()
-                    val pillValue = if (hasFee) svc.startingFeeDisplay else svc.timelineDisplay.ifBlank { "Online" }
-                    val topLabel = if (hasFee) "From" else "Timeline"
+                    val matchedHomeCat = remember(svc.slug) {
+                        DefaultServices.HOME_CATEGORIES.firstOrNull { svc.slug in it.slugs }
+                    }
 
                     Surface(
                         modifier = Modifier
@@ -252,70 +282,128 @@ fun ServicesScreen(
                             .clickable { onSelectService(svc) },
                         shape = RoundedCornerShape(16.dp),
                         color = InstaColors.White,
-                        border = BorderStroke(1.dp, InstaColors.Border),
+                        shadowElevation = 3.dp,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        Column(
+                            modifier = Modifier.padding(15.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(InstaColors.LavenderTile),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Icon(
-                                    imageVector = catIcon,
-                                    contentDescription = null,
-                                    tint = InstaColors.ElectricViolet,
-                                    modifier = Modifier.size(23.dp)
-                                )
-                            }
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Text(
-                                    text = svc.shortTitle.ifBlank { svc.title },
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = InstaColors.PrimaryText,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = svc.shortDescription,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
-                                    color = InstaColors.SecondaryText,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            Column(
-                                horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Text(
-                                    text = topLabel,
-                                    fontSize = 10.sp,
-                                    color = InstaColors.SecondaryText
-                                )
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = InstaColors.LimeHighlight
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = InstaColors.Background,
+                                    modifier = Modifier.size(50.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        if (matchedHomeCat != null) {
+                                            HomeCategoryLineIcon(
+                                                categoryId = matchedHomeCat.id,
+                                                tint = InstaColors.IconLinePurple,
+                                                modifier = Modifier.size(30.dp)
+                                            )
+                                        } else {
+                                            val (catIcon, _) = categoryVisuals(svc.category)
+                                            Icon(
+                                                imageVector = catIcon,
+                                                contentDescription = null,
+                                                tint = InstaColors.HeaderPurple,
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Text(
-                                        text = pillValue,
-                                        fontSize = 11.sp,
+                                        text = svc.shortTitle.ifBlank { svc.title },
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = InstaColors.PrimaryText,
                                         maxLines = 1,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = svc.badge.ifBlank { svc.category },
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = InstaColors.HeaderPurple,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                if (svc.startingFeeDisplay.isNotBlank()) {
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(
+                                            text = "Starts at",
+                                            fontSize = 10.sp,
+                                            color = InstaColors.SecondaryText
+                                        )
+                                        Text(
+                                            text = svc.startingFeeDisplay,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = InstaColors.HeaderPurple
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = svc.shortDescription,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp,
+                                color = InstaColors.SecondaryText,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+
+                            HorizontalDivider(color = InstaColors.Border.copy(alpha = 0.7f))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Schedule,
+                                        contentDescription = null,
+                                        tint = InstaColors.SecondaryText,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = svc.timelineDisplay.ifBlank { "5–10 Working Days*" },
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = InstaColors.SecondaryText
+                                    )
+                                }
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(
+                                        text = "View Scope & Apply",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = InstaColors.HeaderPurple
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Rounded.ChevronRight,
+                                        contentDescription = null,
+                                        tint = InstaColors.HeaderPurple,
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
                             }
