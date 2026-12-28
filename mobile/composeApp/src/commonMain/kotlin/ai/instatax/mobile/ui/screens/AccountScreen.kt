@@ -731,6 +731,8 @@ fun AccountScreen(
                 }
             } else {
                 // Logged Out -> Flagship FinTech Mobile OTP Authentication + 1st-Time Onboarding
+                val firebasePhoneReady = remember { FirebasePhoneBridge.isAvailable() }
+
                 fun triggerSendOtp(rawDigits: String) {
                     val digits = normalizeIndianDigits(rawDigits)
                     if (digits.length != 10) {
@@ -740,6 +742,40 @@ fun AccountScreen(
                     scope.launch {
                         loading = true
                         error = null
+                        if (firebasePhoneReady) {
+                            FirebasePhoneBridge.sendOtp("+91$digits")
+                                .onSuccess { outcome ->
+                                    when (outcome) {
+                                        is PhoneSendOutcome.CodeSent -> {
+                                            localFallback = false
+                                            normalizedPhone = digits
+                                            demoOtpBanner = ""
+                                            resendCooldown = 30
+                                            step = "otp"
+                                        }
+                                        is PhoneSendOutcome.InstantVerified -> {
+                                            InstaTaxApi.verifyFirebasePhone(outcome.idToken)
+                                                .onSuccess { res ->
+                                                    if (res.exists && res.user != null) {
+                                                        onAuthSuccess(res.token, res.user)
+                                                    } else if (res.requiresProfile) {
+                                                        normalizedPhone = digits
+                                                        onboardingToken = res.onboardingToken
+                                                        step = "onboarding"
+                                                    }
+                                                }
+                                                .onFailure { err ->
+                                                    error = err.message ?: "Firebase login failed."
+                                                }
+                                        }
+                                    }
+                                }
+                                .onFailure { err ->
+                                    error = err.message ?: "Unable to send SMS OTP."
+                                }
+                            loading = false
+                            return@launch
+                        }
                         InstaTaxApi.sendOtp(digits)
                             .onSuccess { res ->
                                 localFallback = false
@@ -1062,25 +1098,27 @@ fun AccountScreen(
                                         )
                                     }
 
-                                    val activeDemoCode = demoOtpBanner.ifBlank { "123456" }
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = InstaColors.VioletSoft,
-                                        border = BorderStroke(1.dp, InstaColors.ElectricViolet.copy(alpha = 0.25f)),
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(50))
-                                            .clickable {
-                                                error = null
-                                                otpInput = activeDemoCode
-                                            }
-                                    ) {
-                                        Text(
-                                            text = "Fill Demo: $activeDemoCode",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = InstaColors.ElectricViolet,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                        )
+                                    if (!firebasePhoneReady) {
+                                        val activeDemoCode = demoOtpBanner.ifBlank { "123456" }
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = InstaColors.VioletSoft,
+                                            border = BorderStroke(1.dp, InstaColors.ElectricViolet.copy(alpha = 0.25f)),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50))
+                                                .clickable {
+                                                    error = null
+                                                    otpInput = activeDemoCode
+                                                }
+                                        ) {
+                                            Text(
+                                                text = "Fill Demo: $activeDemoCode",
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = InstaColors.ElectricViolet,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                            )
+                                        }
                                     }
                                 }
 
@@ -1108,6 +1146,28 @@ fun AccountScreen(
                                         scope.launch {
                                             loading = true
                                             error = null
+                                            if (firebasePhoneReady) {
+                                                FirebasePhoneBridge.verifyOtp(otpInput)
+                                                    .onSuccess { idToken ->
+                                                        InstaTaxApi.verifyFirebasePhone(idToken)
+                                                            .onSuccess { res ->
+                                                                if (res.exists && res.user != null) {
+                                                                    onAuthSuccess(res.token, res.user)
+                                                                } else if (res.requiresProfile) {
+                                                                    onboardingToken = res.onboardingToken
+                                                                    step = "onboarding"
+                                                                }
+                                                            }
+                                                            .onFailure { err ->
+                                                                error = err.message ?: "Verification failed"
+                                                            }
+                                                    }
+                                                    .onFailure { err ->
+                                                        error = err.message ?: "Incorrect or expired OTP"
+                                                    }
+                                                loading = false
+                                                return@launch
+                                            }
                                             var handled = false
                                             InstaTaxApi.verifyOtp(normalizedPhone, otpInput)
                                                 .onSuccess { res ->

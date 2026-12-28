@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "132765250379",
+    "project_id": "instatax-otp",
+    "storage_bucket": "instatax-otp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:132765250379:android:805bba5f88f19cf5caeece",
+        "android_client_info": {
+          "package_name": "ai.instatax.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQXtfXQS0ASqyyXQDoHt2h6sCIQmR4fZo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

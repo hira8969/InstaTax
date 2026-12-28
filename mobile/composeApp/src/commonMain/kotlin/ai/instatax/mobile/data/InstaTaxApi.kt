@@ -137,6 +137,17 @@ object InstaTaxApi {
         resp
     }
 
+    suspend fun verifyFirebasePhone(idToken: String): Result<OtpVerifyResponse> = runCatching {
+        val resp = client.post("$BASE_URL/auth/firebase-phone") {
+            contentType(ContentType.Application.Json)
+            setBody(FirebasePhoneAuthRequest(idToken))
+        }.body<OtpVerifyResponse>()
+        if (!resp.exists && !resp.requiresProfile) {
+            throw IllegalStateException(resp.error ?: "Firebase phone verification failed")
+        }
+        resp
+    }
+
     suspend fun completeOtpProfile(req: OtpOnboardingRequest): Result<AuthResponse> = runCatching {
         val resp = client.post("$BASE_URL/auth/complete-otp-profile") {
             contentType(ContentType.Application.Json)

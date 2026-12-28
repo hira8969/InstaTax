@@ -253,6 +253,11 @@ data class OtpVerifyRequest(
 )
 
 @Serializable
+data class FirebasePhoneAuthRequest(
+    val idToken: String
+)
+
+@Serializable
 data class OtpVerifyResponse(
     val exists: Boolean = false,
     val requiresProfile: Boolean = false,

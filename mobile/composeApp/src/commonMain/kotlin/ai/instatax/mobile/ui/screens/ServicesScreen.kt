@@ -133,7 +133,7 @@ fun ServicesScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = activeMeta?.subtitle ?: "${filtered.size} online registrations, tax & compliance services",
+                                text = activeMeta?.subtitle ?: "${filtered.size} online services",
                                 fontSize = 12.sp,
                                 color = Color(0xFFE7E0FF),
                                 maxLines = 1,

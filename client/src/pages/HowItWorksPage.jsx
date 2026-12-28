@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronDown, ClipboardList, FileCheck2, Headphones, X } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 const STEPS = [
   {
@@ -45,12 +46,13 @@ const FAQS = [
 ];
 
 export default function HowItWorksPage() {
+  const { openQuoteModal } = useApp();
   const [activeTab, setActiveTab] = useState('steps'); // 'steps' | 'compare' | 'faqs'
   const [openFaq, setOpenFaq] = useState(0);
 
   return (
-    <div className="bg-[#FAF9FF] min-h-screen py-7 sm:py-12 pb-24 md:pb-16">
-      <div className="max-w-[1080px] mx-auto px-4 md:px-8 space-y-6">
+    <div className="bg-[#F7F5FF] min-h-screen py-6 sm:py-12 pb-24 md:pb-16">
+      <div className="max-w-[1080px] mx-auto px-4 md:px-8 space-y-5 sm:space-y-6">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#673EE4] mb-1.5">
             <ClipboardList className="w-3.5 h-3.5" />
@@ -64,21 +66,23 @@ export default function HowItWorksPage() {
           </p>
         </div>
 
-        {/* Clean Sub-Page Switcher Pills so Phone View stays Compact */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        {/* Clean Segmented Tab Switcher (fits 100% cleanly on mobile without scroll) */}
+        <div role="tablist" aria-label="How it works sections" className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white border border-[#EAE6F3] shadow-[0_2px_10px_rgba(23,21,37,0.03)] sm:inline-grid sm:w-auto">
           {[
-            { id: 'steps', label: '4-Step Process' },
-            { id: 'compare', label: 'Why InstaTax' },
-            { id: 'faqs', label: 'Common FAQs' },
+            { id: 'steps', label: '4 Steps' },
+            { id: 'compare', label: 'Why Us' },
+            { id: 'faqs', label: 'FAQs' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+              className={`px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-[#673EE4] text-white border-[#673EE4]'
-                  : 'bg-white text-[#171525] border-[#EAE6F3] hover:border-[#673EE4]'
+                  ? 'bg-[#673EE4] text-white shadow-[0_4px_12px_rgba(103,62,228,0.28)]'
+                  : 'text-[#5A566E] hover:text-[#171525]'
               }`}
             >
               {tab.label}
@@ -92,7 +96,7 @@ export default function HowItWorksPage() {
             {STEPS.map((s) => (
               <div
                 key={s.num}
-                className="bg-white rounded-2xl border border-[#EAE6F3] p-5 flex items-start gap-3.5 shadow-xs"
+                className="bg-white rounded-2xl border border-[#EAE6F3] border-t-2 border-t-[#673EE4] p-5 flex items-start gap-3.5 shadow-[0_3px_12px_rgba(23,21,37,0.03)] hover:border-[#C4B5FD] hover:border-t-[#673EE4] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(103,62,228,0.09)] transition-all"
               >
                 <span className="w-9 h-9 rounded-xl bg-[#EEE9FF] text-[#673EE4] font-extrabold text-sm flex items-center justify-center shrink-0">
                   {s.num}
@@ -109,7 +113,7 @@ export default function HowItWorksPage() {
         {/* Tab 2: InstaTax vs Traditional */}
         {activeTab === 'compare' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-white border-2 border-[#673EE4] p-5 space-y-2.5 shadow-xs">
+            <div className="rounded-2xl bg-white border-2 border-[#673EE4] p-5 space-y-2.5 shadow-[0_10px_28px_rgba(103,62,228,0.1)]">
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#673EE4]">
                 InstaTax.ai Digital Desk
               </p>
@@ -153,10 +157,13 @@ export default function HowItWorksPage() {
               return (
                 <div
                   key={item.q}
-                  className="bg-white rounded-2xl border border-[#EAE6F3] overflow-hidden"
+                  className={`bg-white rounded-2xl border overflow-hidden transition-colors ${
+                    open ? 'border-[#C4B5FD] shadow-[0_8px_22px_rgba(103,62,228,0.08)]' : 'border-[#EAE6F3]'
+                  }`}
                 >
                   <button
                     type="button"
+                    aria-expanded={open}
                     onClick={() => setOpenFaq(open ? -1 : idx)}
                     className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer"
                   >
@@ -179,21 +186,22 @@ export default function HowItWorksPage() {
         )}
 
         {/* Next Page Actions */}
-        <div className="grid grid-cols-2 gap-3 pt-2">
+        <div className="grid grid-cols-2 gap-3 pt-1">
           <Link
             to="/dashboard?ref=ITX-2026-8492"
-            className="py-3 px-4 rounded-xl bg-[#171525] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2"
+            className="py-3 px-4 rounded-xl bg-[#171525] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-[0_8px_20px_rgba(23,21,37,0.16)]"
           >
-            <FileCheck2 className="w-4 h-4 text-[#B49DFF]" />
-            <span>Live Tracker Demo</span>
+            <FileCheck2 className="w-4 h-4 text-[#C4B5FD]" />
+            <span>Live Tracker</span>
           </Link>
-          <Link
-            to="/consultation"
-            className="py-3 px-4 rounded-xl bg-[#673EE4] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2"
+          <button
+            type="button"
+            onClick={() => openQuoteModal('private-limited-company')}
+            className="py-3 px-4 rounded-xl bg-[#673EE4] hover:bg-[#4F2BC0] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 active:scale-95 transition-all shadow-[0_8px_20px_rgba(103,62,228,0.28)] cursor-pointer"
           >
             <Headphones className="w-4 h-4" />
             <span>Book Free Call</span>
-          </Link>
+          </button>
         </div>
       </div>
     </div>

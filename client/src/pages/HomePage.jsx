@@ -101,12 +101,22 @@ const clientStories = [
   { name: 'Vikram Nair', business: 'CloudScale Systems, New Delhi', photo: '/images/avatar_3.jpg', quote: 'Having accounting, payroll, and ROC annual compliance under one dedicated team saved us hours every month.' },
 ];
 
+const QUICK_SEARCH_SUGGESTIONS = [
+  { shortTitle: 'Private Limited Company', slug: 'private-limited-company' },
+  { shortTitle: 'GST Registration', slug: 'gst-registration' },
+  { shortTitle: 'Trademark Registration', slug: 'trademark-registration' },
+  { shortTitle: 'LLP Registration', slug: 'llp-registration' },
+];
+
 function ServiceSearch() {
   const { services } = useApp();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
-  const results = query.trim() ? services.filter((service) => matchesService(service, query)).slice(0, 4) : [];
+  const matches = query.trim()
+    ? services.filter((service) => matchesService(service, query)).slice(0, 5)
+    : [];
+  const results = query.trim() ? matches : QUICK_SEARCH_SUGGESTIONS;
 
   return (
     <form className="desk-search" role="search" onSubmit={(event) => {
@@ -116,16 +126,29 @@ function ServiceSearch() {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
     }} onKeyDown={(event) => { if (event.key === 'Escape') setFocused(false); }}>
       <div className="desk-search-field">
-        <Search size={20} aria-hidden="true" />
+        <Search size={19} aria-hidden="true" />
         <input aria-label="Find a business service" type="search" name="q"
-          placeholder="Search GST, company registration…" value={query}
+          placeholder="Search GST, Pvt Ltd, trademark" value={query}
           onFocus={() => setFocused(true)} onChange={(event) => { setQuery(event.target.value); setFocused(true); }} />
-        <button type="submit">Find service</button>
+        <button type="submit">
+          <span className="hidden sm:inline">Find service</span>
+          <span className="sm:hidden">Search</span>
+        </button>
       </div>
       {focused && results.length > 0 && (
-        <ul className="desk-suggestions" aria-label="Matching services">
+        <ul className="desk-suggestions overflow-hidden" aria-label="Matching services">
+          {!query.trim() && (
+            <li className="px-4 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#673EE4] bg-[#F7F5FF]">
+              Trending Filings
+            </li>
+          )}
           {results.map((service) => (
-            <li key={service.slug}><Link to={`/services/${service.slug}`}>{service.shortTitle}</Link></li>
+            <li key={service.slug} className="border-t border-[#EAE6F3] first:border-t-0">
+              <Link to={`/services/${service.slug}`} className="font-semibold text-[#171525]">
+                <span>{service.shortTitle}</span>
+                <ChevronRight size={14} className="text-[#9F85F7] shrink-0" />
+              </Link>
+            </li>
           ))}
         </ul>
       )}
@@ -150,6 +173,7 @@ function ServiceGroup({ group }) {
 }
 
 export default function HomePage() {
+  const { openQuoteModal } = useApp();
   const [allGroups, setAllGroups] = useState(false);
   const [guideIndex, setGuideIndex] = useState(0);
   const [packageTab, setPackageTab] = useState('all');
@@ -220,38 +244,32 @@ export default function HomePage() {
               <Link to="/services/trademark-registration">Trademark</Link>
             </div>
           </div>
-          <div className="desk-hero-side hidden md:flex">
-            <Link className="desk-photo-link" to="/planner">
-              <span className="desk-photo-icon"><ClipboardList size={22} /></span>
-              <span><small>Compare fees and checklists</small><strong>Open the filing planner</strong></span>
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* ==================== CONCISE MULTI-PAGE PHONE HOME (< 768px) ==================== */}
-      <div className="md:hidden bg-[#FAF9FF] py-5 space-y-6">
-        {/* 1. Compact 2x4 Category Grid -> Dedicated Filtered Pages */}
+      {/* ==================== CLEAN & INTERACTIVE MOBILE HOME (< 768px) ==================== */}
+      <div className="md:hidden bg-[#F7F5FF] pt-4 pb-6 space-y-5">
+        {/* 1. Interactive 2x4 Category Grid */}
         <section className="desk-wrap space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-[#171525]">Our Services</h2>
-            <Link to="/categories" className="text-xs font-bold text-[#673EE4] inline-flex items-center gap-0.5">
-              <span>All Categories</span>
+            <h2 className="text-[15px] font-extrabold text-[#171525] tracking-tight">Our Services</h2>
+            <Link to="/categories" className="text-xs font-bold text-[#673EE4] inline-flex items-center gap-0.5 active:opacity-70">
+              <span>All 8</span>
               <ChevronRight size={14} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-4 gap-x-2 gap-y-3">
             {serviceGroups.map((group) => (
               <Link
                 key={group.category}
                 to={directoryUrl({ category: group.category })}
-                className="flex flex-col items-center text-center gap-1.5"
+                className="group flex flex-col items-center text-center gap-1.5 active:scale-95 transition-transform"
               >
-                <span className="w-14 h-14 rounded-2xl bg-white border border-[#EAE6F3] shadow-xs flex items-center justify-center text-[#673EE4]">
+                <span className="w-[54px] h-[54px] rounded-2xl bg-white border border-[#EAE6F3] shadow-[0_6px_16px_rgba(103,62,228,0.08)] group-active:bg-[#EEE9FF] group-active:border-[#C4B5FD] flex items-center justify-center text-[#673EE4] transition-colors">
                   <ServiceIcon name={group.icon} className="w-6 h-6" />
                 </span>
-                <span className="text-[11px] font-semibold text-[#171525] leading-tight line-clamp-2">
+                <span className="text-[10.5px] font-semibold text-[#171525] leading-tight line-clamp-2">
                   {group.title}
                 </span>
               </Link>
@@ -259,99 +277,162 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 2. Top 4 Popular Filings (Short & Clean) */}
+        {/* 2. Quick Interactive Action Strip (all 3 fit cleanly inside 375px) */}
+        <div className="desk-wrap">
+          <div className="grid grid-cols-3 gap-2">
+            <Link
+              to="/planner"
+              className="inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl bg-white border border-[#EAE6F3] shadow-[0_3px_10px_rgba(23,21,37,0.04)] text-[11px] font-bold text-[#171525] whitespace-nowrap active:scale-95 transition-transform"
+            >
+              <ClipboardList size={13} className="text-[#673EE4] shrink-0" />
+              <span>Planner</span>
+            </Link>
+            <Link
+              to="/entity-finder"
+              className="inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl bg-white border border-[#EAE6F3] shadow-[0_3px_10px_rgba(23,21,37,0.04)] text-[11px] font-bold text-[#171525] whitespace-nowrap active:scale-95 transition-transform"
+            >
+              <Sparkles size={13} className="text-[#673EE4] shrink-0" />
+              <span>Entity Match</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => openQuoteModal('private-limited-company')}
+              className="inline-flex items-center justify-center gap-1 px-2 py-2.5 rounded-xl bg-[#673EE4] text-white shadow-[0_4px_12px_rgba(103,62,228,0.28)] text-[11px] font-bold whitespace-nowrap active:scale-95 transition-transform cursor-pointer"
+            >
+              <Headphones size={13} className="shrink-0" />
+              <span>Free Call</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 3. Interactive Filterable Popular Filings */}
         <section className="desk-wrap space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-[#171525]">Popular Filings</h2>
-            <Link to="/services" className="text-xs font-bold text-[#673EE4] inline-flex items-center gap-0.5">
+            <h2 className="text-[15px] font-extrabold text-[#171525] tracking-tight">Popular Filings</h2>
+            <Link to="/services" className="text-xs font-bold text-[#673EE4] inline-flex items-center gap-0.5 active:opacity-70">
               <span>View All</span>
               <ChevronRight size={14} />
             </Link>
           </div>
 
-          <div className="space-y-2">
+          <div role="tablist" aria-label="Filter popular filings" className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {PACKAGE_TABS.map((tab) => {
+              const active = packageTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPackageTab(tab.key)}
+                  className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all active:scale-95 cursor-pointer ${
+                    active
+                      ? 'bg-[#673EE4] text-white border-[#673EE4] shadow-[0_4px_12px_rgba(103,62,228,0.25)]'
+                      : 'bg-white text-[#5A566E] border-[#EAE6F3]'
+                  }`}
+                >
+                  {tab.label.replace('All Popular', 'All').replace(' Registration', '').replace('ISO, MSME & Legal', 'MSME & ISO')}
+                </button>
+              );
+            })}
+          </div>
+
+          <div key={packageTab} className="space-y-2">
             {showcasePackages.slice(0, 4).map((svc) => (
               <Link
                 key={svc.slug}
                 to={`/services/${svc.slug}`}
-                className="bg-white rounded-xl border border-[#EAE6F3] px-3.5 py-3 flex items-center justify-between gap-3 shadow-2xs"
+                className="bg-white rounded-2xl border border-[#EAE6F3] px-3.5 py-3 flex items-center justify-between gap-2.5 shadow-[0_4px_14px_rgba(23,21,37,0.04)] active:scale-[0.985] active:border-[#C4B5FD] transition-all"
               >
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#171525] truncate">{svc.shortTitle}</p>
-                  <p className="text-[11px] text-[#5A566E] truncate">
-                    {svc.category} · {svc.timelineDisplay}
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-xl bg-[#EEE9FF] text-[#673EE4] flex items-center justify-center shrink-0">
+                    <FileCheck2 size={17} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold text-[#171525] truncate">{svc.shortTitle}</p>
+                    <p className="text-[11px] text-[#5A566E] truncate">
+                      {svc.timelineDisplay} · 100% Online
+                    </p>
+                  </div>
                 </div>
-                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-[#EEE9FF] text-[#4F2BC0] text-xs font-extrabold">
-                  {svc.startingFeeDisplay || 'View'}
-                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  <span className="px-2 py-1 rounded-lg bg-[#F3EFFF] text-[#4F2BC0] text-[11px] font-extrabold tabular-nums">
+                    {svc.startingFeeDisplay || 'Quote'}
+                  </span>
+                  <ChevronRight size={15} className="text-[#9F85F7]" />
+                </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 3. Dedicated Multi-Page Navigation Cards (Replaces Long Scroll Sections) */}
+        {/* 4. Compact Interactive Advisor CTA Card */}
+        <section className="desk-wrap">
+          <div className="rounded-2xl bg-[#171525] text-white p-4 relative overflow-hidden shadow-[0_12px_28px_rgba(23,21,37,0.2)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#673EE4]/35 blur-2xl"
+            />
+            <div className="relative flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD]">Not sure which filing?</p>
+                <p className="text-sm font-extrabold text-white mt-0.5 leading-snug">Talk to a CA / CS Expert</p>
+                <p className="text-[11px] text-slate-300 mt-0.5">Free 15-min entity &amp; fee guidance</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openQuoteModal('private-limited-company')}
+                className="shrink-0 px-3.5 py-2.5 rounded-xl bg-[#673EE4] hover:bg-[#5730CE] text-white text-xs font-bold active:scale-95 transition-transform shadow-sm cursor-pointer"
+              >
+                Book Call
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Dedicated Multi-Page Exploration Grid */}
         <section className="desk-wrap space-y-2.5">
-          <h2 className="text-base font-extrabold text-[#171525]">Explore Pages</h2>
+          <h2 className="text-[15px] font-extrabold text-[#171525] tracking-tight">Explore Tools &amp; Guides</h2>
           <div className="grid grid-cols-2 gap-2.5">
             <Link
-              to="/entity-finder"
-              className="rounded-xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-2xs"
-            >
-              <Sparkles size={18} className="text-[#673EE4]" />
-              <span className="text-xs font-bold text-[#171525]">Entity Finder</span>
-              <span className="text-[11px] text-[#5A566E]">Match right company type</span>
-            </Link>
-            <Link
               to="/how-it-works"
-              className="rounded-xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-2xs"
+              className="rounded-2xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-[0_3px_12px_rgba(23,21,37,0.03)] active:scale-[0.97] active:border-[#C4B5FD] transition-all"
             >
-              <ClipboardList size={18} className="text-[#673EE4]" />
-              <span className="text-xs font-bold text-[#171525]">How It Works</span>
-              <span className="text-[11px] text-[#5A566E]">4 steps &amp; common FAQs</span>
+              <span className="w-8 h-8 rounded-xl bg-[#EEE9FF] text-[#673EE4] flex items-center justify-center">
+                <ClipboardList size={16} />
+              </span>
+              <span className="text-xs font-bold text-[#171525] mt-0.5">How It Works</span>
+              <span className="text-[10.5px] text-[#5A566E]">4 steps &amp; FAQs</span>
             </Link>
             <Link
               to="/tools"
-              className="rounded-xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-2xs"
+              className="rounded-2xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-[0_3px_12px_rgba(23,21,37,0.03)] active:scale-[0.97] active:border-[#C4B5FD] transition-all"
             >
-              <Calculator size={18} className="text-[#673EE4]" />
-              <span className="text-xs font-bold text-[#171525]">Tax Calculators</span>
-              <span className="text-[11px] text-[#5A566E]">GST, ITR &amp; Stamp Duty</span>
+              <span className="w-8 h-8 rounded-xl bg-[#EEE9FF] text-[#673EE4] flex items-center justify-center">
+                <Calculator size={16} />
+              </span>
+              <span className="text-xs font-bold text-[#171525] mt-0.5">Tax Calculators</span>
+              <span className="text-[10.5px] text-[#5A566E]">GST, ITR &amp; Duty</span>
             </Link>
-            <Link
-              to="/consultation"
-              className="rounded-xl bg-[#171525] text-white p-3.5 flex flex-col gap-1.5 shadow-2xs"
-            >
-              <Headphones size={18} className="text-[#B49DFF]" />
-              <span className="text-xs font-bold text-white">Consult Expert</span>
-              <span className="text-[11px] text-slate-300">Book CA / CS callback</span>
-            </Link>
-          </div>
-
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pt-1">
             <Link
               to="/legal-agreements-library"
-              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#4F2BC0]"
+              className="rounded-2xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-[0_3px_12px_rgba(23,21,37,0.03)] active:scale-[0.97] active:border-[#C4B5FD] transition-all"
             >
-              21 Legal Templates →
+              <span className="w-8 h-8 rounded-xl bg-[#EEE9FF] text-[#673EE4] flex items-center justify-center">
+                <BookOpen size={16} />
+              </span>
+              <span className="text-xs font-bold text-[#171525] mt-0.5">21 Legal Templates</span>
+              <span className="text-[10.5px] text-[#5A566E]">Free agreements</span>
             </Link>
             <Link
               to="/compliance-calendar"
-              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#171525]"
+              className="rounded-2xl bg-white border border-[#EAE6F3] p-3.5 flex flex-col gap-1.5 shadow-[0_3px_12px_rgba(23,21,37,0.03)] active:scale-[0.97] active:border-[#C4B5FD] transition-all"
             >
-              Due Date Calendar →
-            </Link>
-            <Link
-              to="/guides"
-              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#171525]"
-            >
-              Filing Guides →
-            </Link>
-            <Link
-              to="/reviews"
-              className="shrink-0 px-3 py-1.5 rounded-full bg-white border border-[#EAE6F3] text-[11px] font-bold text-[#171525]"
-            >
-              4.8★ Reviews →
+              <span className="w-8 h-8 rounded-xl bg-[#EEE9FF] text-[#673EE4] flex items-center justify-center">
+                <CalendarDays size={16} />
+              </span>
+              <span className="text-xs font-bold text-[#171525] mt-0.5">Due Date Calendar</span>
+              <span className="text-[10.5px] text-[#5A566E]">GST, TDS &amp; ROC</span>
             </Link>
           </div>
         </section>
@@ -368,17 +449,19 @@ export default function HomePage() {
       </nav>
 
       {/* START · PROTECT · MANAGE · GROW LIFECYCLE PILLARS */}
-      <section className="bg-[#F7F5FF] border-b border-[#EAE6F3] py-6">
-        <div className="desk-wrap grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <section className="bg-[#F7F5FF] border-b border-[#EAE6F3] py-7">
+        <div className="desk-wrap grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {LIFECYCLE_PILLARS.map((pillar) => (
             <Link
               key={pillar.label}
               to={pillar.to}
-              className="group rounded-xl bg-white border border-[#EAE6F3] hover:border-[#673EE4] p-4 flex flex-col justify-between gap-1.5 transition-all shadow-sm"
+              className="group rounded-2xl bg-white border border-[#EAE6F3] hover:border-[#C4B5FD] p-4.5 flex flex-col justify-between gap-2 transition-all duration-200 hover:-translate-y-0.5 shadow-[0_2px_10px_rgba(23,21,37,0.03)] hover:shadow-[0_14px_30px_rgba(103,62,228,0.1)]"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[#171525] group-hover:text-[#673EE4]">{pillar.label}</span>
-                <ChevronRight size={15} className="text-[#673EE4]" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-[#171525] group-hover:text-[#673EE4] transition-colors">{pillar.label}</span>
+                <span className="w-6 h-6 rounded-full bg-[#EEE9FF] group-hover:bg-[#673EE4] text-[#673EE4] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+                  <ChevronRight size={14} />
+                </span>
               </div>
               <p className="text-xs text-[#5A566E] leading-relaxed">{pillar.desc}</p>
             </Link>
@@ -429,15 +512,15 @@ export default function HomePage() {
           {showcasePackages.map((svc) => (
             <article
               key={svc.slug}
-              className="rounded-2xl border border-[#EAE6F3] bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-[#673EE4] hover:shadow-md transition-all"
+              className="group rounded-2xl border border-[#EAE6F3] bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-[0_2px_10px_rgba(23,21,37,0.03)] hover:border-[#C4B5FD] hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(103,62,228,0.1)] transition-all duration-200"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-xs mb-2">
-                  <span className="font-bold text-[#673EE4]">{svc.category}</span>
-                  <span className="text-[#5A566E] font-medium">{svc.timelineDisplay}</span>
+                <div className="flex items-center justify-between gap-2 text-xs mb-2.5">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EEE9FF] font-bold text-[#4F2BC0]">{svc.category}</span>
+                  <span className="text-[#5A566E] font-semibold">{svc.timelineDisplay}</span>
                 </div>
                 <h3 className="text-lg font-bold text-[#171525] leading-snug">
-                  <Link to={`/services/${svc.slug}`} className="hover:text-[#673EE4]">
+                  <Link to={`/services/${svc.slug}`} className="group-hover:text-[#673EE4] transition-colors">
                     {svc.shortTitle}
                   </Link>
                 </h3>
@@ -451,9 +534,10 @@ export default function HomePage() {
                 </span>
                 <Link
                   to={`/services/${svc.slug}`}
-                  className="btn-tactile px-4 py-2 rounded-lg bg-[#673EE4] hover:bg-[#4F2BC0] text-white text-xs font-semibold"
+                  className="btn-tactile inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#673EE4] hover:bg-[#4F2BC0] text-white text-xs font-semibold shadow-sm"
                 >
-                  Get Started
+                  <span>Get Started</span>
+                  <ChevronRight size={14} />
                 </Link>
               </div>
             </article>
@@ -463,8 +547,28 @@ export default function HomePage() {
 
       <section id="services" className="desk-wrap desk-section">
         <div className="desk-section-head">
-          <div><h2>Explore our services</h2><p>Start with the task you have in mind.</p></div>
-          <Link className="desk-text-link" to="/services">Full service directory</Link>
+          <div>
+            <h2>Explore our services</h2>
+            <p>
+              Start with the task you have in mind, or{' '}
+              <Link className="desk-text-link" to="/services">browse the full directory</Link>.
+            </p>
+          </div>
+          <Link
+            to="/planner"
+            className="group shrink-0 inline-flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-[#F7F5FF] border border-[#EAE6F3] hover:border-[#C4B5FD] hover:bg-white hover:shadow-[0_12px_28px_rgba(103,62,228,0.1)] transition-all"
+          >
+            <span className="w-10 h-10 rounded-xl bg-[#EEE9FF] group-hover:bg-[#673EE4] text-[#673EE4] group-hover:text-white inline-flex items-center justify-center shrink-0 transition-colors">
+              <ClipboardList size={19} />
+            </span>
+            <span className="min-w-0 text-left">
+              <span className="block text-[11px] font-medium text-[#5A566E]">Compare fees and checklists</span>
+              <span className="block text-sm font-bold text-[#171525] group-hover:text-[#673EE4] transition-colors">
+                Open the filing planner
+              </span>
+            </span>
+            <ChevronRight size={17} className="shrink-0 text-[#673EE4]" aria-hidden="true" />
+          </Link>
         </div>
         <div className="desk-folder-grid" id="service-groups">
           {(allGroups ? serviceGroups : serviceGroups.slice(0, 3)).map((group) => <ServiceGroup key={group.category} group={group} />)}
@@ -475,7 +579,7 @@ export default function HomePage() {
       </section>
 
       {/* INTERACTIVE BUSINESS STRUCTURE RECOMMENDER */}
-      <section className="bg-slate-50 border-y border-slate-200 py-9 sm:py-14">
+      <section className="bg-[#F7F5FF] border-y border-[#EAE6F3] py-9 sm:py-14">
         <div className="desk-wrap grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
             <div>
@@ -695,7 +799,7 @@ export default function HomePage() {
             </div>
             <Link
               to="/reviews"
-              className="text-xs font-semibold text-[#B49DFF] hover:text-white underline shrink-0"
+              className="text-xs font-semibold text-[#D6C8FF] hover:text-white underline underline-offset-4 shrink-0"
             >
               Read Verified Client Reviews
             </Link>

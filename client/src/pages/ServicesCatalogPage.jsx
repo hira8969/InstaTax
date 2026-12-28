@@ -1,12 +1,19 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ServiceIcon from '../components/ui/ServiceIcon';
 import { matchesService, serviceGroups } from '../data/serviceDirectory';
 import '../discovery.css';
 
 const PAGE_SIZE = 8;
+
+function getPageItems(current, total) {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  if (current <= 3) return [1, 2, 3, '…', total];
+  if (current >= total - 2) return [1, '…', total - 2, total - 1, total];
+  return [1, '…', current - 1, current, current + 1, '…', total];
+}
 
 export default function ServicesCatalogPage() {
   const { services, servicesStatus, openQuoteModal } = useApp();
@@ -23,6 +30,7 @@ export default function ServicesCatalogPage() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(rawPage, totalPages);
   const pagedServices = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageItems = getPageItems(currentPage, totalPages);
 
   function updateParam(key, value) {
     setParams(
@@ -61,7 +69,7 @@ export default function ServicesCatalogPage() {
             Select a category or search across {services.length}+ online filings.
           </p>
           <label className="directory-search">
-            <Search size={18} />
+            <Search size={18} className="shrink-0" />
             <input
               type="search"
               value={query}
@@ -69,8 +77,18 @@ export default function ServicesCatalogPage() {
               placeholder="Search by service or keyword"
               onChange={(event) => updateParam('q', event.target.value)}
             />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => updateParam('q', '')}
+                className="w-6 h-6 rounded-full bg-[#EEE9FF] text-[#4F2BC0] flex items-center justify-center shrink-0 hover:bg-[#673EE4] hover:text-white transition-colors"
+              >
+                <X size={13} />
+              </button>
+            )}
           </label>
-          <div className="flex flex-wrap items-center gap-4 mt-3.5">
+          <div className="flex flex-wrap items-center gap-3 mt-3.5">
             <Link to="/planner" className="desk-text-link">Compare two services</Link>
             <Link to="/entity-finder" className="desk-text-link">Entity finder</Link>
           </div>
@@ -96,8 +114,20 @@ export default function ServicesCatalogPage() {
         </aside>
 
         <section aria-labelledby="directory-results">
-          <div className="directory-results-head">
-            <h2 id="directory-results">{group?.title || selected || 'All services'}</h2>
+          <div className="directory-results-head flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 id="directory-results">{group?.title || selected || 'All services'}</h2>
+              {(selected || query) && (
+                <button
+                  type="button"
+                  onClick={() => setParams({})}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEE9FF] text-[#4F2BC0] text-[11px] font-bold hover:bg-[#673EE4] hover:text-white transition-colors cursor-pointer"
+                >
+                  <X size={12} />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
             {servicesStatus === 'ready' && (
               <span role="status">
                 {filtered.length} {filtered.length === 1 ? 'service' : 'services'}
@@ -118,15 +148,19 @@ export default function ServicesCatalogPage() {
 
           <div className="directory-cards">
             {pagedServices.map((service) => (
-              <article key={service.slug} className="directory-card">
+              <article key={service.slug} className="directory-card group">
                 <div className="directory-card-top">
                   <span className="desk-icon">
                     <ServiceIcon name={service.icon} />
                   </span>
-                  <span>{service.startingFeeDisplay || service.category}</span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#F7F5FF] border border-[#EAE6F3] text-[#4F2BC0] font-bold">
+                    {service.startingFeeDisplay || service.category}
+                  </span>
                 </div>
                 <h3>
-                  <Link to={`/services/${service.slug}`}>{service.shortTitle}</Link>
+                  <Link to={`/services/${service.slug}`} className="group-hover:text-[#673EE4] transition-colors">
+                    {service.shortTitle}
+                  </Link>
                 </h3>
                 <p className="line-clamp-2">{service.shortDescription}</p>
                 <div className="directory-facts">
@@ -142,11 +176,13 @@ export default function ServicesCatalogPage() {
                 <div className="directory-card-actions">
                   <Link className="desk-text-link" to={`/services/${service.slug}`}>
                     View details
+                    <ChevronRight size={14} />
                   </Link>
                   <button
                     onClick={() => openQuoteModal(service.slug)}
                     type="button"
                     aria-label={`Get a quote for ${service.shortTitle}`}
+                    className="active:scale-95 transition-transform"
                   >
                     Get quote
                   </button>
@@ -155,45 +191,51 @@ export default function ServicesCatalogPage() {
             ))}
           </div>
 
-          {/* Multi-Page Pagination Bar */}
+          {/* Smart Compact Multi-Page Pagination */}
           {totalPages > 1 && (
             <nav
               aria-label="Services pagination"
-              className="mt-6 pt-4 border-t border-[#dfdce4] flex items-center justify-between gap-2"
+              className="mt-7 pt-5 border-t border-[#EAE6F3] flex items-center justify-between gap-2"
             >
               <button
                 type="button"
                 disabled={currentPage <= 1}
                 onClick={() => goToPage(currentPage - 1)}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#dfdce4] bg-white text-xs font-bold text-[#171525] disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#EAE6F3] bg-white text-xs font-bold text-[#171525] disabled:opacity-40 hover:border-[#673EE4] active:scale-95 transition-all cursor-pointer"
               >
                 <ChevronLeft size={15} />
                 <span>Prev</span>
               </button>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    aria-current={pageNum === currentPage ? 'page' : undefined}
-                    onClick={() => goToPage(pageNum)}
-                    className={`w-8 h-8 rounded-lg text-xs font-bold shrink-0 cursor-pointer ${
-                      pageNum === currentPage
-                        ? 'bg-[#673EE4] text-white'
-                        : 'bg-white border border-[#dfdce4] text-[#171525] hover:border-[#673EE4]'
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                ))}
+              <div className="flex items-center gap-1.5">
+                {pageItems.map((item, idx) =>
+                  item === '…' ? (
+                    <span key={`ellipsis-${idx}`} className="px-1 text-xs font-bold text-[#5A566E]">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-current={item === currentPage ? 'page' : undefined}
+                      onClick={() => goToPage(item)}
+                      className={`w-8 h-8 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition-all cursor-pointer ${
+                        item === currentPage
+                          ? 'bg-[#673EE4] text-white shadow-[0_4px_12px_rgba(103,62,228,0.28)]'
+                          : 'bg-white border border-[#EAE6F3] text-[#171525] hover:border-[#673EE4]'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
               </div>
 
               <button
                 type="button"
                 disabled={currentPage >= totalPages}
                 onClick={() => goToPage(currentPage + 1)}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#dfdce4] bg-white text-xs font-bold text-[#171525] disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#EAE6F3] bg-white text-xs font-bold text-[#171525] disabled:opacity-40 hover:border-[#673EE4] active:scale-95 transition-all cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight size={15} />
@@ -202,10 +244,14 @@ export default function ServicesCatalogPage() {
           )}
 
           {servicesStatus === 'ready' && !filtered.length && (
-            <div className="directory-empty">
+            <div className="directory-empty items-center text-center py-10">
               <h3>No matching services</h3>
               <p>Try a different keyword or clear the filters to see all services.</p>
-              <button type="button" className="desk-text-link" onClick={() => setParams({})}>
+              <button
+                type="button"
+                className="px-4 py-2 rounded-xl bg-[#673EE4] text-white text-xs font-bold cursor-pointer"
+                onClick={() => setParams({})}
+              >
                 Clear filters
               </button>
             </div>

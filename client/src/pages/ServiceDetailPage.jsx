@@ -432,10 +432,10 @@ function ServiceDetail({ slug }) {
       </section>
 
       {/* STICKY MOBILE TAB SWITCHER (<768px) + DESKTOP SECTION-JUMP BAR (>=768px) */}
-      <div className="sticky top-[60px] md:top-[72px] z-20 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div className="sticky top-[60px] md:top-[72px] z-20 bg-white/95 backdrop-blur border-b border-[#EAE6F3]">
         <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-2 flex items-center justify-between gap-3">
           {/* Mobile Sub-Tab Switcher: renders ONLY the active section on phone view */}
-          <div role="tablist" aria-label="Service sections" className="flex md:hidden items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar text-xs font-semibold w-full">
+          <div role="tablist" aria-label="Service sections" className="flex md:hidden items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar text-xs font-bold w-full">
             {mobileTabs.map((tab) => {
               const active = activeMobileTab === tab.id;
               return (
@@ -445,9 +445,9 @@ function ServiceDetail({ slug }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMobileTab(tab.id)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer ${
+                  className={`shrink-0 px-3.5 py-1.5 rounded-full transition-all active:scale-95 cursor-pointer ${
                     active
-                      ? 'bg-[#673EE4] text-white shadow-sm'
+                      ? 'bg-[#673EE4] text-white shadow-[0_4px_12px_rgba(103,62,228,0.28)]'
                       : 'bg-[#F7F5FF] text-[#5A566E] hover:bg-[#EEE9FF]'
                   }`}
                 >
@@ -646,37 +646,61 @@ function ServiceDetail({ slug }) {
         >
           <div className="max-w-[1440px] mx-auto px-4 md:px-8">
             <div className="max-w-3xl mx-auto">
-              <div className="text-center mb-8">
-                <h2 className="text-3xl font-bold text-[#171525]">
+              <div className="text-center mb-6 sm:mb-8">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#171525]">
                   Required Documents Checklist
                 </h2>
-                <p className="text-base text-[#5A566E] mt-2">
-                  Check off the documents you have ready ({checkedCount} of {allChecklistItems.length} ready).
+                <p className="text-xs sm:text-base text-[#5A566E] mt-1.5">
+                  Tap items you have ready ({checkedCount} of {allChecklistItems.length} ready)
                 </p>
+                <div className="mt-3.5 max-w-sm mx-auto">
+                  <div className="h-2 rounded-full bg-[#EAE6F3] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#673EE4] to-[#9F85F7] transition-all duration-300"
+                      style={{
+                        width: `${allChecklistItems.length ? Math.round((checkedCount / allChecklistItems.length) * 100) : 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 {service.documentGroups.map((grp) => (
                   <div
                     key={grp.groupTitle}
-                    className="bg-white rounded-2xl border border-[#EAE6F3] p-6 shadow-sm"
+                    className="bg-white rounded-2xl border border-[#EAE6F3] p-5 sm:p-6 shadow-[0_3px_14px_rgba(23,21,37,0.03)]"
                   >
-                    <h3 className="text-lg font-bold text-[#171525] mb-4 flex items-center gap-2">
-                      <ServiceIcon name={grp.icon} className="w-5 h-5 text-[#673EE4]" />
+                    <h3 className="text-base sm:text-lg font-bold text-[#171525] mb-3.5 flex items-center gap-2">
+                      <span className="w-8 h-8 rounded-xl bg-[#EEE9FF] text-[#673EE4] inline-flex items-center justify-center shrink-0">
+                        <ServiceIcon name={grp.icon} className="w-4 h-4" />
+                      </span>
                       <span>{grp.groupTitle}</span>
                     </h3>
-                    <div className="flex flex-col gap-3.5">
-                      {grp.items.map((item) => (
-                        <label key={item.id} className="flex items-start gap-2.5 cursor-pointer">
-                          <input
-                            type="checkbox"
-                              checked={marked.includes(item.label)}
+                    <div className="flex flex-col gap-2">
+                      {grp.items.map((item) => {
+                        const isChecked = marked.includes(item.label);
+                        return (
+                          <label
+                            key={item.id}
+                            className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                              isChecked
+                                ? 'bg-[#F7F5FF] border-[#C4B5FD]'
+                                : 'bg-white border-transparent hover:bg-[#FAF9FF]'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
                               onChange={() => toggle(item.label)}
-                            className="mt-1 rounded border-[#D4CCE8] text-[#673EE4] focus:ring-[#673EE4]"
-                          />
-                          <span className="text-sm text-[#171525]">{item.label}</span>
-                        </label>
-                      ))}
+                              className="mt-0.5 rounded border-[#D4CCE8] text-[#673EE4] focus:ring-[#673EE4] accent-[#673EE4]"
+                            />
+                            <span className={`text-xs sm:text-sm ${isChecked ? 'font-semibold text-[#171525]' : 'text-[#5A566E]'}`}>
+                              {item.label}
+                            </span>
+                          </label>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -689,21 +713,21 @@ function ServiceDetail({ slug }) {
       {!allChecklistItems.length && preparation && (
         <section
           id="preparation"
-          className={`${activeMobileTab === 'checklist' ? 'block' : 'hidden md:block'} bg-[#faf9f6] border-y border-[#dfdce4] py-8 md:py-12`}
+          className={`${activeMobileTab === 'checklist' ? 'block' : 'hidden md:block'} bg-[#F7F5FF] border-y border-[#EAE6F3] py-8 md:py-12`}
         >
           <div className="masthead-inner grid gap-6 md:grid-cols-2">
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">Prepare for your first consultation</h2>
-              <p className="text-sm text-[#605d68] leading-relaxed mt-2 max-w-md">
+              <h2 className="text-2xl font-bold tracking-tight text-[#171525]">Prepare for your first consultation</h2>
+              <p className="text-sm text-[#5A566E] leading-relaxed mt-2 max-w-md">
                 Use these notes to brief your advisor. Ask for a document checklist tailored to your application.
               </p>
-              <Link to={`/quote?service=${service.slug}`} className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-[#5933cd]">
+              <Link to={`/quote?service=${service.slug}`} className="inline-flex items-center gap-2 mt-4 text-sm font-bold text-[#673EE4]">
                 Request my checklist
               </Link>
             </div>
             <ul className="grid gap-3 content-center">
-              {preparation.map((item) => <li key={item} className="flex items-start gap-3 text-sm leading-relaxed">
-                <Check size={17} className="mt-1 shrink-0 text-[#5933cd]" />{item}
+              {preparation.map((item) => <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-[#171525]">
+                <Check size={17} className="mt-1 shrink-0 text-[#673EE4]" />{item}
               </li>)}
             </ul>
           </div>

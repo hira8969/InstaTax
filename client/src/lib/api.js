@@ -85,6 +85,12 @@ export const api = {
       body: JSON.stringify({ phone, otp }),
     }),
 
+  verifyFirebasePhone: (idToken) =>
+    request('/auth/firebase-phone', {
+      method: 'POST',
+      body: JSON.stringify({ idToken }),
+    }),
+
   completeOtpProfile: (payload) =>
     request('/auth/complete-otp-profile', {
       method: 'POST',

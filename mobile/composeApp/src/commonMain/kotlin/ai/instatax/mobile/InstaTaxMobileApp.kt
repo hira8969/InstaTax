@@ -38,7 +38,7 @@ private data class NavTab(val label: String, val icon: ImageVector)
  */
 private val TABS = listOf(
     NavTab("Home", Icons.Rounded.Home),
-    NavTab("Order", Icons.Rounded.ShoppingCart),
+    NavTab("Payment", Icons.Rounded.AccountBalanceWallet),
     NavTab("Notifications", Icons.Rounded.Notifications),
     NavTab("Profile", Icons.Rounded.Person),
 )
@@ -446,7 +446,7 @@ fun InstaTaxMobileApp(
                         color = InstaColors.PrimaryText
                     )
                     Text(
-                        text = "Select any agreement from our website library to request a lawyer-drafted version or free checklist.",
+                        text = "Select an agreement to request a lawyer-drafted contract.",
                         fontSize = 12.5.sp,
                         color = InstaColors.SecondaryText
                     )
@@ -459,7 +459,7 @@ fun InstaTaxMobileApp(
                                 .clip(RoundedCornerShape(14.dp))
                                 .clickable {
                                     showAgreementsSheet = false
-                                    quoteTarget = Triple("legal-agreements", title, "₹2,499*")
+                                    quoteTarget = Triple("legal-agreements", title, "Custom Scope")
                                 }
                         ) {
                             Row(
@@ -601,7 +601,7 @@ fun InstaTaxMobileApp(
                                         .height(50.dp)
                                 ) {
                                     Text(
-                                        text = "Order Now",
+                                        text = "Payment",
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
@@ -686,13 +686,7 @@ fun InstaTaxMobileApp(
                                     color = InstaColors.SecondaryText
                                 )
 
-                                if (svc.feeFootnote.isNotBlank()) {
-                                    Text(
-                                        text = svc.feeFootnote,
-                                        fontSize = 11.sp,
-                                        color = InstaColors.SecondaryText
-                                    )
-                                }
+
                             }
                         }
 
@@ -761,6 +755,7 @@ fun InstaTaxMobileApp(
                                                         color = InstaColors.HeaderPurple
                                                     )
                                                 }
+
                                             }
                                             pkg.features.filter { it.included }.forEach { feat ->
                                                 Row(
@@ -934,6 +929,8 @@ fun InstaTaxMobileApp(
             val consultTypes = listOf(title, "Tax Consultation", "Business Advisory", "Legal Consultation").distinct()
             var selectedConsult by remember(title) { mutableStateOf(consultTypes.first()) }
             var selectedSlot by remember { mutableStateOf("11:00 AM – 12:30 PM") }
+            var paymentMode by remember { mutableStateOf("Online Instant") } // "Online Instant" | "Manual Transfer"
+            var utrRef by remember { mutableStateOf("") }
             var fullName by remember(user) { mutableStateOf(user?.name ?: "") }
             var phone by remember(user) { mutableStateOf(user?.phone ?: "") }
             var email by remember(user) { mutableStateOf(user?.email ?: "") }
@@ -959,7 +956,7 @@ fun InstaTaxMobileApp(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Place Order / Request Quote",
+                            text = "Payment & Checkout",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = InstaColors.PrimaryText
@@ -980,8 +977,9 @@ fun InstaTaxMobileApp(
                     if (result != null) {
                         Surface(shape = RoundedCornerShape(14.dp), color = InstaColors.MintSoft, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Order Request Confirmed!", fontWeight = FontWeight.ExtraBold, color = Color(0xFF065F46))
+                                Text("Payment Confirmed!", fontWeight = FontWeight.ExtraBold, color = Color(0xFF065F46))
                                 Text("Quote ID: ${result!!.referenceId}", fontSize = 13.sp, color = InstaColors.PrimaryText)
+                                Text("Payment Option: ${if (paymentMode == "Manual Transfer") "Manual Transfer (UTR: ${utrRef.ifBlank { "Pending Submission" }})" else "Online Instant Gateway"}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.HeaderPurple)
                                 if (result!!.linkedApplicationRef.isNotBlank()) {
                                     Text("Order Tracking ID: ${result!!.linkedApplicationRef}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.HeaderPurple)
                                 }
@@ -1001,7 +999,7 @@ fun InstaTaxMobileApp(
                             colors = ButtonDefaults.buttonColors(containerColor = InstaColors.HeaderPurple),
                             modifier = Modifier.fillMaxWidth().height(48.dp)
                         ) {
-                            Text("Open My Orders & Tracker", fontWeight = FontWeight.Bold)
+                            Text("View Payments & Tracker", fontWeight = FontWeight.Bold)
                         }
                     } else {
                         Text("Selected Service", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
@@ -1033,6 +1031,41 @@ fun InstaTaxMobileApp(
                                     )
                                 }
                             }
+                        }
+
+                        Text("Payment Method Option", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            PillSelectorButton("Online Instant", paymentMode == "Online Instant", { paymentMode = "Online Instant" }, Modifier.weight(1f))
+                            PillSelectorButton("Manual Transfer", paymentMode == "Manual Transfer", { paymentMode = "Manual Transfer" }, Modifier.weight(1f))
+                        }
+
+                        if (paymentMode == "Manual Transfer") {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = InstaColors.NavySoft,
+                                border = BorderStroke(1.dp, InstaColors.HeaderPurple.copy(alpha = 0.3f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text("Manual Bank / UPI Details", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = InstaColors.HeaderPurple)
+                                    Text("Bank Name: HDFC Bank", fontSize = 11.5.sp, color = InstaColors.PrimaryText)
+                                    Text("Account Name: InstaTax Financial Services Pvt Ltd", fontSize = 11.5.sp, color = InstaColors.PrimaryText)
+                                    Text("A/C No: 50200084920192 | IFSC: HDFC0001234", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
+                                    Text("UPI ID: instatax@upi", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = InstaColors.HeaderPurple)
+                                }
+                            }
+
+                            OutlinedTextField(
+                                value = utrRef,
+                                onValueChange = { utrRef = it },
+                                label = { Text("Transaction UTR / Ref No. (Optional)") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
 
                         Text("Preferred Callback Slot", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
@@ -1087,10 +1120,11 @@ fun InstaTaxMobileApp(
                                 scope.launch {
                                     submitting = true
                                     errMsg = null
+                                    val payDesc = if (paymentMode == "Manual Transfer") "Manual Transfer (UTR: ${utrRef.ifBlank { "Pending" }})" else "Online Gateway"
                                     InstaTaxApi.submitQuote(
                                         QuoteSubmitRequest(
                                             serviceSlug = slug,
-                                            serviceTitle = "$selectedConsult ($selectedSlot)",
+                                            serviceTitle = "$selectedConsult ($selectedSlot) [$payDesc]",
                                             estimatedFeeDisplay = feeLabel,
                                             fullName = fullName.trim(),
                                             phone = phone.trim(),
@@ -1118,7 +1152,7 @@ fun InstaTaxMobileApp(
                             colors = ButtonDefaults.buttonColors(containerColor = InstaColors.HeaderPurple),
                             modifier = Modifier.fillMaxWidth().height(50.dp)
                         ) {
-                            Text(if (submitting) "Submitting Order…" else "Confirm Order Request", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text(if (submitting) "Processing Payment…" else "Proceed to Payment", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         }
                     }
                     Spacer(Modifier.height(20.dp))

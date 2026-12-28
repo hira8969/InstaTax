@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.kotlinxSerialization)
 }
 
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 kotlin {
     androidTarget {
         compilerOptions {
@@ -44,6 +48,8 @@ kotlin {
             implementation(compose.preview)
             implementation("androidx.activity:activity-compose:1.9.0")
             implementation(libs.ktor.client.cio)
+            implementation(project.dependencies.platform("com.google.firebase:firebase-bom:${libs.versions.firebaseBom.get()}"))
+            implementation("com.google.firebase:firebase-auth")
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

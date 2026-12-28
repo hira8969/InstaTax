@@ -45,19 +45,31 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile page navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#EAE6F3] shadow-[0_-4px_16px_rgba(23,21,37,0.06)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#EAE6F3] shadow-[0_-6px_20px_rgba(23,21,37,0.07)] pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-5 h-14 px-1">
+      <div className="grid grid-cols-5 h-[60px] px-1">
         {items.map(({ label, to, Icon, active }) => (
           <Link
             key={label}
             to={to}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold transition-colors ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold transition-all active:scale-90 ${
               active ? 'text-[#673EE4]' : 'text-[#5A566E]'
             }`}
           >
-            <Icon className={`w-4 h-4 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
-            <span>{label}</span>
+            {active && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 w-8 h-0.5 rounded-full bg-[#673EE4]"
+              />
+            )}
+            <span
+              className={`px-3 py-1 rounded-full transition-colors ${
+                active ? 'bg-[#EEE9FF]' : 'bg-transparent'
+              }`}
+            >
+              <Icon className={`w-4 h-4 ${active ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+            </span>
+            <span className="leading-none">{label}</span>
           </Link>
         ))}
       </div>

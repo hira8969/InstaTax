@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import { NewsletterSubscriber, OtpSession, User } from '../models/User.js';
 import { Application } from '../models/Application.js';
 import { QuoteRequest } from '../models/QuoteRequest.js';
+import { isFirebaseAdminConfigured, verifyFirebaseIdToken } from '../config/firebaseAdmin.js';
 
 const router = express.Router();
 
@@ -55,6 +56,42 @@ function normalizePhone(raw = '') {
     return digits.slice(1);
   }
   return digits;
+}
+
+async function resolveOtpLoginResult(normalized) {
+  const suffixRegex = new RegExp(`${normalized.slice(-10)}$`);
+  const existingUser = await User.findOne({
+    role: { $ne: 'admin' },
+    $or: [{ normalizedPhone: normalized }, { phone: suffixRegex }],
+  });
+
+  if (existingUser) {
+    if (!existingUser.phoneVerified || !existingUser.normalizedPhone) {
+      existingUser.phoneVerified = true;
+      existingUser.normalizedPhone = normalized;
+      if (!existingUser.phone) existingUser.phone = `+91 ${normalized}`;
+      await existingUser.save();
+    }
+    const token = signToken(existingUser);
+    return {
+      exists: true,
+      token,
+      user: serializeUser(existingUser),
+    };
+  }
+
+  const onboardingToken = jwt.sign(
+    { purpose: 'otp-onboarding', phone: normalized },
+    JWT_SECRET,
+    { expiresIn: '15m' }
+  );
+
+  return {
+    exists: false,
+    requiresProfile: true,
+    phone: normalized,
+    onboardingToken,
+  };
 }
 
 function requireAuth(req, res, next) {
@@ -160,41 +197,40 @@ router.post('/auth/verify-otp', async (req, res, next) => {
       await OtpSession.deleteOne({ _id: session._id });
     }
 
-    // Look up existing non-admin client account matching this phone
-    const suffixRegex = new RegExp(`${normalized.slice(-10)}$`);
-    const existingUser = await User.findOne({
-      role: { $ne: 'admin' },
-      $or: [{ normalizedPhone: normalized }, { phone: suffixRegex }],
-    });
+    const result = await resolveOtpLoginResult(normalized);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
 
-    if (existingUser) {
-      if (!existingUser.phoneVerified || !existingUser.normalizedPhone) {
-        existingUser.phoneVerified = true;
-        existingUser.normalizedPhone = normalized;
-        if (!existingUser.phone) existingUser.phone = `+91 ${normalized}`;
-        await existingUser.save();
-      }
-      const token = signToken(existingUser);
-      return res.json({
-        exists: true,
-        token,
-        user: serializeUser(existingUser),
+// POST /api/auth/firebase-phone (Verify Firebase Phone Auth ID token from Web/Mobile)
+router.post('/auth/firebase-phone', async (req, res, next) => {
+  try {
+    const { idToken = '' } = req.body;
+    if (!idToken || typeof idToken !== 'string') {
+      return res.status(400).json({ error: 'Firebase ID token is required.' });
+    }
+    if (!isFirebaseAdminConfigured()) {
+      return res.status(503).json({
+        error: 'Firebase Admin is not configured on the server yet. Set FIREBASE_SERVICE_ACCOUNT_JSON.',
       });
     }
 
-    // First-time user -> issue short-lived onboarding token for basic details
-    const onboardingToken = jwt.sign(
-      { purpose: 'otp-onboarding', phone: normalized },
-      JWT_SECRET,
-      { expiresIn: '15m' }
-    );
+    let decoded;
+    try {
+      decoded = await verifyFirebaseIdToken(idToken);
+    } catch {
+      return res.status(401).json({ error: 'Invalid or expired Firebase phone verification token.' });
+    }
 
-    res.json({
-      exists: false,
-      requiresProfile: true,
-      phone: normalized,
-      onboardingToken,
-    });
+    const normalized = normalizePhone(decoded.phone_number || '');
+    if (!normalized || normalized.length < 10) {
+      return res.status(400).json({ error: 'Verified Firebase token does not contain a valid phone number.' });
+    }
+
+    const result = await resolveOtpLoginResult(normalized);
+    res.json(result);
   } catch (err) {
     next(err);
   }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Camera,
@@ -18,6 +18,12 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
+import {
+  clearRecaptcha,
+  isFirebaseConfigured,
+  sendFirebasePhoneOtp,
+  verifyFirebasePhoneOtp,
+} from '../lib/firebase';
 import { compressAvatarFile } from '../lib/avatarUpload';
 import { COUNTRY_CODES, INDIAN_STATES } from '../data/fullServiceCatalog';
 import BrandLogo from '../components/ui/BrandLogo';
@@ -53,6 +59,8 @@ export default function AuthPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const confirmationRef = useRef(null);
+  const firebaseEnabled = isFirebaseConfigured();
 
   const normalizeDigits = (raw = '') => {
     const d = String(raw).replace(/\D/g, '');
@@ -94,6 +102,8 @@ export default function AuthPage() {
     return () => clearTimeout(t);
   }, [resendCooldown]);
 
+  useEffect(() => () => clearRecaptcha(), []);
+
   const handleSendOtp = async (e) => {
     if (e) e.preventDefault();
     const digits = normalizeDigits(phone);
@@ -103,6 +113,22 @@ export default function AuthPage() {
     }
     setLoading(true);
     setError('');
+    if (firebaseEnabled) {
+      try {
+        const e164 = `${countryCode}${digits}`;
+        confirmationRef.current = await sendFirebasePhoneOtp(e164, 'firebase-recaptcha-container');
+        setLocalFallback(false);
+        setNormalizedPhone(digits);
+        setDemoOtpBanner('');
+        setStep('otp');
+        setResendCooldown(30);
+      } catch (err) {
+        setError(err?.message || 'Unable to send SMS OTP. Check Firebase Phone Auth / Authorized Domains.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
     try {
       const res = await api.sendOtp(digits, countryCode);
       setLocalFallback(false);
@@ -127,6 +153,29 @@ export default function AuthPage() {
     const targetPhone = normalizedPhone || normalizeDigits(phone);
     setLoading(true);
     setError('');
+
+    if (firebaseEnabled) {
+      try {
+        const idToken = await verifyFirebasePhoneOtp(confirmationRef.current, otp);
+        const res = await api.verifyFirebasePhone(idToken);
+        if (res.exists && res.token && res.user) {
+          loginSuccess(res.token, res.user);
+          navigate('/dashboard', { replace: true });
+          return;
+        }
+        if (res.requiresProfile && res.onboardingToken) {
+          setOnboardingToken(res.onboardingToken);
+          setDemoOtpBanner('');
+          setStep('onboarding');
+          return;
+        }
+      } catch (err) {
+        setError(err?.message || 'Incorrect or expired OTP. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     try {
       const res = await api.verifyOtp(targetPhone, otp);
@@ -643,6 +692,7 @@ export default function AuthPage() {
                 Contact Compliance Support
               </Link>
             </p>
+            <div id="firebase-recaptcha-container" />
           </div>
         </div>
       </main>

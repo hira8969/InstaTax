@@ -39,42 +39,42 @@ object DefaultServices {
 
     private val STANDARD_COMPANY_DOCS = listOf(
         ServiceDocGroup(
-            groupTitle = "Director & Shareholder KYC Records",
+            groupTitle = "KYC Documents",
             icon = "badge",
             items = listOf(
-                ServiceDocItem("pan", "PAN Card of all Indian Directors & Shareholders", true),
-                ServiceDocItem("photo", "Recent Passport-Size Photographs of Directors & Shareholders", true),
-                ServiceDocItem("id_proof", "Identity Proof — Aadhaar Card plus Voter ID / Passport / Driving License", true),
-                ServiceDocItem("dir_addr", "Director Address Proof — Latest Bank Statement / Electricity / Mobile Bill", true),
+                ServiceDocItem("pan", "PAN Card", true),
+                ServiceDocItem("photo", "Passport Photo", true),
+                ServiceDocItem("id_proof", "Aadhaar / Passport / Voter ID", true),
+                ServiceDocItem("dir_addr", "Bank Statement / Utility Bill", true),
             )
         ),
         ServiceDocGroup(
-            groupTitle = "Registered Office & Overseas Director Note",
+            groupTitle = "Office Proofs",
             icon = "home_work",
             items = listOf(
-                ServiceDocItem("biz_addr", "Registered Office Proof — Latest Electricity / Water / Gas Bill (within 2 months)", true),
-                ServiceDocItem("noc", "Signed Owner No Objection Certificate (NOC) / Rent Agreement", true),
-                ServiceDocItem("nri_note", "NRI / Foreign National Note: Passport & foreign address proofs notarized or apostilled", false),
+                ServiceDocItem("biz_addr", "Electricity / Water Bill", true),
+                ServiceDocItem("noc", "Landlord NOC / Rent Agreement", true),
+                ServiceDocItem("nri_note", "Passport & Apostille (NRI/Foreigners)", false),
             )
         )
     )
 
     private val STANDARD_LICENSE_DOCS = listOf(
         ServiceDocGroup(
-            groupTitle = "Entity & Applicant KYC",
+            groupTitle = "Entity KYC",
             icon = "badge",
             items = listOf(
-                ServiceDocItem("entity_pan", "PAN of Proprietor, Firm, LLP, or Company", true),
-                ServiceDocItem("auth_id", "Aadhaar & PAN of Authorized Signatory / Director", true),
-                ServiceDocItem("incorp", "Certificate of Incorporation / Partnership Deed (if applicable)", true),
+                ServiceDocItem("entity_pan", "PAN Card", true),
+                ServiceDocItem("auth_id", "Aadhaar & PAN", true),
+                ServiceDocItem("incorp", "Registration Cert / Deed", true),
             )
         ),
         ServiceDocGroup(
-            groupTitle = "Premises & Activity Proofs",
+            groupTitle = "Premises Proof",
             icon = "home_work",
             items = listOf(
-                ServiceDocItem("premise", "Electricity Bill / Rent Agreement / NOC for operating premises", true),
-                ServiceDocItem("bank", "Cancelled Cheque or Recent Business Bank Statement", true),
+                ServiceDocItem("premise", "Utility Bill / Rent Agreement", true),
+                ServiceDocItem("bank", "Cancelled Cheque / Bank Statement", true),
             )
         )
     )
@@ -116,35 +116,35 @@ object DefaultServices {
             benefits = benefits.ifEmpty {
                 listOf(
                     ServiceBenefit(
-                        title = "Fully Digital End-to-End Workflow",
-                        description = "Complete your $shortTitle securely from your desk without visiting government offices."
+                        title = "100% Digital Process",
+                        description = "Complete your $shortTitle online without office visits."
                     ),
                     ServiceBenefit(
-                        title = "Qualified Professional Review",
-                        description = "Every form and supporting annexure is vetted by experienced CAs, Company Secretaries, or legal specialists."
+                        title = "CA / CS Verified",
+                        description = "Reviewed by qualified CAs and legal experts."
                     ),
                     ServiceBenefit(
-                        title = "Transparent Itemized Quotes",
-                        description = "Clear distinction between our facilitation fee and statutory government challans before work begins."
+                        title = "Transparent Pricing",
+                        description = "Clear upfront professional and government fees."
                     ),
                     ServiceBenefit(
-                        title = "Faster Approval Readiness",
-                        description = "Thorough pre-filing audits minimize departmental queries, objections, and avoidable resubmissions."
+                        title = "Fast Approval",
+                        description = "Pre-checked documents to prevent delays."
                     ),
                 )
             },
             eligibility = listOf(
-                ServiceEligibility("Valid PAN & Identity Credentials", "Active PAN, Aadhaar, and email/mobile accessible for OTP or DSC verification.", "badge"),
-                ServiceEligibility("Verifiable Business Address", "Recent utility bill alongside lease agreement or landlord No Objection Certificate.", "home_work"),
-                ServiceEligibility("Declared Business Activity", "Clear description of commercial, professional, or non-profit operations for classification.", "group"),
+                ServiceEligibility("PAN & ID Proof", "Active PAN, Aadhaar, and mobile for OTP.", "badge"),
+                ServiceEligibility("Business Address", "Utility bill with rent agreement or NOC.", "home_work"),
+                ServiceEligibility("Business Activity", "Clear description of commercial operations.", "group"),
             ),
             documentGroups = if (companyDocs) STANDARD_COMPANY_DOCS else STANDARD_LICENSE_DOCS,
             processSteps = processSteps.ifEmpty {
                 listOf(
-                    ServiceProcessStep("STEP 01 • BRIEF", "Share Entity Details", "Submit basic business details and state of registration to lock your compliance checklist."),
-                    ServiceProcessStep("STEP 02 • KYC", "Upload & Verify Records", "Provide PAN, identity, and address proofs via our encrypted portal for specialist review."),
-                    ServiceProcessStep("STEP 03 • FILING", "Drafting & Submission", "Our desk prepares statutory forms, confirms fees, and submits directly on the government portal."),
-                    ServiceProcessStep("STEP 04 • CERTIFICATE", "Receive Final Approval", "Download verified registration certificates, tax IDs, and post-approval compliance notes."),
+                    ServiceProcessStep("STEP 01 • BRIEF", "Share Details", "Submit basic business details and location."),
+                    ServiceProcessStep("STEP 02 • KYC", "Upload Records", "Upload PAN, ID, and address proofs."),
+                    ServiceProcessStep("STEP 03 • FILING", "Draft & Submit", "We draft forms and submit to the government portal."),
+                    ServiceProcessStep("STEP 04 • CERTIFICATE", "Get Approval", "Download verified registration certificate."),
                 )
             },
             packages = listOf(
@@ -157,10 +157,10 @@ object DefaultServices {
                     disclaimer = "*Professional fee; statutory government charges extra.",
                     popular = false,
                     features = listOf(
-                        PackageFeature("Eligibility & Checklist Review", true),
-                        PackageFeature("Application Drafting & Portal Submission", true),
-                        PackageFeature("ARN / SRN Acknowledgement Delivery", true),
-                        PackageFeature("Post-Approval Advisory Call", false),
+                        PackageFeature("Document & Checklist Review", true),
+                        PackageFeature("Portal Drafting & Submission", true),
+                        PackageFeature("Filing Receipt & ARN Delivery", true),
+                        PackageFeature("Post-Approval Consultation", false),
                     )
                 ),
                 ServicePackage(
@@ -172,25 +172,25 @@ object DefaultServices {
                     disclaimer = "*Professional fee; statutory government charges extra.",
                     popular = true,
                     features = listOf(
-                        PackageFeature("Everything in Standard Filing", true),
+                        PackageFeature("Standard Filing Included", true),
                         PackageFeature("Priority CA / CS Document Audit", true),
-                        PackageFeature("Clarification / Query Response Support", true),
-                        PackageFeature("12-Month Compliance Calendar Setup", true),
+                        PackageFeature("Query & Objection Support", true),
+                        PackageFeature("12-Month Compliance Calendar", true),
                     )
                 ),
                 ServicePackage(
                     id = "enterprise",
-                    tierLabel = "All-Inclusive Desk",
+                    tierLabel = "All-Inclusive",
                     name = "Complete Compliance",
                     fee = enterpriseFee.toDouble(),
                     feeDisplay = formatInr(enterpriseFee),
                     disclaimer = "*Professional fee; statutory government charges extra.",
                     popular = false,
                     features = listOf(
-                        PackageFeature("Everything in Priority Assisted", true),
+                        PackageFeature("Priority Package Included", true),
                         PackageFeature("Dedicated Account Manager", true),
-                        PackageFeature("Allied Registrations Guidance", true),
-                        PackageFeature("Quarterly Health Check Consultation", true),
+                        PackageFeature("Allied License Guidance", true),
+                        PackageFeature("Quarterly Advisory Call", true),
                     )
                 ),
             )

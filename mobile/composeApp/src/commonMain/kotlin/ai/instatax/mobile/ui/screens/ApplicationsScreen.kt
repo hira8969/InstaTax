@@ -147,8 +147,8 @@ fun ApplicationsScreen(
     ) {
         // Purple Top Header + Sub-Tab Toggle Pills matching the Reference UI
         InstaPurpleSectionHeader(
-            title = "My Orders & Filings",
-            subtitle = "Manage service orders, track SRN stages & upload KYC documents",
+            title = "My Payments & Filings",
+            subtitle = "Track live status & upload KYC documents",
             trailing = {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -163,7 +163,7 @@ fun ApplicationsScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                        Text("New Order", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        Text("New Payment", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             },
@@ -173,7 +173,7 @@ fun ApplicationsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     listOf(
-                        "My Orders (${displayOrders.size + quotes.size})" to 0,
+                        "My Payments (${displayOrders.size + quotes.size})" to 0,
                         "Live Tracker & Vault" to 1,
                     ).forEach { (label, idx) ->
                         val active = subTab == idx
@@ -794,9 +794,7 @@ fun ApplicationsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(ord.serviceTitle, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = InstaColors.PrimaryText)
                     Text("Package: ${ord.packageName.ifBlank { "Standard Scope" }}", fontSize = 12.sp, color = InstaColors.SecondaryText)
-                    if (ord.estimatedFeeDisplay.isNotBlank()) {
-                        Text("Fee: ${ord.estimatedFeeDisplay}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.HeaderPurple)
-                    }
+
                     Text("State: ${ord.state.ifBlank { "India" }}", fontSize = 12.sp, color = InstaColors.SecondaryText)
                     Text("Coordinator: ${ord.coordinator.name}", fontSize = 12.sp, color = InstaColors.SecondaryText)
                 }

@@ -285,8 +285,8 @@ fun HomeScreen(
                         EmptyStateCard(
                             icon = Icons.Rounded.SearchOff,
                             title = "No matching services",
-                            subtitle = "Try keywords like Pvt Ltd, GST, Trademark, FSSAI, ISO, or ROC.",
-                            ctaLabel = "Browse All 68+ Services",
+                            subtitle = "Try searching for GST, Trademark, or Pvt Ltd.",
+                            ctaLabel = "Browse All Services",
                             onCta = {
                                 searchQuery = ""
                                 onOpenAllServices("")
@@ -462,13 +462,13 @@ fun HomeScreen(
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
-                                        text = "Need help picking the right filing?",
+                                        text = "Need filing assistance?",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = InstaColors.PrimaryText
                                     )
                                     Text(
-                                        text = "Book a CA, CS or IP Attorney callback",
+                                        text = "Talk to a CA or CS expert",
                                         fontSize = 12.sp,
                                         color = InstaColors.SecondaryText
                                     )

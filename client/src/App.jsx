@@ -60,7 +60,7 @@ function AppShell() {
     location.pathname === '/admin';
 
   return (
-    <div className={`min-h-screen flex flex-col ${!isStandaloneFlow ? 'pb-14 md:pb-0' : ''}`}>
+    <div className={`min-h-screen flex flex-col ${!isStandaloneFlow ? 'pb-[60px] md:pb-0' : ''}`}>
       <ScrollManager />
       {!isStandaloneFlow && <SiteHeader />}
       <main className="flex-1">

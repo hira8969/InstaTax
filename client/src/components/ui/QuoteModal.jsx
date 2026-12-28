@@ -29,6 +29,15 @@ export default function QuoteModal() {
     setError('');
   }, [quotePreselect, quoteModalOpen, services, user]);
 
+  useEffect(() => {
+    if (!quoteModalOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') closeQuoteModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [quoteModalOpen, closeQuoteModal]);
+
   const currentOpt = services.find((service) => service.slug === selectedSlug);
 
   const handleSubmit = async (e) => {

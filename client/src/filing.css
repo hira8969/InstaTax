@@ -1,54 +1,103 @@
 /* Shared surfaces for service discovery and preparation */
 .desk-hero {
   position: relative;
-  background:
-    linear-gradient(96deg, rgba(16, 13, 30, 0.94) 0%, rgba(23, 19, 44, 0.84) 52%, rgba(23, 19, 44, 0.48) 100%),
-    url('/images/hero_tax_hologram.jpg') right center / cover no-repeat;
+  z-index: 20;
+  background-color: #120e24;
+  background-image:
+    radial-gradient(62% 95% at 14% 18%, rgba(103, 62, 228, 0.32) 0%, rgba(103, 62, 228, 0) 62%),
+    radial-gradient(38% 60% at 88% 82%, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0) 68%),
+    linear-gradient(96deg, rgba(18, 14, 36, 0.92) 0%, rgba(23, 21, 37, 0.78) 44%, rgba(23, 21, 37, 0.22) 74%, rgba(23, 21, 37, 0.14) 100%),
+    url('/images/hero_brand_bg.jpg');
+  background-position: center, center, center, right 22%;
+  background-size: cover;
+  background-repeat: no-repeat;
   color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(196, 181, 253, 0.2);
 }
 .desk-hero .desk-kicker {
-  color: #D8C7FF;
+  color: #d6c8ff;
+  letter-spacing: 0.01em;
+}
+.desk-hero .desk-kicker > span {
+  background: linear-gradient(90deg, #673ee4 0%, #c4b5fd 100%);
+  box-shadow: 0 0 12px rgba(103, 62, 228, 0.65);
 }
 .desk-hero h1 {
   color: #ffffff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 4px 24px rgba(10, 8, 22, 0.42);
 }
 .desk-hero h1 em {
-  color: #E2F1A8;
+  color: #c4b5fd;
+  background: linear-gradient(100deg, #f3efff 0%, #c4b5fd 48%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 16px rgba(103, 62, 228, 0.45));
 }
 .desk-hero .desk-intro {
-  color: #E8E3F2;
+  color: #e6e0f5;
 }
 .desk-hero .desk-popular span {
-  color: #CFC8DC;
+  color: #c8bfe0;
 }
 .desk-hero .desk-popular a {
   color: #ffffff;
-  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-decoration-color: rgba(196, 181, 253, 0.55);
+  transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 .desk-hero .desk-popular a:hover {
-  color: #E2F1A8;
+  color: #c4b5fd;
+  text-decoration-color: #c4b5fd;
 }
 .desk-hero .desk-search,
 .desk-hero .desk-photo-link {
   color: #171525;
 }
-.desk-hero-side {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-end;
-  height: 100%;
+.desk-hero .desk-search-field {
+  border-color: rgba(234, 230, 243, 0.9);
+  box-shadow: 0 16px 38px rgba(10, 8, 22, 0.34);
+}
+.desk-hero .desk-search-field:focus-within {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(103, 62, 228, 0.35), 0 16px 38px rgba(10, 8, 22, 0.38);
+}
+.desk-hero .desk-search-field button {
+  background: linear-gradient(135deg, #673ee4 0%, #5430d0 100%);
+  box-shadow: 0 4px 14px rgba(103, 62, 228, 0.4);
+  transition: transform 120ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+.desk-hero .desk-search-field button:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 18px rgba(103, 62, 228, 0.52);
+}
+@media (min-width: 768px) {
+  .desk-hero-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    height: 100%;
+  }
 }
 .desk-hero .desk-photo-link {
   position: static;
-  width: min(100%, 360px);
+  width: min(100%, 308px);
+  padding: 13px 16px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 18px 40px rgba(10, 8, 22, 0.45);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(196, 181, 253, 0.6);
+  box-shadow: 0 18px 42px rgba(10, 8, 22, 0.42), 0 0 0 1px rgba(103, 62, 228, 0.08);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.desk-hero .desk-photo-link:hover {
+  transform: translateY(-2px);
+  border-color: #a78bfa;
+  box-shadow: 0 22px 46px rgba(10, 8, 22, 0.48), 0 0 24px rgba(103, 62, 228, 0.25);
+}
+.desk-hero .desk-photo-icon {
+  background: #eee9ff;
+  color: #673ee4;
 }
 .desk-photo-link > svg {
   margin-left: auto;
@@ -56,16 +105,64 @@
 
 @media (max-width: 767px) {
   .desk-hero {
-    background:
-      linear-gradient(180deg, rgba(16, 13, 30, 0.93) 0%, rgba(23, 19, 44, 0.90) 100%),
-      url('/images/hero_tax_hologram.jpg') center / cover no-repeat;
+    background-image:
+      linear-gradient(180deg, rgba(18, 14, 36, 0.25) 0%, rgba(18, 14, 36, 0.15) 42%, rgba(18, 14, 36, 0.88) 72%, rgba(18, 14, 36, 0.98) 100%),
+      linear-gradient(95deg, rgba(18, 14, 36, 0.94) 0%, rgba(18, 14, 36, 0.84) 48%, rgba(18, 14, 36, 0.18) 82%, rgba(18, 14, 36, 0.10) 100%),
+      url('/images/hero_brand_bg.jpg');
+    background-position: center, center, 86% 12%;
+    background-size: auto, auto, cover;
   }
-  .desk-hero-side {
-    align-items: stretch;
+  .desk-hero-grid {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-block: 22px 24px;
+    gap: 14px;
   }
-  .desk-hero .desk-photo-link {
-    width: 100%;
-    padding: 12px 14px;
+  .desk-hero .desk-kicker,
+  .desk-hero h1,
+  .desk-hero .desk-intro {
+    max-width: 66%;
+  }
+  .desk-hero h1 {
+    font-size: clamp(1.75rem, 8.2vw, 2.2rem);
+    line-height: 1.08;
+    margin: 8px 0 8px;
+  }
+  .desk-hero .desk-intro {
+    font-size: 0.81rem;
+    line-height: 1.45;
+  }
+  .desk-hero .desk-search {
+    margin-top: 14px;
+  }
+  .desk-hero .desk-search-field {
+    padding: 4px 4px 4px 12px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+  .desk-hero .desk-search-field input {
+    font-size: 0.84rem;
+    height: 38px;
+  }
+  .desk-hero .desk-search-field button {
+    padding: 9px 14px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+  .desk-hero .desk-popular {
+    margin-top: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .desk-hero .desk-popular::-webkit-scrollbar {
+    display: none;
+  }
+  .desk-hero .desk-popular a,
+  .desk-hero .desk-popular span {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
