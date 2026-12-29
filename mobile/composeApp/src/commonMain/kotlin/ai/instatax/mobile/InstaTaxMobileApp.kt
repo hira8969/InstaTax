@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -22,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -188,29 +190,35 @@ fun InstaTaxMobileApp(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Box {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (selected) InstaColors.NavySoft else Color.Transparent)
+                                        .padding(horizontal = 14.dp, vertical = 4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Icon(
                                         imageVector = tab.icon,
                                         contentDescription = tab.label,
                                         tint = itemColor,
-                                        modifier = Modifier.size(24.dp)
+                                        modifier = Modifier.size(22.dp)
                                     )
                                     if (index == 2 && unreadNoticesCount > 0) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.TopEnd)
-                                                .offset(x = 3.dp, y = (-1).dp)
+                                                .offset(x = 2.dp, y = (-1).dp)
                                                 .size(8.dp)
                                                 .clip(CircleShape)
                                                 .background(InstaColors.HeaderPurple)
                                         )
                                     }
                                 }
-                                Spacer(Modifier.height(4.dp))
+                                Spacer(Modifier.height(2.dp))
                                 Text(
                                     text = tab.label,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                     color = itemColor,
                                     maxLines = 1
                                 )
@@ -835,6 +843,7 @@ fun InstaTaxMobileApp(
                                 shape = RoundedCornerShape(18.dp),
                                 color = InstaColors.White,
                                 shadowElevation = 2.dp,
+                                border = BorderStroke(1.dp, Color(0xFFEBE6F8)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
@@ -848,22 +857,47 @@ fun InstaTaxMobileApp(
                                         color = InstaColors.PrimaryText
                                     )
                                     svc.documentGroups.forEach { grp ->
-                                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                             if (grp.groupTitle.isNotBlank()) {
                                                 Text(
                                                     text = grp.groupTitle,
                                                     fontSize = 12.5.sp,
-                                                    fontWeight = FontWeight.Bold,
+                                                    fontWeight = FontWeight.ExtraBold,
                                                     color = InstaColors.HeaderPurple
                                                 )
                                             }
                                             grp.items.forEach { docItem ->
-                                                Text(
-                                                    text = "• ${docItem.label}",
-                                                    fontSize = 12.sp,
-                                                    lineHeight = 17.sp,
-                                                    color = InstaColors.SecondaryText
-                                                )
+                                                Surface(
+                                                    shape = RoundedCornerShape(10.dp),
+                                                    color = InstaColors.NavySoft.copy(alpha = 0.4f),
+                                                    border = BorderStroke(1.dp, Color(0xFFE5DFF8)),
+                                                    modifier = Modifier.fillMaxWidth()
+                                                ) {
+                                                    Row(
+                                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Description,
+                                                            contentDescription = null,
+                                                            tint = InstaColors.HeaderPurple,
+                                                            modifier = Modifier.size(15.dp)
+                                                        )
+                                                        Text(
+                                                            text = docItem.label,
+                                                            fontSize = 12.sp,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = InstaColors.PrimaryText,
+                                                            modifier = Modifier.weight(1f)
+                                                        )
+                                                        if (docItem.required) {
+                                                            Surface(shape = RoundedCornerShape(50), color = InstaColors.HeaderPurple.copy(alpha = 0.12f)) {
+                                                                Text("Required", fontSize = 9.5.sp, fontWeight = FontWeight.Bold, color = InstaColors.HeaderPurple, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -871,45 +905,61 @@ fun InstaTaxMobileApp(
                             }
                         }
 
-                        // 5. Filing Process Steps
+                        // 5. Filing Process Roadmap
                         if (svc.processSteps.isNotEmpty()) {
                             Surface(
                                 shape = RoundedCornerShape(18.dp),
                                 color = InstaColors.White,
                                 shadowElevation = 2.dp,
+                                border = BorderStroke(1.dp, Color(0xFFEBE6F8)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
                                     modifier = Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
                                     Text(
-                                        text = "4-Step Filing Process",
+                                        text = "Filing Process Roadmap",
                                         fontSize = 16.5.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = InstaColors.PrimaryText
                                     )
-                                    svc.processSteps.forEach { st ->
+                                    svc.processSteps.forEachIndexed { idx, st ->
                                         Row(
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                                             verticalAlignment = Alignment.Top
                                         ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(6.dp),
-                                                color = InstaColors.NavySoft
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(28.dp)
+                                                    .clip(CircleShape)
+                                                    .background(InstaColors.HeaderPurple),
+                                                contentAlignment = Alignment.Center
                                             ) {
                                                 Text(
-                                                    text = st.stepLabel.ifBlank { "STEP" },
-                                                    fontSize = 10.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = InstaColors.HeaderPurple,
-                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                                    text = "${idx + 1}",
+                                                    color = Color.White,
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.ExtraBold
                                                 )
                                             }
-                                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                                Text(st.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                            ) {
+                                                Text(
+                                                    text = st.title,
+                                                    fontSize = 13.5.sp,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = InstaColors.PrimaryText
+                                                )
                                                 if (st.description.isNotBlank()) {
-                                                    Text(st.description, fontSize = 12.sp, color = InstaColors.SecondaryText, lineHeight = 16.sp)
+                                                    Text(
+                                                        text = st.description,
+                                                        fontSize = 12.sp,
+                                                        color = InstaColors.SecondaryText,
+                                                        lineHeight = 17.sp
+                                                    )
                                                 }
                                             }
                                         }
@@ -931,6 +981,7 @@ fun InstaTaxMobileApp(
             var selectedSlot by remember { mutableStateOf("11:00 AM – 12:30 PM") }
             var paymentMode by remember { mutableStateOf("Online Instant") } // "Online Instant" | "Manual Transfer"
             var utrRef by remember { mutableStateOf("") }
+            var customAmountInput by remember(feeLabel) { mutableStateOf(feeLabel.filter { it.isDigit() }.ifBlank { "1499" }) }
             var fullName by remember(user) { mutableStateOf(user?.name ?: "") }
             var phone by remember(user) { mutableStateOf(user?.phone ?: "") }
             var email by remember(user) { mutableStateOf(user?.email ?: "") }
@@ -1068,6 +1119,18 @@ fun InstaTaxMobileApp(
                             )
                         }
 
+                        Text("Payment Amount (₹)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
+                        OutlinedTextField(
+                            value = customAmountInput,
+                            onValueChange = { customAmountInput = it.filter { c -> c.isDigit() } },
+                            label = { Text("Enter Payment Amount (₹) *") },
+                            leadingIcon = { Text("₹ ", fontWeight = FontWeight.ExtraBold, color = InstaColors.HeaderPurple, fontSize = 16.sp) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
                         Text("Preferred Callback Slot", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InstaColors.PrimaryText)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             PillSelectorButton("11:00 AM", selectedSlot.startsWith("11:00"), { selectedSlot = "11:00 AM – 12:30 PM" }, Modifier.weight(1f))
@@ -1121,11 +1184,12 @@ fun InstaTaxMobileApp(
                                     submitting = true
                                     errMsg = null
                                     val payDesc = if (paymentMode == "Manual Transfer") "Manual Transfer (UTR: ${utrRef.ifBlank { "Pending" }})" else "Online Gateway"
+                                    val activeFeeStr = if (customAmountInput.isNotBlank()) "₹$customAmountInput*" else feeLabel
                                     InstaTaxApi.submitQuote(
                                         QuoteSubmitRequest(
                                             serviceSlug = slug,
                                             serviceTitle = "$selectedConsult ($selectedSlot) [$payDesc]",
-                                            estimatedFeeDisplay = feeLabel,
+                                            estimatedFeeDisplay = activeFeeStr,
                                             fullName = fullName.trim(),
                                             phone = phone.trim(),
                                             email = email.trim(),

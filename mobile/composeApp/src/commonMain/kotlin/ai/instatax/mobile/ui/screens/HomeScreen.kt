@@ -104,7 +104,11 @@ fun HomeScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(InstaColors.HeaderPurple)
+                        .background(
+                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                colors = listOf(InstaColors.HeaderPurple, Color(0xFF5128C4))
+                            )
+                        )
                         .statusBarsPadding()
                         .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 44.dp)
                 ) {
@@ -124,7 +128,7 @@ fun HomeScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(42.dp)
                                     .clip(CircleShape)
                                     .border(2.5.dp, Color.White, CircleShape)
                                     .background(Color.White),
@@ -138,10 +142,9 @@ fun HomeScreen(
                                         modifier = Modifier.fillMaxSize().clip(CircleShape)
                                     )
                                 } else {
-                                    // Purple inner circle with white avatar silhouette / ring matching photo
                                     Box(
                                         modifier = Modifier
-                                            .size(33.dp)
+                                            .size(35.dp)
                                             .clip(CircleShape)
                                             .background(InstaColors.HeaderPurple),
                                         contentAlignment = Alignment.Center
@@ -156,13 +159,32 @@ fun HomeScreen(
                                 }
                             }
 
-                            Text(
-                                text = "Hi, $displayName",
-                                color = Color.White,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = (-0.2).sp
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                Text(
+                                    text = "Hi, $displayName",
+                                    color = Color.White,
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = (-0.3).sp
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFF34D399))
+                                    )
+                                    Text(
+                                        text = "Verified Client",
+                                        color = Color(0xFFE2D9FF),
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
                         }
 
                         // Right Hamburger Menu Icon
@@ -337,10 +359,11 @@ fun HomeScreen(
                                     verticalArrangement = Arrangement.spacedBy(9.dp)
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(18.dp),
+                                        shape = RoundedCornerShape(20.dp),
                                         color = InstaColors.White,
-                                        shadowElevation = 4.dp,
-                                        modifier = Modifier.size(66.dp)
+                                        border = BorderStroke(1.dp, Color(0xFFE8E3F8)),
+                                        shadowElevation = 3.dp,
+                                        modifier = Modifier.size(68.dp)
                                     ) {
                                         Box(
                                             modifier = Modifier.fillMaxSize(),
@@ -358,7 +381,7 @@ fun HomeScreen(
                                         text = cat.gridLabel,
                                         fontSize = 11.5.sp,
                                         lineHeight = 15.sp,
-                                        fontWeight = FontWeight.Medium,
+                                        fontWeight = FontWeight.ExtraBold,
                                         color = InstaColors.PrimaryText,
                                         textAlign = TextAlign.Center,
                                         maxLines = 2,
@@ -388,12 +411,13 @@ fun HomeScreen(
                     )
 
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = Color(0xFF281768),
                         shadowElevation = 6.dp,
+                        border = BorderStroke(1.5.dp, InstaColors.HeaderPurple.copy(alpha = 0.35f)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(20.dp))
                             .clickable { onOpenAllServices("") }
                     ) {
                         Image(
@@ -504,7 +528,8 @@ private fun FrontendServiceCompactCard(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = InstaColors.White,
-        shadowElevation = 2.dp,
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, Color(0xFFEBE6F8)),
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
@@ -517,8 +542,8 @@ private fun FrontendServiceCompactCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
                     .background(InstaColors.NavySoft),
                 contentAlignment = Alignment.Center
             ) {
@@ -526,51 +551,81 @@ private fun FrontendServiceCompactCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = InstaColors.HeaderPurple,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Text(
                     text = svc.shortTitle.ifBlank { svc.title },
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
                     color = InstaColors.PrimaryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = "${svc.category} • ${svc.timelineDisplay.ifBlank { "100% Online" }}",
-                    fontSize = 11.5.sp,
-                    color = InstaColors.SecondaryText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            if (svc.startingFeeDisplay.isNotBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = InstaColors.NavySoft,
-                    border = BorderStroke(1.dp, InstaColors.HeaderPurple.copy(alpha = 0.2f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = InstaColors.NavySoft.copy(alpha = 0.6f)
+                    ) {
+                        Text(
+                            text = svc.category,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InstaColors.HeaderPurple,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                        )
+                    }
                     Text(
-                        text = svc.startingFeeDisplay,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = InstaColors.HeaderPurple,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        text = svc.timelineDisplay.ifBlank { "100% Online" },
+                        fontSize = 11.sp,
+                        color = InstaColors.SecondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = InstaColors.SecondaryText
-                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (svc.startingFeeDisplay.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = InstaColors.NavySoft,
+                        border = BorderStroke(1.dp, InstaColors.HeaderPurple.copy(alpha = 0.25f))
+                    ) {
+                        Text(
+                            text = svc.startingFeeDisplay,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = InstaColors.HeaderPurple,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(InstaColors.NavySoft),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = InstaColors.HeaderPurple,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
     }

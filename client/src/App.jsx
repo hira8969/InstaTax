@@ -5,6 +5,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import SiteHeader from './components/layout/SiteHeader';
 import SiteFooter from './components/layout/SiteFooter';
 import MobileBottomNav from './components/layout/MobileBottomNav';
+import SeoManager from './components/seo/SeoManager';
 import QuoteModal from './components/ui/QuoteModal';
 import HomePage from './pages/HomePage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
@@ -61,6 +62,7 @@ function AppShell() {
 
   return (
     <div className={`min-h-screen flex flex-col ${!isStandaloneFlow ? 'pb-[60px] md:pb-0' : ''}`}>
+      <SeoManager />
       <ScrollManager />
       {!isStandaloneFlow && <SiteHeader />}
       <main className="flex-1">

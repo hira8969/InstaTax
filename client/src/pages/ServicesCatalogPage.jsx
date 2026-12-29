@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ServiceIcon from '../components/ui/ServiceIcon';
 import { matchesService, serviceGroups } from '../data/serviceDirectory';
+import { SITE_URL, usePageSeo } from '../lib/seo';
 import '../discovery.css';
 
 const PAGE_SIZE = 8;
@@ -31,6 +32,24 @@ export default function ServicesCatalogPage() {
   const currentPage = Math.min(rawPage, totalPages);
   const pagedServices = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const pageItems = getPageItems(currentPage, totalPages);
+
+  usePageSeo({
+    title: selected
+      ? `${group?.title || selected} Services Online | InstaTax.ai`
+      : 'Business Services Directory (90+ Online Filings) | InstaTax.ai',
+    description: selected
+      ? `${group?.description || `Explore ${selected} filings`} Compare scope, timelines, and checklists online at InstaTax.ai.`
+      : 'Compare Private Limited, LLP, OPC, GST, Trademark, FSSAI, BIS, ISO, and ROC annual compliance services online across India.',
+    canonicalPath: selected ? `/services?category=${encodeURIComponent(selected)}` : '/services',
+    robots: query ? 'noindex, follow' : 'index, follow',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: group?.title || selected || 'InstaTax.ai Business Services Directory',
+      url: `${SITE_URL}/services`,
+      numberOfItems: filtered.length,
+    },
+  });
 
   function updateParam(key, value) {
     setParams(

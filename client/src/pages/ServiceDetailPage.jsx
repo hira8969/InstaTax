@@ -26,6 +26,7 @@ import {
   WHY_INSTATAX_PILLARS,
 } from '../data/fullServiceCatalog';
 import { useFilingChecklist } from '../lib/useFilingChecklist';
+import { SITE_URL, usePageSeo } from '../lib/seo';
 
 export default function ServiceDetailPage() {
   const { slug = 'private-limited-company' } = useParams();
@@ -72,6 +73,79 @@ function ServiceDetail({ slug }) {
   const [openFaq, setOpenFaq] = useState(0);
   const [mobileTab, setMobileTab] = useState('packages');
   const [showMobileEstimate, setShowMobileEstimate] = useState(false);
+
+  const seoFaqs = service?.faqs?.length
+    ? service.faqs
+    : service
+      ? [
+          {
+            q: `Is physical presence required for ${service.shortTitle}?`,
+            a: 'No. InstaTax.ai executes the entire filing 100% online across India with encrypted KYC uploads and milestone tracking.',
+          },
+          {
+            q: `What is the typical timeline for ${service.shortTitle}?`,
+            a: `Most applications are processed within ${service.timelineDisplay || '5–10 working days'}, subject to portal verification timelines.`,
+          },
+        ]
+      : [];
+
+  usePageSeo(
+    service
+      ? {
+          title: `${service.shortTitle} Online in India | InstaTax.ai`,
+          description: (service.shortDescription || service.fullDescription || '').slice(0, 158),
+          keywords: `${service.shortTitle}, ${service.category}, online ${service.shortTitle} India, InstaTax.ai`,
+          canonicalPath: `/services/${service.slug || slug}`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'Service',
+                name: service.title || service.shortTitle,
+                serviceType: service.category,
+                description: service.shortDescription || service.fullDescription,
+                provider: {
+                  '@type': 'Organization',
+                  name: 'InstaTax.ai',
+                  url: SITE_URL,
+                },
+                areaServed: { '@type': 'Country', name: 'India' },
+              },
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+                  {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: service.category,
+                    item: `${SITE_URL}/services?category=${encodeURIComponent(service.category)}`,
+                  },
+                  {
+                    '@type': 'ListItem',
+                    position: 3,
+                    name: service.shortTitle,
+                    item: `${SITE_URL}/services/${service.slug || slug}`,
+                  },
+                ],
+              },
+              ...(seoFaqs.length
+                ? [
+                    {
+                      '@type': 'FAQPage',
+                      mainEntity: seoFaqs.map((f) => ({
+                        '@type': 'Question',
+                        name: f.q,
+                        acceptedAnswer: { '@type': 'Answer', text: f.a },
+                      })),
+                    },
+                  ]
+                : []),
+            ],
+          },
+        }
+      : null
+  );
 
   useEffect(() => {
     setLoading(true);

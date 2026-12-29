@@ -162,7 +162,11 @@ fun InstaPurpleSectionHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(InstaColors.HeaderPurple)
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(InstaColors.HeaderPurple, Color(0xFF5328C6))
+                )
+            )
             .statusBarsPadding()
             .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

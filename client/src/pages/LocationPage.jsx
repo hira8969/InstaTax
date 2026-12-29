@@ -11,6 +11,7 @@ import {
   Star,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { SITE_URL, usePageSeo } from '../lib/seo';
 import {
   CITY_DIRECTORY,
   COUNTRY_CODES,
@@ -83,6 +84,36 @@ export default function LocationPage() {
       : mode === 'ca-services'
       ? 'annual-roc-tax-compliance'
       : 'private-limited-company';
+
+  usePageSeo({
+    title: `${headlineMap[mode]} (${city.state}) | InstaTax.ai`,
+    description: subtitleMap[mode].slice(0, 158),
+    keywords: `${headlineMap[mode]}, ${city.name} CA services, ${city.name} GST registration, InstaTax.ai`,
+    canonicalPath: `/locations/${citySlug}`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ProfessionalService',
+          name: `InstaTax.ai — ${city.name}`,
+          description: subtitleMap[mode],
+          url: `${SITE_URL}/locations/${citySlug}`,
+          areaServed: {
+            '@type': 'City',
+            name: city.name,
+            containedInPlace: { '@type': 'State', name: city.state },
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: headlineMap[mode], item: `${SITE_URL}/locations/${citySlug}` },
+          ],
+        },
+      ],
+    },
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
